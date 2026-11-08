@@ -59,9 +59,13 @@ def main():
     with ThreadPoolExecutor(4) as ex:
         rows = list(ex.map(um_zip, jobs))
     d = pd.DataFrame(rows)
-    integ = pd.read_parquet(ROOT / 'relatorios/integridade/integridade_todas_urnas.parquet', columns=['eleicao', 'uf', 'log_local'])
-    no_hd = integ[integ.log_local.eq(True)].groupby(['eleicao', 'uf']).size().rename('logs_no_hd').reset_index()
-    d = d.merge(no_hd, on=['eleicao', 'uf'], how='left')
+    integ_p = ROOT / 'relatorios/integridade/integridade_todas_urnas.parquet'
+    if integ_p.exists():
+        integ = pd.read_parquet(integ_p, columns=['eleicao', 'uf', 'log_local'])
+        no_hd = integ[integ.log_local.eq(True)].groupby(['eleicao', 'uf']).size().rename('logs_no_hd').reset_index()
+        d = d.merge(no_hd, on=['eleicao', 'uf'], how='left')
+    else:  # sem o relatório de integridade (ex.: disco de dados novo): nada conta como já baixado
+        d['logs_no_hd'] = 0
     d['logs_no_hd'] = d.logs_no_hd.fillna(0).astype(int)
     d.to_csv(OUT / 'inventario_zips_pais.csv', index=False, sep=';', encoding='utf-8-sig')
     ok = d[d.status == 'ok'].copy()

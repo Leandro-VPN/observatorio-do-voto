@@ -1,0 +1,219 @@
+{
+ "descricao": "Números registrados antes da falha do disco F: (06/11/2026), usados como referência para conferir os dados baixados de novo no HD externo E: (07/11/2026). Fontes: diários dos agentes da varredura (backup_votos_2026-11-06/claude_projeto_F-votos/.../subagents/workflows/wf_8cb14350-13f e wf_f76cbfa4-3e1/journal.jsonl), notas de memória do projeto (memory/*.md) e o histórico da sessão.",
+ "inventario_zips": {
+  "fonte": "relatorios/disco/inventario_zips_pais.csv de 28/10/2026 (mapa C1, 04/11/2026)",
+  "por_pleito": {
+   "2022-t1": {
+    "urnas": 472024,
+    "bu": 471908,
+    "log": 471859,
+    "rdv": 471968,
+    "assinatura": 471908,
+    "outros": 492,
+    "zip_gb": 75.1
+   },
+   "2022-t2": {
+    "urnas": 472027,
+    "bu": 471984,
+    "log": 471983,
+    "rdv": 472027,
+    "assinatura": 471984,
+    "outros": 200,
+    "zip_gb": 93.4
+   },
+   "2024-t1": {
+    "urnas": 478026,
+    "bu": 478025,
+    "log": 478026,
+    "rdv": 478026,
+    "assinatura": 478025,
+    "outros": 30,
+    "zip_gb": 68.6
+   },
+   "2024-t2": {
+    "urnas": 97392,
+    "bu": 97391,
+    "log": 97391,
+    "rdv": 97392,
+    "assinatura": 97391,
+    "outros": 30,
+    "zip_gb": 19.2
+   },
+   "2026-t1": {
+    "urnas": 499207,
+    "bu": 499176,
+    "log": 499176,
+    "rdv": 499206,
+    "assinatura": 499176,
+    "outros": 152,
+    "zip_gb": 95.1
+   },
+   "2026-t2": {
+    "urnas": 499207,
+    "bu": 499178,
+    "log": 499177,
+    "rdv": 499207,
+    "assinatura": 499178,
+    "outros": 221,
+    "zip_gb": 124.1
+   }
+  },
+  "zips_ok": 164,
+  "zips_sem": [
+   "2024-t1 DF",
+   "2024-t1 ZZ",
+   "2024-t2 DF",
+   "2024-t2 ZZ"
+  ],
+  "zz_2026": {
+   "urnas": 1310,
+   "bu": 1281,
+   "log": 1281,
+   "rdv": 1310
+  },
+  "republicacao": "10 raízes de 2026-t1 (BA, CE, MG, PA, PE, PR, RJ, RS, SC, SP) republicadas em 22/10/2026 só com +imgbu.dat"
+ },
+ "bu_urna_parquet": {
+  "fonte": "download nacional concluído em 29/10/2026",
+  "2022-t1": 471908,
+  "2022-t2": 471984,
+  "2024-t1": 478025,
+  "2024-t2": 97391,
+  "2026-t1": 499176,
+  "2026-t2": 499178,
+  "total": 2517662
+ },
+ "download_anterior": {
+  "lotes": 164,
+  "erros": 0,
+  "linhas_concluido_download_log": 384
+ },
+ "bweb_linhas_candidato_secao": {
+  "fonte": "mapa C1 (research/bu/*.parquet)",
+  "2014-t1": 5562902,
+  "2014-t2": 2056022,
+  "2018-t1": 7804037,
+  "2018-t2": 2747068,
+  "2022-t1": 6089831,
+  "2022-t2": 2644592,
+  "2026-t1_governador": 2336633,
+  "2012-t1_prefeito": 1930102,
+  "2016-t1_prefeito": 2237534,
+  "2020-t1_prefeito": 2451983,
+  "2024-t1_prefeito": 2269958,
+  "2024-t2_prefeito": 307915,
+  "sp_2022_t1_linhas": 809946,
+  "sp_2022_t2_linhas": 402853,
+  "sp_2014_t1_linhas": 768183,
+  "sp_2018_t2_linhas": 384713,
+  "sp_2024_t1_prefeito_linhas": 691591,
+  "nota_ma": "Contagem do mapa C1 feita antes de o MA entrar no escopo de governador/prefeito; MA_PRESIDENTE já estava incluído (28 UFs de presidente)."
+ },
+ "bweb_secoes_distintas_presidente": {
+  "fonte": "mapa C4",
+  "2014-t1": 428854,
+  "2014-t2": 428852,
+  "2018-t1": 454450
+ },
+ "bases_secao": {
+  "fonte": "research/padroes_2t/base_<ano>.parquet",
+  "2014": 428852,
+  "2018": 454448,
+  "2022": 472028,
+  "2026": 499176
+ },
+ "totais_oficiais_comparecimento": {
+  "fonte": "C4-04 (ref/munzona) e totais nacionais conferidos",
+  "2014-t1": 115122883,
+  "2014-t2": 112683879,
+  "2018-t1": 117364654,
+  "2018-t2": 115933451,
+  "2022-t1": 123682372,
+  "2022-t2": 124252796,
+  "bweb_2018-t1": 117364560,
+  "nota_2018-t1": "BWEB -94 (Pastos Bons/MA)",
+  "munzona_2022_linhas": "5.751 municípios × 2 turnos"
+ },
+ "votos_nacionais_2t": {
+  "fonte": "C4-04",
+  "2022": {
+   "LULA": 60345999,
+   "BOLSONARO": 58206354
+  },
+  "2018": {
+   "HADDAD": 47040906,
+   "BOLSONARO": 57797847
+  },
+  "2014": {
+   "DILMA": 54501118,
+   "AECIO": 51041155
+  }
+ },
+ "presidente_2026": {
+  "fonte": "C4-01, virada_1t_2t_2026, memória",
+  "secoes_t1_t2": 499178,
+  "secoes_ambos_turnos": 499176,
+  "so_t2": 2,
+  "municipios": 5571,
+  "t2_municipios_iguais_oficial": 5571,
+  "t1_municipios_iguais_oficial": 5569,
+  "t1_diferem": [
+   "BELO HORIZONTE 41238 (seção 39/168, comparecimento -271)",
+   "PIEDADE DOS GERAIS 50075 (seção 47/41, -288)"
+  ],
+  "candidato_28_votos_t1": 5123,
+  "t2_comparecimento": 128234583,
+  "t2_branco_mais_nulo": 4153746,
+  "t2_hab_2_sem_habilitacao_biometrica": 8632488,
+  "cs_json_secoes": 517179,
+  "cs_json_agregadas": 17931,
+  "t2_comparecimento_27uf_mun_todos": 127854631,
+  "nota_t2_comparecimento": "128.234.583 é a soma montada dos BUs (origem_contas_nacionais): mun_todos 127.854.631 + exterior 380.612 (BUs) − 660 de 2 seções right_only; não é o total oficial publicado. Comparar 27 UFs com mun_todos."
+ },
+ "logs_2026_t2": {
+  "fonte": "memória logs-2026-aninhados",
+  "secoes_bins": 499177,
+  "log_igual_bu": 499169,
+  "votos_apos_17h": 34050,
+  "secoes_n_logs_maior_1": 6132,
+  "contingencia": 5737,
+  "log_diferente_bu_8": [
+   "ES 57932/9/85 artefato",
+   "BA 39870/133/184 cópia dupla",
+   "MA 8893/47/609 -36",
+   "BA 35653/173/235 -13",
+   "PB 21750/2/254 -1",
+   "BA 34711/21/178 -1",
+   "PI 11533/3/216 -1",
+   "SP 64777/395/298 sem log"
+  ]
+ },
+ "logs_2022_t2": {
+  "fonte": "memória janelas-horario",
+  "secoes_bins": 471983,
+  "logs": 484214,
+  "contingencia": 18085,
+  "log_igual_bu": 471933
+ },
+ "integridade": {
+  "fonte": "relatorios/integridade (11 UFs)",
+  "urnas": 1601066,
+  "falhas_assinatura": 0,
+  "sem_manifesto": 21,
+  "por_eleicao": {
+   "2022-t1": 366736,
+   "2022-t2": 366736,
+   "2024-t1": 376598,
+   "2024-t2": 77186,
+   "2026-t1": 384987,
+   "2026-t2_amostra": 28823
+  }
+ },
+ "canais_2026_t2": {
+  "fonte": "cadeia_bu 05/11",
+  "resultado": "BU do sistema de resultados idêntico byte a byte ao dos dados abertos nas 14 UFs (0 diferentes)"
+ },
+ "catalogo": {
+  "2024_recursos": 854
+ }
+}

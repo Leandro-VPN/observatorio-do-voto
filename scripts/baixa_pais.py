@@ -201,14 +201,26 @@ def bu_um(args):
         return None, {'stem': u['stem'], 'arquivo': m['name'], 'erro': repr(exc)[:150]}, 0
 
 
-def run(el, uf, url, modo, workers):
+# UFs cujas assinaturas eram lidas direto do zip remoto pela integridade (não ficavam no HD), exceto no 2º turno de 2026
+ESCOPO_11 = {'BA', 'SP', 'MG', 'RJ', 'PR', 'RS', 'PE', 'CE', 'PA', 'SC', 'MA'}
+
+
+def tipos_completo(el, uf, assinatura='todas'):
+    """Tipos gravados no modo completo: 'todas' = log, BU e assinatura; 'como_antes' = sem assinatura nas 11 UFs da
+    fiscalização fora de 2026-t2 (recorte do HD original, ~94 GB a menos); 'nenhuma' = só log e BU."""
+    if assinatura == 'nenhuma' or (assinatura == 'como_antes' and uf in ESCOPO_11 and el != '2026-t2'):
+        return ('log', 'bu')
+    return USADOS
+
+
+def run(el, uf, url, modo, workers, assinatura='todas'):
     _, _, budir = destinos(el, uf)
     budir.mkdir(parents=True, exist_ok=True)
     done_flag = budir / f'DONE_{modo}'
     if done_flag.exists():
         print(el, uf, modo, 'JA CONCLUIDO', flush=True)
         return
-    size, ulist = indice(url, USADOS if modo == 'completo' else ('bu',))
+    size, ulist = indice(url, tipos_completo(el, uf, assinatura) if modo == 'completo' else ('bu',))
     ulist = [u for u in ulist if any(m['type'] == 'bu' for m in u['members']) or modo == 'completo']
     feitos = set()
     for p in budir.glob('part-*.parquet'):
@@ -282,17 +294,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('modo', choices=['completo', 'so_bu', 'tudo'])
     ap.add_argument('--workers', type=int, default=2)
+    ap.add_argument('--assinatura', choices=['todas', 'como_antes', 'nenhuma'], default='todas',
+                    help="assinaturas a gravar no modo completo (como_antes = recorte do HD original)")
+    ap.add_argument('--ordem', default='2022-t1,2022-t2,2024-t1,2024-t2,2026-t1,2026-t2',
+                    help='ordem dos pleitos (os que ficarem fora entram no fim, na ordem padrão)')
     a = ap.parse_args()
     prioridade_baixa()
     d = pd.read_csv(INV, sep=';', encoding='utf-8-sig')
     d = d[d.status == 'ok'].copy()
     d['falta_log'] = d.logs_no_hd < 0.99 * d.log_arquivos.fillna(0)
-    ordem = {'2022-t1': 0, '2022-t2': 1, '2024-t1': 2, '2024-t2': 3, '2026-t1': 4, '2026-t2': 5}
+    padrao = ['2022-t1', '2022-t2', '2024-t1', '2024-t2', '2026-t1', '2026-t2']
+    pref = [e for e in a.ordem.split(',') if e]
+    ordem = {e: i for i, e in enumerate(pref + [e for e in padrao if e not in pref])}
     d = d.sort_values(['falta_log', 'eleicao', 'uf'], key=lambda s: s.map(ordem) if s.name == 'eleicao' else s, ascending=[False, True, True])
     for r in d.itertuples():
         modo = 'completo' if r.falta_log else 'so_bu'
         if a.modo in (modo, 'tudo'):
-            run(r.eleicao, r.uf, r.url, modo, a.workers if modo == 'completo' else 2 * a.workers)
+            run(r.eleicao, r.uf, r.url, modo, a.workers if modo == 'completo' else 2 * a.workers, a.assinatura)
 
 
 if __name__ == '__main__':
