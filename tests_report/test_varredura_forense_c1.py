@@ -116,14 +116,21 @@ def test_ler_cs_json_e_download_log(tmp_path):
     log = tmp_path / 'download.log'
     log.write_text('2026-t2 AC completo: urnas 2270 blocos pendentes 0\n2026-t2 AC completo CONCLUIDO erros 0\n'
                    '2022-t1 BA so_bu CONCLUIDO erros 2\n', encoding='utf-8')
-    orig = C1.DOWNLOAD_LOG
-    C1.DOWNLOAD_LOG = log
+    orig, orig_re = C1.DOWNLOAD_LOG, C1.DOWNLOAD_LOG_REBAIXA
+    C1.DOWNLOAD_LOG, C1.DOWNLOAD_LOG_REBAIXA = log, tmp_path / 'nao_existe.log'
     try:
         d = C1.download_concluido()
+        # sem o log original, vale o do re-download (o original se perdeu com o disco antigo); a coluna fonte diz qual foi lido
+        C1.DOWNLOAD_LOG, C1.DOWNLOAD_LOG_REBAIXA = tmp_path / 'sumiu.log', log
+        d2 = C1.download_concluido()
+        C1.DOWNLOAD_LOG_REBAIXA = tmp_path / 'nao_existe.log'
+        d3 = C1.download_concluido()
     finally:
-        C1.DOWNLOAD_LOG = orig
-    assert d.to_dict('records') == [{'pleito': '2026-t2', 'uf': 'AC', 'modo': 'completo', 'erros': 0},
-                                    {'pleito': '2022-t1', 'uf': 'BA', 'modo': 'so_bu', 'erros': 2}]
+        C1.DOWNLOAD_LOG, C1.DOWNLOAD_LOG_REBAIXA = orig, orig_re
+    esperado = [{'pleito': '2026-t2', 'uf': 'AC', 'modo': 'completo', 'erros': 0, 'fonte': 'download.log'},
+                {'pleito': '2022-t1', 'uf': 'BA', 'modo': 'so_bu', 'erros': 2, 'fonte': 'download.log'}]
+    assert d.to_dict('records') == esperado and d2.to_dict('records') == esperado
+    assert d3.empty and list(d3.columns) == ['pleito', 'uf', 'modo', 'erros', 'fonte']
 
 
 def test_membros_inventario_local_regex(tmp_path, monkeypatch):

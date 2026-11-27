@@ -1005,7 +1005,8 @@ def _posix(path):
 def _duckdb():
     import duckdb
     con = duckdb.connect()
-    con.execute("SET memory_limit='400MB'")
+    # 400MB bastava em nov/2026 no F:; com o DuckDB 2.0 a janela do une_blocos (2026-t2, 499 mil pacotes) estoura: limite configurável
+    con.execute(f"SET memory_limit='{os.environ.get('VFL_DUCKDB_MEM', '4GB')}'")
     con.execute('SET threads=2')
     return con
 
@@ -1029,7 +1030,7 @@ def une_blocos(pasta, destino, con=None):
     glob = _posix(Path(pasta) / 'part-*.parquet')
     con.execute(f"""COPY (SELECT * EXCLUDE (filename, _at, _rn) FROM (
         SELECT l.*, regexp_extract(l.filename, '[^/\\\\]+$') AS bloco, r.at AS _at,
-               row_number() OVER (PARTITION BY l.caminho, l.depth, coalesce(l.logd_sha256, l.status_linha) ORDER BY r.at DESC, bloco DESC) AS _rn
+               dense_rank() OVER (PARTITION BY l.caminho ORDER BY r.at DESC, bloco DESC) AS _rn  -- 13/11: todas as linhas do bloco mais novo do pacote (antes juntava membros idênticos do mesmo pacote e podia perder o de papel 'secao')
         FROM read_parquet('{glob}', union_by_name=true, filename=true) l
         LEFT JOIN recibos r ON regexp_extract(l.filename, '[^/\\\\]+$') = r.bloco) WHERE _rn = 1)
         TO '{_posix(destino)}' (FORMAT PARQUET)""")

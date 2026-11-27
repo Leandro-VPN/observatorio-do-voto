@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
 import zipfile
 from collections import Counter, defaultdict
@@ -150,10 +151,14 @@ def section_logs(data: bytes, section: int | None = None, day: bytes | None = No
     return sorted(best.values(), key=_start_key)
 
 
-def read_log(path: Path, merge: bool = True) -> bytes:
+def read_log(path: Path, merge: bool | None = None) -> bytes:
     """Conteúdo do log da seção. Com merge (padrão), os logs de todas as urnas que atenderam a seção, deduplicados e
     concatenados em ordem de início (antes só o logd.dat de primeiro nível era lido, e as seções que trocaram de urna
-    ficavam só com a última). merge=False devolve apenas o logd.dat de primeiro nível, como antes."""
+    ficavam só com a última). merge=False devolve apenas o logd.dat de primeiro nível, como antes.
+    Sem merge explícito, vale a variável de ambiente AUDITABR_LOG_MERGE ('0' = leitor antigo, só o primeiro nível; usada
+    para refazer as bases de outubro/2026 exatamente como foram feitas); ausente = merge."""
+    if merge is None:
+        merge = os.environ.get("AUDITABR_LOG_MERGE", "1") != "0"
     if path.name.lower() == "logd.dat":
         if path.stat().st_size > MAX_LOG:
             raise ValueError("logd.dat excede o limite")

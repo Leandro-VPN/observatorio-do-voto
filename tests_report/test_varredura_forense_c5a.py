@@ -241,9 +241,9 @@ def test_referencia_em_torno_do_valor_viesada_em_contagens_pequenas():
     # distribuicao e acusa diferenca sem manipulacao nenhuma; com media ~400 a mesma referencia fica calibrada
     rng = np.random.default_rng(14)
     g = np.zeros(20000, int)
-    n = np.full(20000, 400)
+    n = np.full(20000, 4000)          # com n = 400 a media 400 dava p = 1 (todas as contagens iguais) e o teste nao media nada
     for media, minimo, esperado_baixo in ((10, 10, True), (400, 100, False)):
-        x = rng.binomial(n, media / 400)
+        x = rng.binomial(n, media / 4000)
         o, s = C5.digitos_referencia(x, n, g, 1, 'binomial', rng, R=40, minimo=minimo)
         r = C5.testa_digitos(o[0], s[:, 0])
         assert (r['p_calibrado'] < 1e-6) == esperado_baixo

@@ -28,7 +28,15 @@ CAMADAS = {'C1': 'Aquisição e formato', 'C2': 'Consistência interna da urna (
            'C4': 'Totalização', 'C5': 'Padrões estatísticos entre seções', 'C6': 'Entre eleições: estabilidade e regimes',
            'C7': 'Espelhamento e duplicidade', 'C8': 'Clusters'}
 ORDEM_STATUS = ['INEXPLICADO', 'PLAUSIVEL-EXPLICAVEL', 'NAO_TESTAVEL', 'EXPLICADO', 'ARTEFATO', 'INDETERMINADO']
-ALTERACOES = ['05/11/2026 — Protocolo v1.0 travado antes das checagens; mapa do existente (Workflow 1) e checagens leves (Workflow 2).']
+ALTERACOES = ['05/11/2026 — Protocolo v1.0 travado antes das checagens; mapa do existente (Workflow 1) e checagens leves (Workflow 2).',
+              '11 a 27/11/2026 — Bases refeitas sobre o re-download dos dados (o disco anterior se perdeu) e conferidas contra os números de '
+              'outubro e de 05/11; passadas únicas de logs e de BUs concluídas para os seis pleitos; checagens dependentes das passadas tabuladas '
+              '(scripts/varredura_forense_pos.py); camada C5 sintetizada; integridade do 2º turno de 2026 estendida a todas as UFs.',
+              '27/11/2026 — Dossiês dos achados sem explicação e de prioridade 1 fechados com verificação adversarial (número refeito por caminho '
+              'independente; hipóteses testadas por previsão); verificação dos títulos de mesário acrescentada depois do protocolo (PP-MES-01).',
+              '27/11/2026 — Conferência offline de manifesto assinado × log × BU (C1-08) concluída nas UFs que não tinham entrado na '
+              'integridade por zip, de 2022-t1 a 2026-t1: 446.262 urnas, nenhuma exceção; 55 urnas de 2022-t1 (54 do exterior, 1 do RN) não '
+              'têm log no zip oficial e por isso só tiveram manifesto e BU conferidos.']
 RODAPE = 'Varredura forense · análise independente e apartidária de dados públicos do TSE · exploratório e descritivo — não indica irregularidade por si só'
 
 
@@ -43,9 +51,19 @@ def n(x, d=0):
     return s
 
 
+def esc(s):
+    """Texto vindo dos dados não é marcação: '<', '>' e '&' viram entidades para o Paragraph do reportlab."""
+    return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
 def cut(s, k=140):
     s = ' '.join(str(s if s is not None and not (isinstance(s, float) and pd.isna(s)) else '').split())
-    return s if len(s) <= k else s[:k - 1] + '…'
+    return esc(s if len(s) <= k else s[:k - 1] + '…')
+
+
+def situacao(r):
+    """Status do achado; 'fechado' quando o dossiê passou pela verificação adversarial, 'provisório' caso contrário."""
+    return f"status {r.status} ({'dossiê fechado' if str(getattr(r, 'fechado', '')).lower() == 'true' else 'provisório'})"
 
 
 def versao_protocolo(texto):
@@ -116,12 +134,16 @@ def story_relatorio(reg, chk, ext, resumos, proto_versao, man):
     s += [PageBreak(), Paragraph('2. Achados por status e prioridade', H2)]
     ra = resumo_achados(reg)
     if not ra.empty:
-        rows = [['status (provisório)', 'prioridade 1', 'prioridade 2', 'prioridade 3', 'total']] + \
+        rows = [['status', 'prioridade 1', 'prioridade 2', 'prioridade 3', 'total']] + \
                [[r.status, n(r._2), n(r._3), n(r._4), n(r.total)] for r in ra.itertuples()]
         s += [table(rows, [6 * cm, 2.5 * cm, 2.5 * cm, 2.5 * cm, 2 * cm]), Spacer(1, 6),
               Paragraph('Status: EXPLICADO (causa documentada nos dados), ARTEFATO (parser, formato, fuso, quarentena, vínculo), PLAUSÍVEL-EXPLICÁVEL '
                         '(hipótese compatível, não comprovada), INEXPLICADO (controles e hipóteses não explicam), NÃO TESTÁVEL (falta dado externo nomeado). '
                         'Prioridade 1 = materialidade ou falha de reconciliação.', SM)]
+        fech = int(reg['fechado'].astype(str).str.lower().eq('true').sum()) if 'fechado' in reg else 0
+        s += [Paragraph(f'{fech} de {len(reg)} achados têm o dossiê fechado com verificação adversarial (o número principal foi refeito por um caminho '
+                        'independente do script e cada hipótese foi testada por uma previsão que as rivais não fazem); os demais têm status '
+                        'provisório, sugerido pela varredura.', SM)]
         rows = [['id', 'pleito', 'UF', 'título', 'escopo', 'efeito', 'votos mín–máx', 'status']]
         for r in reg.sort_values(['prioridade', 'camada', 'id']).itertuples():
             rows.append([r.id, cut(r.pleito, 14), cut(r.uf, 10), cut(r.titulo, 70), cut(r.escopo, 40), cut(r.efeito, 80),
@@ -138,7 +160,7 @@ def story_relatorio(reg, chk, ext, resumos, proto_versao, man):
         for r in ccam.sort_values('id').itertuples():
             s += [Paragraph(f'<b>{r.id}</b> [{r.status}] {cut(r.resultado, 900)} {("— " + cut(r.numeros, 400)) if str(r.numeros).strip() else ""}', P)]
         for r in rcam.sort_values(['prioridade', 'id']).itertuples():
-            s += [Paragraph(f'<b>{r.id} — {r.titulo}</b> ({r.pleito}; {cut(r.escopo, 80)}; prioridade {r.prioridade}; status provisório {r.status}). '
+            s += [Paragraph(f'<b>{r.id} — {esc(r.titulo)}</b> ({esc(r.pleito)}; {cut(r.escopo, 80)}; prioridade {r.prioridade}; {situacao(r)}). '
                             f'{cut(r.efeito, 500)} Materialidade: {n(r.materialidade_min)}–{n(r.materialidade_max)} votos; margem de referência: '
                             f'{cut(r.margem_referencia, 120)}. Controles: {cut(r.controles, 400)} Artefato excluído: {cut(r.artefato_excluido, 300)} '
                             f'Hipóteses: {cut(r.hipoteses, 300)} Dossiê: {r.dossie}.', P)]
@@ -151,11 +173,14 @@ def story_relatorio(reg, chk, ext, resumos, proto_versao, man):
                [[cut(r.camadas, 12), cut(r.dado, 90), cut(r.para_que, 110), cut(r.fonte_possivel, 70), cut(r.achados, 30)] for r in ext.itertuples()]
         s += [table(rows, [1.6 * cm, 7 * cm, 8.2 * cm, 5.6 * cm, 3.2 * cm], font=6.5)]
     s += [Paragraph('5. Limites e leitura', H2),
-          Paragraph('As checagens desta edição usam os parquet/CSV já existentes no repositório; as passadas únicas sobre os arquivos de urna (logs e BUs) '
-                    'entram nas edições seguintes e podem alterar status. Todo teste de 2026 é lido ao lado do mesmo teste em 2022 (e 2014/2018/2024 '
-                    'quando há dado); seções do exterior, especiais e com menos de 50 aptos ficam fora das referências estatísticas. Os status são '
-                    'provisórios até o fechamento do dossiê (itens 2–5). Nada é corrigido por suposição; linhas que falham invariantes ficam em quarentena '
-                    'identificada.', P),
+          Paragraph('Esta edição já inclui as passadas únicas sobre os arquivos de urna (logs e BUs) dos seis pleitos; as checagens que dependiam '
+                    'delas entram como contagem direta, e ficam parciais onde o mapa pedia também um modelo dentro do prédio. As checagens C6-03 a '
+                    'C6-13 não têm código e são lacuna. Todo teste de 2026 é lido ao lado do mesmo teste em 2022 (e 2014/2018/2024 quando há dado); '
+                    'seções do exterior, especiais e com menos de 50 aptos ficam fora das referências estatísticas. O status é provisório até o '
+                    'fechamento do dossiê; os fechados estão marcados. Parte dos números difere dos da rodada de 05/11 porque as bases foram '
+                    'refeitas sobre um novo download (2º turno de 2026 completo no lugar da amostra; captura do sistema de resultados de novembro; '
+                    'marca de contingência lida em todos os logs da seção); cada diferença está anotada no registro. Nada é corrigido por suposição; '
+                    'linhas que falham invariantes ficam em quarentena identificada.', P),
           Paragraph('6. Registro de alterações', H2)] + [Paragraph('• ' + a, P) for a in ALTERACOES]
     return s
 

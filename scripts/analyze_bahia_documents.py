@@ -35,7 +35,7 @@ def analyze(year,turn,apuration_only=False):
         sum(CASE WHEN CD_TIPO_VOTAVEL='1' THEN cast(QT_VOTOS AS BIGINT) ELSE 0 END) valid_votes,
         sum(cast(QT_VOTOS AS BIGINT)) total_votes
         FROM b GROUP BY ALL''')
-    assert d.execute('SELECT count(*) FROM units WHERE NOT consistent_denominators OR eligible!=attendance+absent OR total_votes!=attendance').fetchone()[0]==0
+    assert d.execute('SELECT count(*) FROM units WHERE NOT consistent_denominators OR eligible!=attendance+absent OR total_votes!=attendance').fetchall()[0][0]==0
     d.execute('''CREATE TABLE candidate_section AS SELECT cast(CD_MUNICIPIO AS INT) municipality,
         cast(NR_ZONA AS INT) AS zone,cast(NR_SECAO AS INT) section,NR_VOTAVEL candidate_number,
         NM_VOTAVEL candidate,SG_PARTIDO party,sum(cast(QT_VOTOS AS BIGINT)) votes
@@ -90,8 +90,8 @@ def analyze(year,turn,apuration_only=False):
             FROM turnout_baseline t JOIN winners w USING(municipality,zone,section)
             LEFT JOIN logs l ON t.municipality=l.municipality AND t.zone=l.zone AND t.section=l.section
                 AND l.identity_status IN ('PARSED','PARSED_FILENAME') ''')
-        assert d.execute('SELECT count(*) FROM joined').fetchone()[0]==totals['bu_units']
-        p99=d.execute('SELECT quantile_cont(late_share,.99) FROM joined WHERE operational_eligible').fetchone()[0]
+        assert d.execute('SELECT count(*) FROM joined').fetchall()[0][0]==totals['bu_units']
+        p99=d.execute('SELECT quantile_cont(late_share,.99) FROM joined WHERE operational_eligible').fetchall()[0][0]
         d.execute('CREATE TABLE analysis AS SELECT *,CASE WHEN operational_eligible THEN late_share>? AND after_17_recorded>=20 ELSE NULL END raw_high_late FROM joined',[p99])
         result['late_p99']=p99
         result['sources']['logs']={'path':str(log),'sha256':sha256(log)}

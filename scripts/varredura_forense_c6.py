@@ -1162,7 +1162,7 @@ def plantada_geracao(e, desfecho, nivel, deltas=(0.1, 0.25, 0.5, 1.0)):
     out = []
     for dlt in deltas:
         x = e[['uf', 'predio', 'geracao', desfecho]].copy()
-        x[desfecho] = x[desfecho] + dlt * (x.geracao == nivel)
+        x[desfecho] = x[desfecho] + dlt * (x.geracao == nivel).fillna(False).astype(bool).to_numpy()  # bool[pyarrow] não multiplica por float (pandas 3)
         res, tab = teste_atributo(x, desfecho, 'geracao', fe='predio', cluster='predio', ref='AC_URNA_pre2020')
         uf = c6_02_por_uf(x, 0, [desfecho])
         sig = uf[uf.nivel == nivel] if len(uf) and 'nivel' in uf else pd.DataFrame()

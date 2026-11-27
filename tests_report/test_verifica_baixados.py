@@ -28,3 +28,17 @@ def test_confere_membros_classifica(tmp_path):
     assert {p['arquivo']: p['problema'] for p in prob} == {'b-log.jez': 'crc', 'c-log.jez': 'tamanho', 'd-log.jez': 'faltando',
                                                            'b-bu.dat': 'bu_duplicado', 'c-bu.dat': 'faltando'}
     assert V.crc_arquivo(tmp_path / 'a-log.jez') == zlib.crc32(bom) & 0xFFFFFFFF
+
+
+def test_recibo_local_dispensa_releitura(tmp_path):
+    import json
+    dado = b'xyz' * 50
+    p = tmp_path / 'e-log.jez'
+    p.write_bytes(dado)
+    m = _m('e-log.jez', 'log', dado)
+    (tmp_path / 'e-log.jez.json').write_text(json.dumps({'method': 'LOCAL_FILE_VERIFIED_AGAINST_ZIP_INDEX', 'bytes': len(dado),
+                                                         'crc32': m['crc']}), encoding='utf-8')
+    assert V.confere_membros([m], {'e-log.jez': str(p)}, {})[0]['ok'] == 1
+    (tmp_path / 'e-log.jez.json').write_text(json.dumps({'method': 'OUTRO', 'bytes': len(dado), 'crc32': 0}), encoding='utf-8')
+    p.write_bytes(b'abc' * 50)  # recibo de outro método não vale: relê e acusa o CRC
+    assert V.confere_membros([m], {'e-log.jez': str(p)}, {})[0]['crc'] == 1

@@ -342,6 +342,23 @@ def test_une_blocos_dedup_por_bloco_mais_novo(tmp_path):
     assert sorted(recs.bloco) == ['part-novo.parquet', 'part-velho.parquet']
 
 
+def test_une_blocos_mantem_membros_identicos_do_mesmo_pacote(tmp_path):
+    """Pacote com o mesmo logd.dat aninhado duas vezes (caso RJ 58203/184/149, 2022 T2): as duas linhas ficam (uma
+    'secao', outra 'copia'); antes a deduplicação por (caminho, depth, sha) podia descartar justamente a 'secao'."""
+    pytest.importorskip('duckdb')
+    log = cabecalho('02000001', '0085') + dia_completo('02000001')
+    p1 = tmp_path / 'o03221es5793200090085-log.jez'
+    p1.write_bytes(_zip([('logd.dat', log), ('a.jez', _zip([('logd.dat', log)])), ('b.jez', _zip([('logd.dat', log)]))]))
+    pasta = tmp_path / 'blocos'
+    pasta.mkdir()
+    ch, rows, msgs, seg = V._bloco(('um', '2026-t2', [(str(p1), 'ES')]))
+    V.grava_bloco(pasta, ch, rows, msgs, seg, '2026-t2')
+    destino = tmp_path / 'logs.parquet'
+    V.une_blocos(pasta, destino)
+    d = pd.read_parquet(destino)
+    assert len(d) == len(rows) == 3 and (d.depth == 1).sum() == 2 and (d.papel == 'secao').sum() == 1
+
+
 def test_consolida_secoes_com_referencia_do_bu(tmp_path):
     p1 = tmp_path / 'o03221es5793200090085-log.jez'
     p1.write_bytes(pacote_contingencia())

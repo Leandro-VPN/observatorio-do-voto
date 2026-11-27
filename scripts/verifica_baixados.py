@@ -8,6 +8,7 @@ Saída: relatorios/disco/verificacao_baixados.csv (um lote por linha) e verifica
 Como repetir: python scripts/verifica_baixados.py [--pleitos 2026-t2,...] [--ufs SP,...]
 """
 import argparse
+import json
 import os
 import sys
 import zlib
@@ -34,6 +35,19 @@ def crc_arquivo(p):
     return c & 0xFFFFFFFF
 
 
+def recibo_local(p):
+    """Recibo gravado por recibos_logs_locais.py ao lado do log (só esse método é aceito como conferência já feita)."""
+    r = p + '.json' if isinstance(p, str) else str(p) + '.json'
+    if not os.path.exists(r):
+        return None
+    try:
+        with open(r, encoding='utf-8') as f:
+            j = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return j if j.get('method') == 'LOCAL_FILE_VERIFIED_AGAINST_ZIP_INDEX' else None
+
+
 def confere_membros(membros, locais, bus):
     """membros: dicts do índice (name, type, size, crc, stem). locais: {nome: caminho} dos arquivos no disco.
     bus: {stem: [bytes do BU, ...]} lidos dos parquets. Devolve (contagens, problemas)."""
@@ -54,8 +68,11 @@ def confere_membros(membros, locais, bus):
                 st = 'ok'
         else:
             p = locais.get(m['name'])
+            rec = recibo_local(p) if p is not None else None
             if p is None:
                 st = 'faltando'
+            elif rec and rec.get('bytes') == m['size'] and rec.get('crc32') == m['crc'] and os.path.getsize(p) == m['size']:
+                st = 'ok'  # já conferido byte a byte por recibos_logs_locais.py (CRC-32 e tamanho do mesmo índice)
             elif os.path.getsize(p) != m['size']:
                 st = 'tamanho'
             elif crc_arquivo(p) != m['crc']:

@@ -1089,7 +1089,8 @@ def resumo_pres_gov(j):
     r['soma_dc'] = gg.dc.sum()
     r['soma_da'] = gg.da.sum()
     r['comparecimento_dos_aptos_so_presidente_pct'] = 100 * r.soma_dc / r.soma_da
-    r['comparecimento_geral_pct'] = 100 * gg.comp_p.sum() / gg.aptos_p.sum()
+    # em float: 100 * soma em int32 estoura nas UFs grandes (SP dava percentual negativo)
+    r['comparecimento_geral_pct'] = 100.0 * gg.comp_p.sum().astype('float64') / gg.aptos_p.sum().astype('float64')
     r['max_dc'] = gg.dc.max()
     r['secoes_dc_ge_20'] = gg.apply(lambda t: int((t.dc >= 20).sum()), include_groups=False)
     r['bn_presidente_pct'] = 100 * gg.apply(lambda t: (t.branco_p + t.nulo_p).sum() / t.comp_p.sum(),

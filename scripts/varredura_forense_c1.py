@@ -60,6 +60,8 @@ PLEITOS_BINS = {'2022-t2': R / 'janelas_horario' / 'bins_2022.parquet', '2026-t2
 
 INVENTARIO = REL / 'disco' / 'inventario_zips_pais.csv'
 DOWNLOAD_LOG = REL / 'disco' / 'download.log'
+# o registro do download original se perdeu com o disco F:; o do re-download de nov/2026 no HD externo é este
+DOWNLOAD_LOG_REBAIXA = ROOT / 'build' / 'download_completo.log'
 BWEB = R / 'bu'
 BU_URNA = R / 'bu_urna'
 ASSIN = R / 'assinaturas'
@@ -411,12 +413,13 @@ def secoes_perfil(uf: str) -> pd.DataFrame | None:
 
 
 def assinaturas_disco(pleito: str, uf: str) -> list[str] | None:
-    """ls raso de research/assinaturas/<pleito>/<UF> (uma vez); None quando a pasta não existe."""
+    """ls raso de research/assinaturas/<pleito>/<UF> (uma vez); None quando a pasta não existe ou está vazia (o re-download
+    de nov/2026 criou a pasta de todas as UFs, mesmo das conferidas só em streaming, que ficam sem arquivo)."""
     d = ASSIN / pleito / uf
     if not d.is_dir():
         return None
     with os.scandir(d) as it:
-        return [e.name for e in it if e.is_file()]
+        return [e.name for e in it if e.is_file()] or None
 
 
 def ler_cs_json(path: Path, uf: str | None = None) -> pd.DataFrame:
@@ -440,20 +443,23 @@ def ler_cs_json(path: Path, uf: str | None = None) -> pd.DataFrame:
 
 
 def download_concluido() -> pd.DataFrame:
-    """Linhas 'CONCLUIDO' de relatorios/disco/download.log (pleito, uf, modo, erros)."""
+    """Linhas 'CONCLUIDO' do registro de download (pleito, uf, modo, erros, fonte): relatorios/disco/download.log e, na
+    falta dele, o registro do re-download (build/download_completo.log)."""
     rows = []
-    if DOWNLOAD_LOG.exists():
-        for ln in DOWNLOAD_LOG.read_text(encoding='utf-8', errors='replace').splitlines():
+    log = next((f for f in (DOWNLOAD_LOG, DOWNLOAD_LOG_REBAIXA) if f.exists()), None)
+    if log is not None:
+        for ln in log.read_text(encoding='utf-8', errors='replace').splitlines():
             m = re.match(r'^(\d{4}-t\d) (\w{2}) (\w+) (JA )?CONCLUIDO(?: erros (\d+))?', ln)
             if m:
                 rows.append({'pleito': m[1], 'uf': m[2], 'modo': m[3], 'erros': int(m[5]) if m[5] else None,
                              'ja': bool(m[4])})
-    df = pd.DataFrame(rows, columns=['pleito', 'uf', 'modo', 'erros', 'ja'])
+    df = pd.DataFrame(rows, columns=['pleito', 'uf', 'modo', 'erros', 'ja']).astype({'ja': bool})   # vazio: máscara, não colunas
+    df['fonte'] = log.name if log is not None else ''
     # 'JA CONCLUIDO' (sem contagem de erros) só entra quando não há linha com contagem para o mesmo pleito/UF/modo
     com = df[~df.ja].drop_duplicates(['pleito', 'uf', 'modo'], keep='last')
     so_ja = df[df.ja & ~df.set_index(['pleito', 'uf', 'modo']).index.isin(com.set_index(['pleito', 'uf', 'modo']).index)]
     out = pd.concat([com, so_ja.drop_duplicates(['pleito', 'uf', 'modo'])], ignore_index=True)
-    return out.drop(columns='ja')[['pleito', 'uf', 'modo', 'erros']]
+    return out.drop(columns='ja')[['pleito', 'uf', 'modo', 'erros', 'fonte']]
 
 
 # ------------------------------------------------------------------------------------------- funções puras (testáveis)
@@ -596,7 +602,7 @@ def c1_01() -> dict:
     # download concluído (prova de que o HD recebeu o zip inteiro com CRC)
     dl = download_concluido()
     for r in dl.itertuples():
-        add(r.pleito, r.uf, 'download_erros', r.erros, f'baixa_pais modo {r.modo} (download.log)')
+        add(r.pleito, r.uf, 'download_erros', r.erros, f'baixa_pais modo {r.modo} ({r.fonte})')
     # BWEB: seções de referência por pleito (presidente/prefeito/governador conforme o ano) e todos os cargos
     bweb_ref = {}
     for pleito in PLEITOS_BWEB:
@@ -686,7 +692,7 @@ def c1_01() -> dict:
             nomes = assinaturas_disco(pleito, uf)
             if nomes is None:
                 nao_comp.append({'pleito': pleito, 'uf': uf, 'familia': 'assinatura_hd', 'status': 'NOT_COMPARABLE',
-                                 'motivo': 'sem pasta research/assinaturas/<pleito>/<UF> (UF conferida em streaming '
+                                 'motivo': 'sem arquivos em research/assinaturas/<pleito>/<UF> (UF conferida em streaming '
                                            'pela integridade ou nunca baixada)'})
                 continue
             st = [tipo_membro(n) for n in nomes]
@@ -1425,6 +1431,7 @@ def c1_14() -> dict:
                            'municipality': int(sid[2]), 'zone': int(sid[3]), 'section': int(sid[4]), 'aptos_q': r['eligible'],
                            'presentes_q': r['present'], 'ausentes_q': r['absent'], 'reason': r['reason']})
     q = pd.DataFrame(linhas)
+    sem_quarentena = not linhas          # storage-regional/quarantine não está no disco (perdido com o F:)
     out = []
     for r in q.itertuples():
         pleito = f'{r.ano}-t{r.turno}'
@@ -1545,15 +1552,19 @@ def c1_14() -> dict:
     if len(dif):
         arqs.append(grava_csv(dif, 'C1-14_ma_2022t1_presidente_x_governador_secoes.csv'))
     tot = ctrl_df.groupby('pleito')[['secoes_comparaveis', 'diferem', 'dif_aptos_n', 'so_presidente', 'so_governador']].sum()         if len(ctrl_df) else pd.DataFrame()
-    chave = {'linhas_quarentena': int(len(res)), 'bweb': res.bweb.value_counts().to_dict(),
+    chave = {'linhas_quarentena': int(len(res)), 'bweb': res.bweb.value_counts().to_dict() if 'bweb' in res else {},
              'bweb_comparecimento_zero': int((res.get('bweb_comparecimento', pd.Series(dtype=float)) == 0).sum()),
              'detalhe_regional': res.detalhe_regional.value_counts().to_dict() if 'detalhe_regional' in res else {},
              'ma_2022t1': ma_status, 'ma_2022t1_secoes_diferentes': int(len(dif)), 'ma_2022t1_comparaveis': int(len(cmp_)),
              'controle_presidente_x_governador_por_pleito': {k: {c: int(v) for c, v in r.items()} for k, r in tot.iterrows()},
              'controle_ufs_com_diferenca': [f"{r.pleito} {r.uf}: {r.diferem}" for r in ctrl_df.itertuples() if r.diferem] if len(ctrl_df) else [],
              'minutos': round((time.time() - t0) / 60, 2)}
-    return {'status': 'parcial' if not ma_gov.exists() else 'feita',
-            'motivo': '' if ma_gov.exists() else 'quarentena regional feita; 189 seções MA 2022 T1 não testáveis (governador MA ausente do disco)',
+    motivos = []
+    if sem_quarentena:
+        motivos.append('quarentena regional não refeita: storage-regional/quarantine não está no disco')
+    if not ma_gov.exists():
+        motivos.append('189 seções MA 2022 T1 não testáveis (governador MA ausente do disco)')
+    return {'status': 'parcial' if motivos else 'feita', 'motivo': '; '.join(motivos),
             'numeros_chave': chave, 'arquivos': arqs}
 
 

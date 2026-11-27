@@ -1227,6 +1227,8 @@ def confere(pleito, ufs):
             vot = json.loads(d['bu_votaveis']) if d.get('bu_votaveis') else {}
             dif = []
             for a, b in (('bu_aptos', 'ref_aptos'), ('bu_comp', 'ref_comp'), ('bu_branco', 'ref_branco'), ('bu_nulo', 'ref_nulo')):
+                if b in ('ref_branco', 'ref_nulo') and pd.isna(d.get(b)) and pd.notna(d[a]) and int(d[a]) == 0:
+                    continue  # o BWEB não traz a linha de branco/nulo quando vale zero: ausente = 0, não é diferença
                 if b in d and not (pd.isna(d[a]) and pd.isna(d[b])) and (pd.isna(d[a]) or pd.isna(d[b]) or int(d[a]) != int(d[b])):
                     dif.append(f'{b[4:]}:{d[a]}!={d[b]}')
             for c in vcols:
