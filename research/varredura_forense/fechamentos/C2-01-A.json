@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C2-01-A",
+ "status_final": "ARTEFATO",
+ "status_anterior": "ARTEFATO",
+ "resumo": "Abri os pacotes de log das seções 85 e 112 de ES 57932/9 e li cada logd.dat. O pacote da seção 85 tem três: o externo, da urna de contingência 01758779 (725 linhas, 0 votos), um aninhado da urna 01841837 (declara 'Seção Eleitoral: 0085' em 17 pontos, 308 linhas 'computado' em 25/10) e um aninhado da urna 01750820 (declara 0112 em 13 pontos, 304 em 25/10). O log excedente traz a série 01750820 nas 10.456 linhas, município 57932, zona 0009, seção 0112, código de carga 063.805.449.710.281.377.509.759 e MV 04401132, que são a carga e a MV registradas no BU da seção 112 (trailer_cargas e numero_serie_fv), e é o mesmo arquivo, byte a byte, do log aninhado no pacote da seção 112 (SHA-256 0dd37a02c53a79a1e8c079055eb458d50171bcee4084a76382a47343f93e87de nos dois; o .jez que o contém, 017587792510202619404301ME.jez, também tem o mesmo hash nos dois pacotes). O log externo mostra a ordem: a urna de contingência arquivou o log da MV 04401132 (seção 112) às 19:40:47 e o da MV 277EEA6A (seção 85) às 21:24:27, e o pacote da 85, gerado depois, levou os dois. Somando os dois aninhados dá 612; só o da urna da seção 85 dá 308, igual ao comparecimento do BU (308). A hipótese de cópia dupla não se sustenta: séries, primeiras linhas e hashes são diferentes. Ressalva: na base de logs da varredura (logs_2026-t2.parquet e secoes_2026-t2.parquet) os papéis dos dois aninhados estão trocados e a seção aparece com 304 votos e status DIFERENTE (−4); o leitor do projeto e o cache de 11/11 dão 308.",
+ "reproducao": {
+  "numero_principal": "+304 votos no log (612 contra 308 do BU)",
+  "refeito": "308 (urna 01841837, seção 0085) + 304 (urna 01750820, seção 0112) = 612; só o log da seção 85: 308 = BU 308; seção 112 no próprio pacote: 304 = BU 304",
+  "bateu": true,
+  "como": "Leitura direta de research/segundo_turno_2026/logs/<UF>/<stem>-log.jez (é onde os pacotes de 2026-t2 estão no disco; a coluna caminho de logs_2026-t2.parquet aponta para lá) para o03221es5793200090085 e o03221es5793200090112 (py7zr, membro a membro): contagem das linhas 'VOTA / O voto do eleitor foi computado' por dia, 3º campo da linha (série), linhas 'Seção Eleitoral', 'Código de carga', 'Serial da MV' e SHA-256/SHA-512 de cada logd.dat. BU: research/varredura_forense/bu/secoes_2026-t2.parquet (comparecimento_bu, numero_interno_urna, numero_serie_fv, trailer_cargas). Conferência cruzada: logd_sha256 em research/varredura_forense/logs/logs_2026-t2.parquet e série/carga do 1º turno em logs_2026-t1.parquet."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o log excedente seria uma segunda cópia do log da própria seção 85",
+   "teste": "comparar série, primeira linha, seções declaradas e hash dos dois aninhados",
+   "resultado": "diferentes em tudo: 01841837 / 22/09/2026 10:42:38 / 0085 / SHA-256 9d5ac7f5… contra 01750820 / 24/09/2026 10:35:34 / 0112 / SHA-256 0dd37a02…"
+  },
+  {
+   "hipotese": "o SHA-512 do pacote não seria o do manifesto assinado (arquivo alterado depois)",
+   "teste": "SHA-512 do pacote lido e do BU bruto (research/bu_urna/2026-t2/ES) contra as entradas do manifesto em relatorios/verificacoes/varredura_forense/C2/C2-01_manifestos.csv",
+   "resultado": "pacote b0150b324fb67bc4… e BU 92c5457fce8480ae… iguais às entradas do manifesto (prefixo de 16 hex guardado no CSV); manifesto assinado por ueao01758779 em 20261025T212941, cadeia e assinatura ok segundo tabelas de integridade research/integridade/resultado/segundo_turno_2026_<UF>.parquet e resultado_t2_demais_ufs/segundo_turno_2026_<UF>.parquet"
+  },
+  {
+   "hipotese": "a base de logs da varredura reproduz a leitura correta",
+   "teste": "linha da seção em logs_2026-t2.parquet (papel) e secoes_2026-t2.parquet (votos_dia, dif_log_bu, status_bu)",
+   "resultado": "não: papel='secao' no log da urna 01750820 (seção 112) e 'outra_secao' no da 01841837 (seção 85); votos_dia 304, dif_log_bu −4, status DIFERENTE. Causa: scripts/varredura_forense_logs.py::membros_da_secao retira o 0 das seções declaradas pelo log externo ({0, 112} vira {112}) e adota 112 em vez da seção do nome do arquivo"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "log de outra seção embalado no mesmo pacote pela urna de contingência",
+   "previsao": "dentro do log excedente, série, seção, carga e MV são os da seção 112, e o log da 112 no pacote dela tem o mesmo hash",
+   "o_que_os_dados_mostram": "série 01750820 (a mesma do log e do BU da seção 112 no 1º turno), seção 0112 em 13 declarações, carga 063805449710281377509759 = trailer_cargas do BU da 112, MV 04401132 = numero_serie_fv do BU da 112; SHA-256 idêntico ao do aninhado do pacote da 112; o log externo registra os dois arquivamentos (19:40:47 e 21:24:27)",
+   "sustenta": true
+  },
+  {
+   "hipotese": "cópia dupla do log da seção 85",
+   "previsao": "mesma série e mesma primeira linha, um contido no outro",
+   "o_que_os_dados_mostram": "séries, primeiras linhas e conteúdos diferentes",
+   "sustenta": false
+  },
+  {
+   "hipotese": "304 votos a mais registrados na seção 85",
+   "previsao": "BU e log da própria urna da seção acima de 308",
+   "o_que_os_dados_mostram": "o log da urna 01841837 tem 308 'computado' e 616 'Voto confirmado' (2 cargos) em 25/10; BU 308 (hab 200+97+11); os 304 pertencem à seção 112, cujo BU também registra 304",
+   "sustenta": false
+  }
+ ],
+ "controles": "Seção 112 do mesmo local: 304 no log = 304 no BU. No país, a base tem 872 logd.dat com papel 'outra_secao' em 2026-t2 (logs_2026-t2.parquet); este é o único em que a troca de papel altera a soma (única seção em que o cache do leitor do projeto, de 11/11, difere da base: 308 × 304).",
+ "materialidade": "0 voto: é efeito de leitura. A seção tem 308 votos (v13 80 × v22 218); margem do ES no 2º turno: 292.539; margem nacional do 2º turno de 2026: 4.430.099 votos (64.255.787 × 59.825.688; soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_2026-t2_<UF>.csv, 499.178 seções).",
+ "o_que_falta": "Nada externo. Falta corrigir a regra de papel em scripts/varredura_forense_logs.py para este caso e regerar a linha da seção.",
+ "nao_conferido": "Não refiz a verificação da assinatura do manifesto nem da cadeia de certificados (li de tabelas de integridade research/integridade/resultado/segundo_turno_2026_<UF>.parquet e resultado_t2_demais_ufs/segundo_turno_2026_<UF>.parquet); conferi só os SHA-512 do pacote e do BU contra o manifesto, pelo prefixo de 16 hex do CSV. RDV = BU foi lido de C2-01_dossie_secoes.csv (rdv_total, rdv_igual_bu), não refeito. Não li os logs das demais seções do prédio.",
+ "altera_publicado": true,
+ "errata": "Na base research/varredura_forense/logs/logs_2026-t2.parquet e secoes_2026-t2.parquet a seção ES 57932/9/85 está com votos_dia 304 e status_bu DIFERENTE (dif −4), com os papéis dos dois logs aninhados trocados. Com a seção tomada do nome do arquivo ela fica 308 = BU. O resumo de 2026-t2 (resumo_2026-t2.json e checagem C3-04: IGUAL 499.169, DIFERENTE 7) passa a IGUAL 499.170 e DIFERENTE 6 por este caso. O título e o status do achado não mudam."
+}

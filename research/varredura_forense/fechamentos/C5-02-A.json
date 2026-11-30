@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C5-02-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz o modelo do prédio para a margem A−B nos oito pleitos a partir de research/padroes_2t/base_<ano>.parquet (fonte diferente da do script, que usa o BWEB e a tabela de seções de 2026) e os números bateram: 2026-t2 com 324 seções acima e 109 abaixo, 11,03 por 10 mil, excesso de 20.249 líquido e 37.739 absoluto nas 436 linhas. O excesso sobre a taxa simulada (0,73 por 10 mil) não é de um dia nem de um pleito: das 433 seções listadas em 2026-t2, 432 já estavam do mesmo lado com z≥2 no 1º turno de 2026 (412 com z≥3; a restante tem z=1,90 no mesmo sentido) e, das 232 que existiam e eram testáveis em 2022-t2, 202 estavam do mesmo lado com z≥2 e nenhuma do lado oposto. A correlação da diferença seção − prédio é 0,871 entre os turnos de 2026 (0,880 em 2022) e 0,708 entre 2022-t2 e 2026-t2. Em relação ao que o próprio 1º turno da seção previa (modelo da mudança), as 433 seções somam −253 votos de margem líquidos e 4.042 em valor absoluto; só 2 têm |z| da mudança acima de 4. Duas previsões da hipótese de composição do eleitorado foram testadas e confirmadas: 220 das 433 listadas são a seção de maior número do prédio (53,3 esperadas ao acaso; 290 de 509 em 2022) e, no perfil de eleitorado por seção de 2022 (11 UFs), 329 das 401 listadas de 2022-t2 têm idade ou escolaridade fora do P95 em relação ao prédio (16,7% no conjunto), com mediana de 12,1 p.p. a menos de eleitores com 60 anos ou mais entre as listadas acima para A. A taxa de 2026 (11,03) fica entre a de 2014 (9,16) e as de 2018 e 2022 (12,62 e 12,84). A referência simulada do script supõe uma fatia única por prédio e por isso subestima a cauda; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026-t2, país: 324 seções acima e 109 abaixo do prédio para a margem A−B (|z|≥4 com BH a 5%), 11,03 por 10 mil testadas contra 0,73 simulada; excesso_votos nas 436 linhas (com exterior): 20.249 líquido e 37.739 absoluto. Controles 2ºs turnos 2014; 2018; 2022: 9,16; 12,62; 12,84 por 10 mil.",
+  "refeito": "2026-t2: 497.649 seções de referência, 423.362 testadas, 349 com z≥4 e 118 com z≤−4 (11,03 por 10 mil; 74,7% acima), listadas 324 acima e 109 abaixo no país e 3 no exterior; excesso nas 436: 20.248,8 líquido e 37.739,3 absoluto. 2022-t2: 396.495 testadas, 411 e 98 (12,84 por 10 mil), excesso absoluto 46.844,9. 2018-t2: 369 e 105 (12,62), 37.410,1. 2014-t2: 175 e 142 com |z|≥4 (9,16), listadas 142 e 109, 21.968,1. 1ºs turnos 2014; 2018; 2022; 2026: 8,76; 9,24; 14,15; 10,25 por 10 mil.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (colunas uf, municipality, zone, section, voting_place, t2_aptos, t2_comp, t2_A, t2_B, t2_validos e as do 1º turno): seção elegível com aptos ≥ 50 e comparecimento > 0; resíduo (A−B) − válidos × margem das outras seções elegíveis do mesmo prédio (≥ 3 pares), variância com rho beta-binomial por UF ajustado pela mediana do qui-quadrado, BH a 5% no país e no exterior em separado, listada com |z| ≥ 4. A definição é a do script (função residuo_predio de scripts/varredura_forense_c5b.py), reescrita; a fonte de dados é outra. A base tem 2 seções a menos que o CSV (497.649 contra 497.651 de referência) e margem do país de 4.401.522 contra 4.401.534 (12 votos), sem efeito nas contagens."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção, de universo ou de fonte na contagem das seções listadas",
+   "teste": "Recontagem em outra fonte (base por seção) com a mesma definição, nos oito pleitos.",
+   "resultado": "Contagens, taxas e somas de excesso iguais às de C5-02_resumo_nacional.csv (colunas listadas_acima, listadas_abaixo, z4_por_10mil) nos oito pleitos; diferença só de 2 seções no universo de referência de 2026."
+  },
+  {
+   "hipotese": "A referência simulada (fatia única por prédio, rho único por UF) é estreita demais e o excesso é da referência, não das seções",
+   "teste": "(a) teste t de cada seção contra a dispersão das próprias vizinhas do prédio (≥ 5 pares), contando p abaixo do limiar de |z|=4; (b) simulação do 2º turno a partir do desvio da própria seção no 1º turno mais os resíduos reais da mudança embaralhados entre seções da UF, reaplicando o teste.",
+   "resultado": "(a) 2026-t2: 69 seções contra 22,5 esperadas (razão 3,1; nos controles 69 contra 21,1 em 2022, 84 contra 19,9 em 2018, 38 contra 18,1 em 2014) — a razão cai de cerca de 15 para cerca de 3 e é a mesma nos quatro pleitos; das 352 listadas com ≥ 5 pares, 24 passam nesse teste. (b) a simulação que carrega o desvio do 1º turno produz 216 a 1.377 seções com |z|≥4 conforme o tratamento do ruído (260 com rho reestimado, 216 com desvio encolhido pela inclinação 0,82, 1.377 com o rho observado fixo), contra 467 observadas e cerca de 31 pela referência do script (0,73 por 10 mil × 423.362); em 2022: 292 a 1.324 contra 509. O número exato desse nulo não fica determinado; a ordem de grandeza do observado é reproduzida sem nenhum efeito próprio do 2º turno."
+  },
+  {
+   "hipotese": "Seção agregada (principal que absorveu outra) em 2026",
+   "teste": "Cruzamento das listadas com relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t2_secoes_agregadas_cs_json.csv (coluna secao_principal).",
+   "resultado": "15 das 433 listadas (3,5%) são seção principal de agregação, contra 1,45% das testadas; a taxa de |z|≥4 é 26,0 por 10 mil nas 6.153 principais e 10,8 nas demais. A agregação aumenta a taxa, mas responde por 15 seções."
+  },
+  {
+   "hipotese": "Eleitorado da seção diferente entre os turnos de 2026",
+   "teste": "Comparação de t1_aptos e t2_aptos nas listadas.",
+   "resultado": "98 das 433 listadas têm aptos diferentes entre os turnos (22,6%), contra 12,0% das testadas; mesmo assim 432 das 433 já destoavam no 1º turno."
+  },
+  {
+   "hipotese": "Seções pequenas, em que poucos votos produzem z alto",
+   "teste": "Mediana de aptos e de válidos das listadas contra as testadas.",
+   "resultado": "Mediana de aptos 335 nas listadas e 333 nas testadas; válidos 260 e 259. A diferença mediana em valor absoluto nas listadas é de 33,4 p.p. de margem — não é efeito de seção pequena."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Composição do eleitorado da seção diferente da do prédio (seções formadas por ordem de inscrição; seções mais novas com eleitorado mais jovem ou de outra origem)",
+   "previsao": "(1) a mesma seção destoa no mesmo sentido no 1º turno e em 2022; (2) as listadas se concentram na seção de maior número do prédio; (3) o perfil de idade/escolaridade das listadas destoa do prédio; (4) em relação ao próprio 1º turno, o 2º turno das listadas é comum.",
+   "o_que_os_dados_mostram": "(1) 432 de 433 com z≥2 no mesmo sentido em 2026-t1 (274 com z≥4); 202 de 232 em 2022-t2 e 0 no sentido oposto; correlação da diferença seção − prédio entre as listadas: 0,986 entre turnos e 0,911 entre 2022 e 2026. (2) 220 de 433 são a seção de maior número do prédio contra 53,3 esperadas (2022: 290 de 509 contra 62,9; 2018: 233 de 474 contra 55,1; 2014: 63 de 251 contra 29,6). (3) perfil de 2022 (research/perfil/2022/<UF>.parquet, colunas voters, age60, age70, age16_17, low_school, higher_ed; 11 UFs): 329 de 401 listadas de 2022-t2 e 182 de 230 listadas de 2026-t2 têm ao menos um desvio de perfil acima do P95 (16,7% e 16,6% no conjunto); 242 de 401 no desvio de eleitores de 16 e 17 anos. (4) resíduo do modelo da mudança nas 433: −253 líquido e 4.042 absoluto; |z|>4 em 2 (phi livre) e em 0 com piso phi=1.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Algo próprio do dia do 2º turno de 2026 nas seções listadas (operação da urna, registro)",
+   "previsao": "As listadas não destoariam no 1º turno nem em 2022, e o 2º turno delas ficaria fora do previsto pelo próprio 1º turno.",
+   "o_que_os_dados_mostram": "Uma única listada tem |z|<2 no 1º turno (ES, município 57070, zona 46, seção 120: z=1,90 no mesmo sentido; A 85 e B 135 no 1º turno, 130 e 130 no 2º). O saldo das 433 contra o previsto pelo 1º turno é de −253 votos.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Algo persistente na seção que não seja composição do eleitorado",
+   "previsao": "Persistência entre turnos e anos sem relação com o perfil do eleitorado nem com a posição da seção no prédio.",
+   "o_que_os_dados_mostram": "As listadas têm perfil de idade destoante do prédio em cerca de 80% dos casos com perfil disponível e são a seção de maior número em metade dos casos; o padrão é o mesmo com urnas e pleitos diferentes (2014 a 2026).",
+   "sustenta": false
+  },
+  {
+   "hipotese": "O pleito de 2026 destoa dos de controle",
+   "previsao": "Taxa, assimetria ou votos envolvidos em 2026 fora da faixa de 2014, 2018 e 2022.",
+   "o_que_os_dados_mostram": "Taxa por 10 mil nos 2ºs turnos: 9,16; 12,62; 12,84; 11,03. Lado acima para A: 55,2; 77,8; 80,7; 74,7%. Soma absoluta de excesso: 21.968; 37.410; 46.845; 37.739. 2026 fica dentro da faixa nos três.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra, mesma fonte (base por seção). 2ºs turnos 2014; 2018; 2022; 2026 — testadas 345.915; 375.616; 396.495; 423.362; |z|≥4 acima/abaixo 175/142; 369/105; 411/98; 349/118; taxa 9,16; 12,62; 12,84; 11,03 por 10 mil. 1ºs turnos: 8,76; 9,24; 14,15; 10,25. Correlação da diferença seção − prédio entre turnos do mesmo ano: 0,696 (2014); 0,753 (2018); 0,880 (2022); 0,871 (2026); entre 2ºs turnos de anos seguidos: 0,380 (2014→2018); 0,542 (2018→2022); 0,708 (2022→2026). Listadas do 2º turno já com z≥2 no mesmo sentido no 1º turno: 246 de 251 (2014); 448 de 474 (2018); 509 de 509 (2022); 432 de 433 (2026). Teste t contra a dispersão do próprio prédio: 38; 84; 69; 69 seções contra 18,1; 19,9; 21,1; 22,5 esperadas.",
+ "materialidade": "As 433 seções listadas de 2026-t2 no país têm 112.860 comparecimentos e 109.436 votos válidos. O saldo A−B delas em relação ao que as vizinhas do prédio previam é de +20.384 votos líquidos e 37.480 em valor absoluto (20.249 e 37.739 com as 3 do exterior), isto é, 0,46% e 0,85% da margem do pleito (4.430.099). Em relação ao que o próprio 1º turno de cada seção previa, o saldo é de −253 votos líquidos e 4.042 em valor absoluto (0,006% e 0,09% da margem).",
+ "o_que_falta": "Perfil do eleitorado por seção de 2026 nas 27 UFs (o perfil usado é o de 2022 e cobre 11 UFs) e o cadastro que diga por que cada seção listada foi criada (seção nova, especial, de transferência). Para fechar seção a seção: BU impresso, RDV e log das 433.",
+ "nao_conferido": "Não refiz a taxa simulada do script (0,73 por 10 mil; N_SIM=10): usei como referência independente a normal (2·Φ(−4)·423.362 = 26,8 seções, 0,63 por 10 mil). Não abri log, RDV nem BU de nenhuma das 433 seções. O filtro de tipo de urna do script não existe na base por seção (as contagens bateram mesmo assim). O perfil de 2026 (research/eleitorado/perfil_comparecimento/perfil_comparecimento_abstencao_2026.zip) não foi aberto. A persistência em 2022 só pôde ser medida nas 232 listadas com a mesma chave município/zona/seção testável em 2022 (277 com chave; 156 sem par, em boa parte seções criadas depois). A causa demográfica de cada seção não foi identificada uma a uma.",
+ "altera_publicado": false,
+ "errata": "A margem A−B do 2º turno de 2026 na base por seção é 4.430.087 (país sem exterior: 4.401.522), 12 votos abaixo da usada no registro (4.401.534), por 2 seções que não estão na base. O campo 'agregada' de C5-02_secoes_destoantes.csv está todo em False em 2026; pelo inventário do C4-02, 15 das 433 listadas de 2026-t2 são seção principal de agregação."
+}

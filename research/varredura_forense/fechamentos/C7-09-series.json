@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C7-09-series",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Este achado é o mesmo conjunto do C3-A05 visto por outra camada: as 400 linhas (seção, série de urna) do CSV do C7 coincidem uma a uma com as 400 do CSV do C3 (75 séries, comparecimento 78.109), e as 15 linhas do cruzamento com o relógio (4 séries em 2022-t1 e 2 em 2022-t2) estão todas entre as 400. A explicação confirmada é a do C3-A05: a seção sem urna própria no resultado foi apurada pelo sistema de apuração (cédulas digitadas numa urna) ou teve o BU gerado por RED, e a série registrada é a da urna em que isso foi feito. Nas 34 séries com CEFT (81 seções), 62 seções têm origem de sistema de apuração, 2 de RED e 17 de urna (16 são a seção da própria urna e 1 é uma seção em que ela entrou como contingência). Em 2022, das 155 seções só 11 têm arquivo de BU de urna, e o único grupo com dois BUs da mesma série (SP 71072/389/524 e 529, RED em urna de contingência) tem hashes e votos diferentes. Nenhum dos 2.132 pares tem vetor de votos igual. O controle citado no registro, 'tipo de urna = APURADA em todas as seções', não distingue nada: esse é o valor de todas as seções do BWEB (por exemplo, as 22.796 do CE em 2022-t1); os sinais que distinguem são a origem do voto na CEFT, a junta apuradora preenchida, a falta de abertura e a falta de BU e log de urna. A recontagem independente a partir do BWEB bruto dos 15 pleitos deu as mesmas 75 séries e 400 seções; em 2018 e 2022, 303 dessas seções têm junta apuradora e nenhuma abertura e 23 têm abertura e nenhuma junta.",
+ "reproducao": {
+  "numero_principal": "75 séries repetidas em 400 seções (BWEB, 2012-t1 a 2022-t2; zero em 2020, 2024 e 2026-t1); relógio: 4 séries em 2022-t1 e 2 em 2022-t2",
+  "refeito": "BWEB bruto: 75 séries e 400 seções (1, 5, 6, 11, 2, 1, 12, 16, 15 e 6 séries de 2012-t1 a 2022-t2; zero em 2020-t1, 2020-t2, 2024-t1, 2024-t2 e 2026-t1), comparecimento 78.109, as mesmas 400 chaves do CSV. Interseção das 400 linhas do C7 com as 400 do C3: 400. CEFT refeita direto dos parquets: 2018-t1 4 séries e 10 seções, 2018-t2 5 e 18, 2022-t1 4 e 8, 2022-t2 2 e 7, zero em 2020-t1, 2020-t2, 2024-t1, 2024-t2 e 2026-t1. Relógio: 15 linhas, 6 séries (4 e 2), todas nas 400.",
+  "bateu": true,
+  "como": "BWEB: research/bu/<pleito>/<UF>_<CARGO>.parquet (PRESIDENTE nos anos gerais, 28 arquivos; PREFEITO nos municipais e GOVERNADOR em 2026-t1, 11 UFs), DISTINCT de SG_UF, CD_MUNICIPIO, NR_ZONA, NR_SECAO e NR_URNA_EFETIVADA, sem -1, 0, #NULO# e vazio, séries com mais de uma seção; para essas seções, DT_ABERTURA, NR_JUNTA_APURADORA, DS_AGREGADAS, QT_COMPARECIMENTO e o vetor NR_VOTAVEL:QT_VOTOS. Chave (pleito, UF, município, zona, seção, urna) de relatorios/verificacoes/varredura_forense/C7/C7-09_series_repetidas_secoes.csv contra C3/C3-03_urna_repetida_bweb.csv e C7/C7-09_relogio_series_repetidas.csv. CEFT: research/ceft/<pleito>/*.parquet (NR_URNA_EFETIVADA em mais de uma seção, DS_ORIGEM_VOTO, NR_URNA_ESPERADA). BU de 2022: research/varredura_forense/bu/secoes_2022-t1.parquet e secoes_2022-t2.parquet (tipo_arquivo_ds, tipo_urna_ds, bu_sha256, numero_serie_fv, comp_cargos_max). Logs: research/varredura_forense/logs/logs_2022-t1.parquet e logs_2022-t2.parquet. Tipo de urna na população: research/bu/<pleito>/CE_PRESIDENTE.parquet (DS_TIPO_URNA, NR_JUNTA_APURADORA, DT_ABERTURA)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "O C7-09 e o C3-A05 contam coisas diferentes",
+   "teste": "Interseção das chaves dos dois CSVs.",
+   "resultado": "400 em 400; as mesmas 75 urnas. São o mesmo conjunto."
+  },
+  {
+   "hipotese": "O controle 'tipo de urna APURADA' identifica apuração em junta",
+   "teste": "Distribuição de DS_TIPO_URNA em todas as seções de uma UF, em três pleitos.",
+   "resultado": "Não identifica. CE: 22.796 de 22.796 seções 'APURADA' em 2022-t1, 21.449 de 21.449 'Apurada' em 2018-t1, 19.936 de 19.936 em 2014-t1. No CE 2022-t1 só 2 seções têm junta apuradora preenchida e as mesmas 2 não têm abertura: esses são os campos que marcam a apuração fora da urna."
+  },
+  {
+   "hipotese": "BU copiado entre seções com a mesma série",
+   "teste": "Vetor de votos por seção em cada série; hash do BU em 2022.",
+   "resultado": "0 de 2.132 pares com vetor igual (vetor refeito do BWEB bruto); em 2022, um só grupo tem dois arquivos de BU da mesma série e eles têm hashes diferentes (8cc8e8876297... e 4c0642c9b105...) e 292 e 299 comparecimentos."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Apuração pelo sistema de apuração (cédulas) ou RED numa urna que já aparece em outra seção",
+   "previsao": "Fora a seção da própria urna, as seções do grupo têm origem 'Sistema de apuração' ou RED, não têm abertura e não têm BU nem log de urna.",
+   "o_que_os_dados_mostram": "CEFT (11 UFs, 34 séries, 81 seções): 16 grupos só com seções de sistema de apuração, 17 com uma seção de urna e as demais de sistema de apuração, 1 com duas seções de RED em urna de contingência. Nenhuma das 62 seções de sistema de apuração tem abertura. BWEB do país em 2018 e 2022 (326 seções, 49 grupos): 303 seções com junta apuradora e sem abertura, 23 com abertura e sem junta, nenhuma fora dessas duas situações; 28 grupos só de junta, 19 com uma seção com abertura e 2 com duas (SP 71072/389 em 2022-t1 e SE 31054/1 em 2018-t1). 2022: 144 de 155 seções sem BU de urna (143 sem log de urna); as 11 com BU são 9 da própria urna (tipo 'secao') e 2 de RED ('reservaEncerrandoSecao'). Relógio de 2022: em cada uma das 6 séries só uma seção tem abertura e encerramento, salvo SP 71072/389 (as duas, por RED).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Urna de contingência que serviu duas seções",
+   "previsao": "A série é efetivada, com origem de urna e divergência, em seção que não é a sua.",
+   "o_que_os_dados_mostram": "Um grupo com CEFT (MA 8036/33, 2018-t1, série 1627177: contingência na seção 767 e apuração de outra seção). Em SP 71072/389 (2022-t1) a urna de contingência 1095313 gerou por RED o BU das seções 524 e 529, do mesmo local.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Seções agregadas ou erro de digitação da série",
+   "previsao": "Agregadas: uma só linha de resultado. Digitação: sem relação com a origem do voto e com a existência de BU.",
+   "o_que_os_dados_mostram": "As seções têm resultados separados e diferentes, e as que não são a da própria urna têm sempre origem de sistema de apuração ou RED (64 de 64 nas 11 UFs). Em nenhum dos 2.132 pares uma seção está na lista DS_AGREGADAS da outra. Nos pleitos de 2020, 2024 e 2026-t1 não há nenhuma série repetida.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Séries repetidas por pleito no BWEB (do CSV): 1, 5, 6, 11, 2, 1, 12, 16, 15 e 6 de 2012-t1 a 2022-t2, e nenhuma em 2020-t1, 2020-t2, 2024-t1, 2024-t2 e 2026-t1. Seções com origem 'Sistema de apuração' na CEFT das 11 UFs e quantas estão em série repetida: 2018-t1 16 e 7; 2018-t2 23 e 16; 2022-t1 10 e 3; 2022-t2 8 e 5; 2020-t1 4 e 0; 2020-t2 1 e 0; 2024-t2 1 e 0; 2026-t1 2 e 0. O exterior concentra 26 das 75 séries e 286 das 400 seções.",
+ "materialidade": "Comparecimento das 400 seções: 78.109 (49.590 no exterior, 28.519 no Brasil); 71.842 nas seções sem abertura. Por pleito: 2018-t1 21.954, 2018-t2 12.895, 2022-t1 23.352, 2022-t2 4.065 (diferença nacional do 2º turno de 2022: 2.139.645, valor do registro). Nenhum par de seções com a mesma série tem votos iguais.",
+ "o_que_falta": "Lista oficial de seções apuradas em junta e de BUs gerados por RED; CEFT do exterior e das 16 UFs fora do conjunto; atas das juntas apuradoras.",
+ "nao_conferido": "De 2012 a 2016 o BWEB não traz abertura nem junta apuradora, e a origem do voto desses pleitos vem do CSV (CEFT de formato antigo); neles só refiz a contagem e os vetores. Fora das 11 UFs (319 seções, 286 do exterior) a origem do voto não foi vista, só a junta apuradora e a falta de abertura. SE 31054/1 seções 167 e 242 (2018-t1), com abertura nas duas e sem junta, tem o desenho de RED numa mesma urna mas ficou sem confirmação (sem CEFT de SE e sem BU de 2018). A assinatura dos arquivos do sistema de apuração não foi verificada. Nenhum pacote de log foi aberto.",
+ "altera_publicado": false,
+ "errata": "No registro: retirar 'tipo de urna = APURADA' como evidência de apuração em junta (é o valor de todas as seções do BWEB); a evidência é a origem do voto na CEFT, a falta de abertura e a falta de BU e log de urna. Este achado duplica o C3-A05 (mesmas 400 seções) e os dois podem ser fundidos."
+}

@@ -1,0 +1,72 @@
+{
+ "id_sugerido": "C4-12-trocas-proxy",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Os dois percentuais do título se reproduzem nas entradas do script (1349/2478 = 54,44% e 25208/471983 = 5,34%), mas não são comparáveis: o lado de 2026-t2 foi calculado sobre build/log_x_bu_reconferido.csv, que tem só 2478 seções (1201 do exterior e 1277 do Brasil, das quais 1274 têm mais de um log), e não sobre o universo de 499 mil seções. É um subconjunto de reconferência formado quase só por seções com mais de um log; das 11746 seções com o sinal no universo de 2026-t2, 1347 estão nesse arquivo. Com a mesma definição no universo inteiro, a taxa de 2026-t2 é 2,24% (bins_2026: 11193/499178) ou 2,35% (logs_2026-t2.parquet: 11746/499176), contra 5,34% (bins_2022) ou 5,54% (logs_2022-t2.parquet: 26160/471983) em 2022-t2: razão 0,42, uma queda, e não um aumento de 10 vezes. O título também traz 12540 trocas na CEFT de 2022-t2 nas 11 UFs; o número é 6270 (a linha de total foi somada junto com as UFs). Além disso, mais de um log no pacote não mede troca de urna: nas 11 UFs com CEFT, em 2022-t2 o sinal marca 20144 seções e só 6252 têm troca registrada na CEFT do turno (precisão 31%); o restante são logs aninhados da mesma urna (mesmo número de série) e urnas de contingência que entraram no 1º turno e permaneceram na seção. Os dois anos têm logs aninhados no parquet consolidado (depth 1), de modo que a diferença de formato não é o que produz a razão; o que a produz é o denominador. Com uma regra calibrada na CEFT (log principal marcado como contingência no 2º turno e não no 1º), a troca no próprio turno fica em 1,73% em 2022-t2 (CEFT: 1,71%) e em 0,53% em 2026-t2 nas mesmas 11 UFs, na mesma direção da CEFT do 1º turno (2,20% em 2022-t1 e 0,62% em 2026-t1).",
+ "reproducao": {
+  "numero_principal": "54,44% em 2026-t2 x 5,34% em 2022-t2 (razão 10,19); CEFT 2022-t2 nas 11 UFs: 12540 trocas x proxy 19378",
+  "refeito": "Nas entradas do script: 1349/2478 = 54,44% (build/log_x_bu_reconferido.csv) e 25208/471983 = 5,34% (bins_2022). No universo completo de 2026-t2, com a mesma definição: 11193/499178 = 2,24% (bins_2026) e 11746/499176 = 2,35% (logs_2026-t2.parquet); 2022-t2 pelos logs: 26160/471983 = 5,54%. Razão 2026/2022 = 0,42. Trocas na CEFT de 2022-t2 nas 11 UFs: 6270, não 12540.",
+  "bateu": false,
+  "como": "(1) Mesmas entradas do script: build/log_x_bu_reconferido.csv (colunas uf, n_logs, contingencia) e research/janelas_horario/bins_2022.parquet e bins_2026.parquet (uf, municipality, zone, section, n_logs, contingencia), regra n_logs > 1 ou contingencia verdadeira. (2) Caminho independente: research/varredura_forense/logs/logs_2022-t1, 2022-t2, 2026-t1 e 2026-t2.parquet (colunas uf, municipality, zone, section, stem, depth, papel, contingencia, serial, votos_dia), uma linha por seção a partir do log depth = 0, contando os logs depth > 0 do mesmo stem, por papel e por número de série igual ou diferente do log principal. (3) CEFT: research/ceft/<pleito>/<UF>.parquet nas 11 UFs, troca = NR_URNA_ESPERADA diferente de NR_URNA_EFETIVADA (ambas preenchidas), junção por CD_MUNICIPIO, NR_ZONA, NR_SECAO; conferido com relatorios/fechamento_e_trocas/trocas_por_estado.csv (P2022b = 6270, P2026 = 2380, P2022 = 8077)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Denominador de 2026-t2 não é o universo de seções",
+   "teste": "Contagem de linhas e de UFs de build/log_x_bu_reconferido.csv; cruzamento com as seções de logs_2026-t2.parquet; mesma regra aplicada a bins_2026.parquet, que o próprio script lê e grava em C4-12_proxy_bins_2026_x_log_x_bu.csv.",
+   "resultado": "Confirmado: o arquivo tem 2478 linhas (ZZ 1201, das quais 75 com o sinal; Brasil 1277, das quais 1274 com o sinal), contra 499176 seções no pleito. Em cada UF do Brasil a taxa calculada sai em 94% a 100% porque o arquivo só contém seções reconferidas. No universo, bins_2026 dá 11193/499178 = 2,24%."
+  },
+  {
+   "hipotese": "Formato de 2026 com logs aninhados torna a contagem de logs incomparável com 2022",
+   "teste": "Tabulação de depth, papel e contingencia nos dois parquets de logs.",
+   "resultado": "Não é a causa da razão: os dois pleitos têm logs aninhados no consolidado (2022-t2: 471983 logs depth 0 e 30394 depth 1; 2026-t2: 499176 e 12964). Em 2022-t2 há mais logs aninhados por seção do que em 2026-t2. A distribuição de n_logs em 2022-t2 é 1: 445827, 2: 22823, 3: 2679; em 2026-t2 é 1: 487430, 2: 10740, 3: 834."
+  },
+  {
+   "hipotese": "Mais de um log no pacote mede troca de urna",
+   "teste": "Cruzamento seção a seção com a troca registrada na CEFT nas 11 UFs (2022-t1, 2022-t2, 2026-t1).",
+   "resultado": "Não mede. Precisão do sinal do script contra a CEFT do mesmo turno: 66,4% em 2022-t1 (12132 positivos, 8053 com troca), 31,0% em 2022-t2 (20144 positivos, 6252 com troca), 42,2% em 2026-t1 (5623 positivos, 2373 com troca); a cobertura é de 99,8% nos três. Entre os positivos sem troca em 2022-t2: 5918 só têm logs aninhados com o mesmo número de série do log principal (mesma urna), 765 só têm log de outra seção e 7907 têm o log principal marcado como contingência."
+  },
+  {
+   "hipotese": "A marca de contingência no log do 2º turno acumula as trocas do 1º turno",
+   "teste": "Nas 11 UFs, seções com log principal de contingência em 2022-t2 e sem troca na CEFT de 2022-t2, cruzadas com a CEFT de 2022-t1.",
+   "resultado": "Confirmado: de 7907, 7388 tiveram troca na CEFT do 1º turno e em 7339 a urna esperada no 2º turno é a efetivada no 1º (a urna de contingência ficou na seção). Contra a união das trocas dos dois turnos, a marca de contingência do log principal tem precisão de 96,3% e cobertura de 97,4%."
+  },
+  {
+   "hipotese": "Soma das trocas da CEFT no título",
+   "teste": "Soma da coluna swaps de trocas_por_estado.csv para P2022b e contagem direta na CEFT bruta.",
+   "resultado": "6270 nas 11 UFs pelos dois caminhos. O valor 12540 do título é o dobro: no script a soma é feita depois de anexar a linha de total ao quadro por UF."
+  },
+  {
+   "hipotese": "Diferença entre bins_2022 (5,34%) e logs_2022-t2.parquet (5,54%)",
+   "teste": "Mesma regra nas duas bases.",
+   "resultado": "25208 contra 26160 seções com o sinal, sobre o mesmo total de 471983; as duas bases vêm de leitores diferentes dos pacotes. A diferença de 952 seções não muda a direção nem a ordem de grandeza. Não identifiquei quais seções diferem."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "A razão de 10 vezes é produto do denominador (subconjunto de reconferência)",
+   "previsao": "Com a mesma definição no universo completo, a taxa de 2026-t2 cai para a casa de 2% e a razão fica abaixo de 1; nas UFs do Brasil o arquivo usado dá perto de 100% e no exterior, onde o arquivo tem quase todas as seções, dá um valor comum.",
+   "o_que_os_dados_mostram": "2,24% (bins_2026) e 2,35% (logs) contra 5,34% e 5,54%; razão 0,42. No arquivo usado: Brasil 1274/1277; exterior 75/1201 = 6,2%, próximo dos 5,3% de bins_2026 para ZZ.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Menos trocas de urna em 2026 do que em 2022 (registro oficial)",
+   "previsao": "A CEFT, onde existe, mostra queda; uma regra de log calibrada na CEFT mostra queda de tamanho parecido no 2º turno.",
+   "o_que_os_dados_mostram": "CEFT nas 11 UFs: 8077 trocas em 2022-t1 (2,20%), 6270 em 2022-t2 (1,71%), 2380 em 2026-t1 (0,62%). Regra log principal de contingência no 2º turno e não no 1º: 2022-t2 6352 seções nas 11 UFs (1,73%; contra a CEFT, precisão 92,5% e cobertura 93,8%); 2026-t2 2056 seções nas 11 UFs (0,53%) e 2734 no universo (0,55%). A causa da queda (parque de urnas, procedimento) não está nos dados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Aumento real de urnas substituídas em 2026-t2",
+   "previsao": "Taxa maior em 2026-t2 do que em 2022-t2 em qualquer definição aplicada ao universo.",
+   "o_que_os_dados_mostram": "Nenhuma definição aplicada ao universo dá aumento: n_logs > 1 (2,35% x 5,54%), log principal de contingência (1,14% x 3,81%), log aninhado de outra urna com votos (0,29% x 0,10%, único sinal que sobe, e que em 2022 cobre só 5% a 8% das trocas da CEFT e em 2026-t1 cobre 71%, isto é, muda de significado entre os anos).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra nos quatro pleitos com logs (universo completo, logs_<pleito>.parquet): 2022-t1 15992/471859 = 3,39%; 2022-t2 26160/471983 = 5,54%; 2026-t1 7645/499176 = 1,53%; 2026-t2 11746/499176 = 2,35%. Log principal de contingência: 2,14%, 3,81%, 0,61%, 1,14%. CEFT nas 11 UFs: 2,20%, 1,71%, 0,62%, sem arquivo para 2026-t2. Em 2026-t1 a marca de contingência do log principal tem precisão de 99,2% e cobertura de 99,5% contra a CEFT (2386 positivos, 2367 com troca).",
+ "materialidade": "Nenhum voto: o achado é uma contagem de urnas substituídas. O número publicado no título superestima a taxa de 2026-t2 em cerca de 24 vezes (54,44% contra 2,24% a 2,35%).",
+ "o_que_falta": "CEFT de 2026-t2 (correspondência esperada x efetivada), para medir a troca do 2º turno de 2026 diretamente em vez de estimá-la pelos logs; CEFT das 16 UFs fora do conjunto de 11.",
+ "nao_conferido": "Não abri pacotes de log: tudo vem dos parquets consolidados, de modo que um erro do leitor na atribuição de depth, papel, serial ou contingencia passaria despercebido. Não identifiquei a regra que selecionou as 2478 seções de log_x_bu_reconferido.csv (só constatei a composição). A estimativa de 0,53% a 0,55% para 2026-t2 depende de a regra calibrada em 2022 valer em 2026. Não verifiquei quais 952 seções explicam a diferença entre bins_2022 e o parquet de logs. O significado de logs aninhados com o mesmo número de série (nova carga, reinício, outra etapa) é inferência.",
+ "altera_publicado": false,
+ "errata": "Correção do registro e do dossiê A-C4-022 (título e campo efeito): trocar '54.44% em 2026-t2 x 5.34% em 2022-t2 (razao 10.19); CEFT 2022-t2 nas 11 UFs: 12540 trocas' por 'seções com mais de um log no pacote: 2,24% em 2026-t2 x 5,34% em 2022-t2 (razão 0,42), universo completo; CEFT 2022-t2 nas 11 UFs: 6270 trocas x proxy 19378; o proxy não mede troca de urna do turno'. Nenhum relatório fora da varredura usa o número; relatorios/fechamento_e_trocas não muda.",
+ "titulo_corrigido": "Seções com mais de um log no pacote: 2,24% em 2026-t2 × 5,34% em 2022-t2 (razão 0,42), universo completo; CEFT 2022-t2 nas 11 UFs: 6.270 trocas × proxy 19.378; o proxy não mede troca de urna do turno",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

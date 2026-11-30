@@ -1,0 +1,54 @@
+{
+ "id_sugerido": "C1-A03",
+ "status_final": "ARTEFATO",
+ "status_anterior": "ARTEFATO",
+ "resumo": "A duplicação é exata e total. Nos 10 arquivos de prefeito do 2º turno de 2012 (BA, CE, MA, MG, PA, PR, RJ, RS, SC e SP) há 572.032 linhas e 286.016 linhas distintas; agrupando por todas as 32 colunas, cada linha distinta aparece exatamente 2 vezes, sem nenhuma linha única, tripla ou em número ímpar. Somar QT_VOTOS sem deduplicar dá 42.327.462 votos para 21.163.731 comparecimentos, o dobro exato, e isso vale seção a seção nas 71.603 seções (69.736 sem o MA, como no registro). O MA confirma o padrão: 14.912 linhas, 7.456 distintas, 1.867 seções. As duas cópias são sempre linhas vizinhas (posições i e i+1) e as metades do arquivo não são iguais entre si; a captura do projeto lê o membro do zip uma única vez em blocos, o que não produz pares vizinhos, e o mesmo código não gera nenhuma duplicata em 2012-t1 (2.012.966 linhas) nem em 2016-t2 (292.460). A CEFT do mesmo pleito, que é outro arquivo, também vem dobrada (BA 10.484 linhas e 5.242 distintas; SP 73.408 e 36.704), e a de 2012-t1 não. Isso aponta para o arquivo publicado, mas o texto bruto do zip não está no disco e não foi relido. Não encontrei número divulgado em site/ ou docs/ que use esse arquivo; os scripts que leem 2012-t2 ou deduplicam (analyze_office.py, varredura_forense_c5b.py) ou não somam votos.",
+ "reproducao": {
+  "numero_principal": "572.032 linhas para 286.016 chaves nas 10 UFs; soma de votos = 2 × comparecimento em 100% das seções; SP 287.216 linhas e 143.608 distintas; MA 14.912 linhas e 7.456 chaves; 69.736 seções em 9 UFs",
+  "refeito": "572.032 linhas, 286.016 distintas, todas com multiplicidade 2; 71.603 seções (69.736 sem MA), todas com soma de QT_VOTOS = 2 × QT_COMPARECIMENTO; votos somados sem deduplicar 42.327.462 contra comparecimento 21.163.731 (sem MA: 41.270.200 contra 20.635.100); SP 287.216 e 143.608; MA 14.912 e 7.456",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) sobre research/bu/2012-t2/<UF>_PREFEITO.parquet: GROUP BY em todas as colunas com contagem por grupo (k = 1, 2, 3 ou mais, ímpar); por seção (CD_MUNICIPIO, NR_ZONA, NR_SECAO), soma de QT_VOTOS contra max de QT_COMPARECIMENTO. Posição das cópias: leitura em ordem de RS, MA e SP com pyarrow e comparação das linhas pares com as ímpares e da primeira metade com a segunda. Mesmas consultas em 2012-t1 (11 UFs) e 2016-t2 (11 UFs). Recibos de captura: research/bu/2012-t2/<UF>_PREFEITO.json (member, rows). CEFT: research/ceft/2012-t2/BA.parquet e SP.parquet, linhas contra SELECT DISTINCT."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "nem todas as linhas estariam duplicadas (haveria linhas ímpares)",
+   "teste": "multiplicidade de cada linha distinta nas 10 UFs",
+   "resultado": "286.016 grupos, todos com 2 linhas; 0 com 1, 0 com 3 ou mais"
+  },
+  {
+   "hipotese": "a duplicação seria de chave, com valores diferentes entre as cópias",
+   "teste": "agrupamento por todas as colunas, inclusive QT_VOTOS, DT_GERACAO e HH_GERACAO",
+   "resultado": "cópias idênticas em todas as colunas"
+  },
+  {
+   "hipotese": "leitura dupla na captura do projeto (scripts/bu_capture_all.py)",
+   "teste": "posição das cópias no arquivo; mesmo código em outros pleitos; outro arquivo do mesmo pleito",
+   "resultado": "cópias sempre vizinhas (distância 1 em 100% das linhas de RS, MA e SP), metades diferentes; a captura abre um único membro do zip e o percorre uma vez; 2012-t1 e 2016-t2, lidos pelo mesmo código, têm 0 duplicatas; o recibo registra rows igual ao número de linhas do parquet (SP 287.216, membro bweb_2t_SP_30102012172126.txt); a CEFT de 2012-t2 também vem dobrada. Não sustenta a leitura dupla; o texto bruto não foi relido"
+  },
+  {
+   "hipotese": "algum estudo do projeto somou os votos de 2012-t2 sem deduplicar",
+   "teste": "busca por 2012 e por leituras de research/bu nos scripts; conferência do resumo gravado",
+   "resultado": "analyze_office.py aplica SELECT DISTINCT só para (2012, 2); varredura_forense_c5b.py remove linhas idênticas antes de somar; varredura_forense_c3.py usa só campos por seção com DISTINCT; varredura_forense_c7.py detecta a duplicação (C7-13); make_mayor_comparison.py usa prefeito de 2020 e 2024 e max por seção. research/analysis/PREFEITO/SP/2012-t2/summary.json tem comparecimento 10.572.200 e votos válidos mais brancos e nulos 10.572.200, sem dobra"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "o membro publicado do 2º turno de 2012 já traz cada linha duas vezes",
+   "previsao": "cópias vizinhas; mesmo padrão em outra família de arquivo do mesmo pleito; ausência em 2012-t1 e em outros 2º turnos lidos pelo mesmo código",
+   "o_que_os_dados_mostram": "as três coisas; nos três arquivos lidos em ordem (RS, MA e SP) a geração é de 30/10/2012 às 17:21",
+   "sustenta": true
+  },
+  {
+   "hipotese": "leitura dupla na captura",
+   "previsao": "arquivo repetido em bloco (metades iguais) ou duplicata também em outros pleitos",
+   "o_que_os_dados_mostram": "metades diferentes e 0 duplicatas nos demais pleitos",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma consulta por UF: 2012-t1, 11 UFs, 2.012.966 linhas, 2.012.966 distintas, 324.596 seções com soma de votos igual ao comparecimento; 2016-t2, 11 UFs, 292.460 linhas e 292.460 distintas, 73.178 seções com soma igual. 2012-t2: 71.603 seções com soma igual ao dobro, 0 com soma igual. PE não tem arquivo de 2º turno de 2012 (recibo com no_zip). CEFT: 2012-t2 BA 10.484 linhas e 5.242 distintas, SP 73.408 e 36.704; 2012-t1 BA 30.753 e 30.753.",
+ "materialidade": "Não afeta resultado: a dobra multiplica por 2 todos os candidatos, brancos e nulos da mesma seção, então percentuais e vencedores não mudam; mudam os totais absolutos e qualquer razão votos ÷ comparecimento ou votos ÷ aptos. Quem somar o arquivo sem deduplicar conta 21.163.731 votos a mais nas 10 UFs (20.635.100 sem o MA; 10.572.200 só em SP). Nenhum número divulgado do projeto foi encontrado com essa dobra.",
+ "o_que_falta": "O texto bruto do membro bweb_2t_<UF>_30102012172126.txt (reabrir o zip do TSE e contar linhas repetidas) para afirmar sem ressalva que a repetição está no arquivo publicado.",
+ "nao_conferido": "Não reli o zip original do TSE (não está no disco; sem rede): a origem no arquivo publicado é inferida da posição das cópias, do código de captura e da CEFT. A posição das cópias foi conferida em RS, MA e SP, não nas outras 7 UFs. Na CEFT de 2012-t2 conferi BA e SP. Procurei uso de 2012-t2 em scripts/, site/ e docs/ por busca de texto; não abri os PDFs de relatorios/ nem de site/documentos. Não conferi os totais deduplicados contra o resultado oficial de 2012. Observação à parte, não investigada: nos arquivos de 2012 a coluna rotulada DS_TIPO_ELEICAO traz valores como 'URNA ELETRÔNICA' e 'BU GERADO POR RED EM URNA DE SEÇÃO', o que sugere rótulo de coluna deslocado na lista COLS_2012 da captura.",
+ "altera_publicado": false,
+ "errata": "No registro: o escopo passa a 71.603 seções em 10 UFs (com o MA), e a materialidade máxima a 21.163.731 comparecimentos (era 20.635.100, sem o MA). A hipótese 'leitura dupla na captura' fica sem sustentação (cópias vizinhas, um só membro lido uma vez, CEFT do mesmo pleito também dobrada)."
+}

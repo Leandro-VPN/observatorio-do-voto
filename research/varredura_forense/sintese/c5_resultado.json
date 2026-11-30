@@ -1,0 +1,1570 @@
+{
+ "camada": "C5",
+ "checagens": [
+  {
+   "id": "C5-01",
+   "status": "parcial",
+   "resultado_resumo": "Com a referência original (beta-binomial com piso phi=1) as seções com |z|>4 são 1.171; 1.468; 3; 4 (2014; 2018; 2022; 2026) contra 28,55; 32,75; 27,35; 31,80 simuladas, no universo do protocolo: a régua não é comparável entre pleitos (razão obs/ref 41,02; 44,82; 0,11; 0,13). Com phi livre (sem piso) o observado é 1.171; 1.468; 121; 139 contra 30,40; 31,45; 27,60; 31,00; contra a referência por permutação da mudança dentro do prédio (média de 1.454,20; 1.964,00; 233,80; 235,20) o observado fica abaixo nos quatro pleitos (razão 0,81; 0,75; 0,52; 0,59). No modelo com a fatia de terceiros do 1º turno (M=300, phi livre) restam 167; 285; 138; 125 seções contra 28,05; 27,40; 29,50; 29,30 simuladas (razão 5,95; 10,40; 4,68; 4,27), com 2026 no menor valor dos quatro. O teste de dispersão por prédio, depois de calibrado, deixa a cauda \"uniforme demais\" em 1,40; 1,48; 0,96; 0,99 % dos locais (antes 0,91; 1,39; 15,73; 13,08 %). O estrato de seções agregadas só tem valor em 2018 e 2022; em 2014 e 2026 todas as seções estão como \"sem informacao\".",
+   "numeros_chave": {
+    "secoes_no_modelo (universo protocolo)": {
+     "2014": 371574,
+     "2018": 401159,
+     "2022": 422383,
+     "2026": 450649
+    },
+    "fora4_obs com piso phi=1 (R0)": {
+     "2014": 1171,
+     "2018": 1468,
+     "2022": 3,
+     "2026": 4
+    },
+    "fora4_ref simulado com piso phi=1 (R0)": {
+     "2014": 28.55,
+     "2018": 32.75,
+     "2022": 27.35,
+     "2026": 31.8
+    },
+    "fora4_obs com phi livre (R1)": {
+     "2014": 1171,
+     "2018": 1468,
+     "2022": 121,
+     "2026": 139
+    },
+    "fora4_ref simulado com phi livre (R1)": {
+     "2014": 30.4,
+     "2018": 31.45,
+     "2022": 27.6,
+     "2026": 31
+    },
+    "fora4_ref por permutacao dentro do predio (R2)": {
+     "2014": 1454.2,
+     "2018": 1964,
+     "2022": 233.8,
+     "2026": 235.2
+    },
+    "razao_obs_ref na permutacao (R2)": {
+     "2014": 0.805254,
+     "2018": 0.747454,
+     "2022": 0.517536,
+     "2026": 0.590986
+    },
+    "fora4_obs modelo com terceiros M=300 (R1)": {
+     "2014": 167,
+     "2018": 285,
+     "2022": 138,
+     "2026": 125
+    },
+    "fora4_ref modelo com terceiros M=300 (R1)": {
+     "2014": 28.05,
+     "2018": 27.4,
+     "2022": 29.5,
+     "2026": 29.3
+    },
+    "razao_obs_ref modelo com terceiros": {
+     "2014": 5.953654,
+     "2018": 10.40146,
+     "2022": 4.677966,
+     "2026": 4.266212
+    },
+    "phi_livre": {
+     "2014": 1.353056,
+     "2018": 1.245655,
+     "2022": 0.428218,
+     "2026": 0.46186
+    },
+    "phi_terc": {
+     "2014": 1.024222,
+     "2018": 0.829165,
+     "2022": 0.445914,
+     "2026": 0.491008
+    },
+    "pct_uniforme_demais_lib": {
+     "2014": 0.91439,
+     "2018": 1.388119,
+     "2022": 15.725936,
+     "2026": 13.080507
+    },
+    "pct_uniforme_demais_calibrado": {
+     "2014": 1.403755,
+     "2018": 1.47684,
+     "2022": 0.959724,
+     "2026": 0.985255
+    },
+    "pct_disperso_demais_calibrado": {
+     "2014": 5.147102,
+     "2018": 7.757569,
+     "2022": 1.586482,
+     "2026": 1.643204
+    },
+    "secoes por estrato de agregacao (universo original)": {
+     "2014 sem informacao": 372383,
+     "2018 principal (igual nos turnos)": 13680,
+     "2018 sem agregacao": 388101,
+     "2022 principal (igual nos turnos)": 12450,
+     "2022 sem agregacao": 410840,
+     "2026 sem informacao": 451873
+    },
+    "fora4_terc_livre_por_10mil por estrato de agregacao": {
+     "2014 sem informacao": 4.538338,
+     "2018 principal (igual nos turnos)": 8.040936,
+     "2018 sem agregacao": 7.085784,
+     "2022 principal (igual nos turnos)": 14.457831,
+     "2022 sem agregacao": 3.018207,
+     "2026 sem informacao": 2.788394
+    },
+    "secoes do 2o turno sem 1o turno na base (2026, MG)": 2,
+    "secoes NOT_COMPARABLE em 2026 (universo protocolo)": 46998
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_calibracao_referencias.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_dispersao_calibrada.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_fora4_por_estrato.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_grade_M_terceiros.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_status_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_secoes_t2_sem_t1.csv"
+   ],
+   "motivo": "O item \"seções agregadas\" só tem resultado para 2018 e 2022. Em C5-01_fora4_por_estrato.csv as linhas de 2014 e de 2026 do estrato \"agregacao\" são \"sem informacao\" (2014 não tem o campo no BWEB; para 2026 o script usa o inventário C4-02_2026-t*_secoes_agregadas_cs_json.csv, que no disco tem data de gravação posterior à dos CSVs da C5 parte A). Os outros itens (piso phi=1, phi livre, permutação, modelo com terceiros, faixas de tamanho) estão nos CSVs para os quatro pleitos."
+  },
+  {
+   "id": "C5-02",
+   "status": "feita",
+   "resultado_resumo": "O modelo do prédio (fatia das outras seções do mesmo local, beta-binomial, BH a 5 % por família) foi rodado nos 8 pleitos presidenciais para cada candidato, branco, nulo e margem A−B. Para a margem A−B a taxa de |z|≥4 é 9,16; 12,62; 12,84; 11,03 por 10 mil seções testadas nos 2ºs turnos de 2014, 2018, 2022 e 2026, contra 0,83; 0,89; 0,81; 0,73 na simulação sob o nulo: o observado fica acima do simulado em todos os pleitos, na mesma ordem de grandeza. As seções listadas (|z|≥4 e BH) para a margem são 251; 474; 509; 433 nos 2ºs turnos e 239; 272; 561; 377 nos 1ºs (país); entre as |z|≥4, o lado \"acima do prédio\" para A é 55,2; 77,8; 80,7; 74,7 % nos 2ºs turnos. Nulo acima do prédio tem 288; 248; 110; 39 listadas nos 2ºs turnos e branco 24; 23; 2; 0. No 1º turno, \"outro candidato\" concentra as listadas em um número por pleito: 422 (nº 50, 2014), 867 (nº 12, 2018), 49 (nº 12, 2022) e 450 (nº 14, 2026). O arquivo de seções tem 13.010 linhas (12.960 do país e 50 do exterior), igual à soma das listadas do resumo nacional.",
+   "numeros_chave": {
+    "margem A-B: z4_por_10mil observado": {
+     "2014-t1": 8.76,
+     "2014-t2": 9.16,
+     "2018-t1": 9.24,
+     "2018-t2": 12.62,
+     "2022-t1": 14.15,
+     "2022-t2": 12.84,
+     "2026-t1": 10.25,
+     "2026-t2": 11.03
+    },
+    "margem A-B: sim_z4_por_10mil": {
+     "2014-t1": 0.77,
+     "2014-t2": 0.83,
+     "2018-t1": 0.8,
+     "2018-t2": 0.89,
+     "2022-t1": 0.76,
+     "2022-t2": 0.81,
+     "2026-t1": 0.68,
+     "2026-t2": 0.73
+    },
+    "margem A-B: listadas_acima (pais)": {
+     "2014-t1": 134,
+     "2014-t2": 142,
+     "2018-t1": 192,
+     "2018-t2": 369,
+     "2022-t1": 444,
+     "2022-t2": 411,
+     "2026-t1": 281,
+     "2026-t2": 324
+    },
+    "margem A-B: listadas_abaixo (pais)": {
+     "2014-t1": 105,
+     "2014-t2": 109,
+     "2018-t1": 80,
+     "2018-t2": 105,
+     "2022-t1": 117,
+     "2022-t2": 98,
+     "2026-t1": 96,
+     "2026-t2": 109
+    },
+    "margem A-B: pct_acima_entre_z4": {
+     "2014-t1": 55.1,
+     "2014-t2": 55.2,
+     "2018-t1": 70.0,
+     "2018-t2": 77.8,
+     "2022-t1": 79.1,
+     "2022-t2": 80.7,
+     "2026-t1": 74.9,
+     "2026-t2": 74.7
+    },
+    "A (PT): z4_por_10mil observado": {
+     "2014-t1": 7.03,
+     "2014-t2": 9.19,
+     "2018-t1": 9.33,
+     "2018-t2": 12.62,
+     "2022-t1": 13.12,
+     "2022-t2": 12.81,
+     "2026-t1": 8.81,
+     "2026-t2": 11.03
+    },
+    "A (PT): sim_z4_por_10mil": {
+     "2014-t1": 0.89,
+     "2014-t2": 0.75,
+     "2018-t1": 1.61,
+     "2018-t2": 0.89,
+     "2022-t1": 0.68,
+     "2022-t2": 0.73,
+     "2026-t1": 0.71,
+     "2026-t2": 0.78
+    },
+    "nulo: listadas_acima": {
+     "2014-t1": 316,
+     "2014-t2": 288,
+     "2018-t1": 317,
+     "2018-t2": 248,
+     "2022-t1": 132,
+     "2022-t2": 110,
+     "2026-t1": 122,
+     "2026-t2": 39
+    },
+    "branco: listadas_acima": {
+     "2014-t1": 100,
+     "2014-t2": 24,
+     "2018-t1": 73,
+     "2018-t2": 23,
+     "2022-t1": 16,
+     "2022-t2": 2,
+     "2026-t1": 11,
+     "2026-t2": 0
+    },
+    "margem A-B: soma de excesso_votos das listadas (liquida, com exterior)": {
+     "2014-t1": 2741,
+     "2014-t2": 3194,
+     "2018-t1": 7252,
+     "2018-t2": 21415,
+     "2022-t1": 30318,
+     "2022-t2": 30671,
+     "2026-t1": 17145,
+     "2026-t2": 20249
+    },
+    "margem A-B: soma de |excesso_votos| das listadas (com exterior)": {
+     "2014-t1": 18206,
+     "2014-t2": 21968,
+     "2018-t1": 18929,
+     "2018-t2": 37410,
+     "2022-t1": 49034,
+     "2022-t2": 46845,
+     "2026-t1": 31690,
+     "2026-t2": 37739
+    },
+    "margem A-B: votos_categoria (A menos B, pais sem exterior)": {
+     "2014-t1": 8411817,
+     "2014-t2": 3533025,
+     "2018-t1": -17840835,
+     "2018-t2": -10679000,
+     "2022-t1": 6170774,
+     "2022-t2": 2132004,
+     "2026-t1": -2238443,
+     "2026-t2": 4401534
+    },
+    "outro candidato mais listado no 1o turno (categoria, listadas_acima, z4_por_10mil, sim_z4_por_10mil)": {
+     "2014-t1": {
+      "cat": "50",
+      "nome": "Luciana Genro",
+      "acima": 422,
+      "tx": 36.35,
+      "sim": 7.33
+     },
+     "2018-t1": {
+      "cat": "12",
+      "nome": "Ciro Gomes",
+      "acima": 867,
+      "tx": 23.86,
+      "sim": 2.71
+     },
+     "2022-t1": {
+      "cat": "12",
+      "nome": "Ciro Gomes",
+      "acima": 49,
+      "tx": 4.8,
+      "sim": 3.63
+     },
+     "2026-t1": {
+      "cat": "14",
+      "nome": "nome não preenchido no CSV",
+      "acima": 450,
+      "tx": 19.09,
+      "sim": 5.09
+     }
+    },
+    "secoes distintas com alguma categoria listada": {
+     "2014-t1": 1242,
+     "2014-t2": 562,
+     "2018-t1": 1932,
+     "2018-t2": 747,
+     "2022-t1": 906,
+     "2022-t2": 621,
+     "2026-t1": 1102,
+     "2026-t2": 475
+    },
+    "linhas em C5-02_secoes_destoantes.csv": 13010,
+    "listadas no pais (soma do resumo)": 12960,
+    "listadas no exterior (soma do resumo)": 50
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_resumo_nacional.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_comparacao_pleitos.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_familias_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_secoes_destoantes.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_status_comparabilidade.csv"
+   ],
+   "motivo": ""
+  },
+  {
+   "id": "C5-03",
+   "status": "feita",
+   "resultado_resumo": "Branco+nulo de cada seção foi comparado com as outras seções do prédio nos dois turnos das quatro presidenciais (nível) e na mudança do 1º para o 2º turno. No nível, as seções com z>4 (lado alto) são 419; 469; 533; 478 no 1º turno e 505; 389; 421; 517 no 2º (2014; 2018; 2022; 2026), contra 23,56; 25,43; 26,75; 28,55 pela referência normal (coluna fora4_ref_normal); o lado baixo tem 17; 18; 2; 2 e 5; 9; 1; 0. Na mudança 1º→2º turno são 482; 748; 956; 855 no lado alto e 11; 50; 54; 17 no baixo. A única referência no CSV é a normal 2·Φ(−4)·N (não há referência simulada com a dispersão real), e o excedente do lado alto aparece nos quatro pleitos em nível parecido. Os zeros de branco+nulo com comparecimento ≥100 ficam abaixo do esperado pela binomial e pela beta-binomial em 7 dos 8 turnos (2026-t2: 1.726 observados contra 2.100,92 e 3.106,12); a exceção é 2014-t1, com 25 contra 20,21 pela binomial e 62,29 pela beta-binomial. A correlação entre o z da mudança de branco+nulo e o z do modelo para A é 0,002; -0,012; -0,030; -0,055.",
+   "numeros_chave": {
+    "nivel 1o turno: fora4_alto": {
+     "2014": 419,
+     "2018": 469,
+     "2022": 533,
+     "2026": 478
+    },
+    "nivel 1o turno: fora4_baixo": {
+     "2014": 17,
+     "2018": 18,
+     "2022": 2,
+     "2026": 2
+    },
+    "nivel 2o turno: fora4_alto": {
+     "2014": 505,
+     "2018": 389,
+     "2022": 421,
+     "2026": 517
+    },
+    "nivel 2o turno: fora4_baixo": {
+     "2014": 5,
+     "2018": 9,
+     "2022": 1,
+     "2026": 0
+    },
+    "mudanca t1->t2: fora4_alto": {
+     "2014": 482,
+     "2018": 748,
+     "2022": 956,
+     "2026": 855
+    },
+    "mudanca t1->t2: fora4_baixo": {
+     "2014": 11,
+     "2018": 50,
+     "2022": 54,
+     "2026": 17
+    },
+    "fora4_ref_normal (2o turno)": {
+     "2014": 23.56,
+     "2018": 25.43,
+     "2022": 26.75,
+     "2026": 28.55
+    },
+    "pct_k branco+nulo sobre comparecimento, 1o turno": {
+     "2014": 9.78,
+     "2018": 8.89,
+     "2022": 4.46,
+     "2026": 4.8
+    },
+    "pct_k branco+nulo sobre comparecimento, 2o turno": {
+     "2014": 6.48,
+     "2018": 9.78,
+     "2022": 4.66,
+     "2026": 3.28
+    },
+    "zeros_obs 1o turno": {
+     "2014": 25,
+     "2018": 104,
+     "2022": 656,
+     "2026": 551
+    },
+    "zeros_esp_binomial 1o turno": {
+     "2014": 20.21,
+     "2018": 111.13,
+     "2022": 759.71,
+     "2026": 589.41
+    },
+    "zeros_esp_betabin 1o turno": {
+     "2014": 62.29,
+     "2018": 260.89,
+     "2022": 1332.96,
+     "2026": 1058.57
+    },
+    "zeros_obs 2o turno": {
+     "2014": 226,
+     "2018": 37,
+     "2022": 561,
+     "2026": 1726
+    },
+    "zeros_esp_binomial 2o turno": {
+     "2014": 246.22,
+     "2018": 49.16,
+     "2022": 688.88,
+     "2026": 2100.92
+    },
+    "zeros_esp_betabin 2o turno": {
+     "2014": 492.04,
+     "2018": 97.58,
+     "2022": 1108.63,
+     "2026": 3106.12
+    },
+    "zeros_p0_betabin_menor_1e4 1o turno": {
+     "2014": 0,
+     "2018": 0,
+     "2022": 5,
+     "2026": 8
+    },
+    "zeros_p0_betabin_menor_1e4 2o turno": {
+     "2014": 4,
+     "2018": 0,
+     "2022": 5,
+     "2026": 3
+    },
+    "queda_bn_total do 1o para o 2o turno (votos)": {
+     "2014": 3549450,
+     "2018": -829373,
+     "2022": -255291,
+     "2026": 1660789
+    },
+    "corr_zbn_zA": {
+     "2014": 0.00224,
+     "2018": -0.011525,
+     "2022": -0.030295,
+     "2026": -0.054569
+    },
+    "linhas em C5-03_secoes_destoantes.csv": 6958,
+    "linhas em C5-03_zeros_secoes.csv": 3886,
+    "secoes destoantes (nivel) com branco_nulo igual ao comparecimento": {
+     "2014": 1,
+     "2018": 4,
+     "2022": 0,
+     "2026": 0
+    }
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_resumo_por_eleicao.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_secoes_destoantes.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_zeros_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_cruzamento_zA_comparecimento.csv"
+   ],
+   "motivo": ""
+  },
+  {
+   "id": "C5-06",
+   "status": "feita",
+   "resultado_resumo": "O último dígito das contagens ≥100 foi testado contra referência simulada (200 réplicas) em 10; 12; 8; 9 séries nacionais (2014; 2018; 2022; 2026) e em 224; 211; 212; 211 combinações UF×série. No nacional, depois de BH por pleito, as duas séries de aptos ficam com q<0,05 nos quatro pleitos, com falta de múltiplos de 10 (mult10_z do 2º turno: -8,19; -5,29; -4,28; -4,04); entre as séries de votos e comparecimento só passam 2014 t1_v40, 2018 t1_B e nenhuma em 2022 ou 2026. Em 2026 os p calibrados de A e B são 0,109 e 0,078 no 1º turno e 0,452 e 0,032 no 2º (q de 0,095 para t2_B). Por UF, as séries de votos com q<0,05 são 6; 3; 0; 2 e as de aptos 20; 22; 8; 6. Fatias exatas (1/2, 1/3, ... 4/5) da fatia de A: z do total entre -0,35 e 2,40, com 2026 em 0,11 e 0,65; a maior fração isolada é 1/4 em 2018 (t2_A sobre A+B), z de 3,54.",
+   "numeros_chave": {
+    "series nacionais testadas": {
+     "2014": 10,
+     "2018": 12,
+     "2022": 8,
+     "2026": 9
+    },
+    "series nacionais de aptos com q_bh_familia<0.05": {
+     "2014": 2,
+     "2018": 2,
+     "2022": 2,
+     "2026": 2
+    },
+    "series nacionais de votos/comparecimento com q_bh_familia<0.05": {
+     "2014": 1,
+     "2018": 1,
+     "2022": 0,
+     "2026": 0
+    },
+    "series nacionais de votos com q_bh_familia<0.05 (q)": {
+     "2014 t1_v40": 1.55e-16,
+     "2018 t1_B": 0.00581
+    },
+    "t1_aptos mult10_z": {
+     "2014": -8.41,
+     "2018": -4.4,
+     "2022": -3.22,
+     "2026": -3.6
+    },
+    "t2_aptos mult10_z": {
+     "2014": -8.19,
+     "2018": -5.29,
+     "2022": -4.28,
+     "2026": -4.04
+    },
+    "t2_aptos desvio_max_pp_vs_ref": {
+     "2014": 0.712,
+     "2018": 0.613,
+     "2022": 0.225,
+     "2026": 0.176
+    },
+    "t2_aptos p_calibrado": {
+     "2014": 5.29e-139,
+     "2018": 1.62e-117,
+     "2022": 3.9e-11,
+     "2026": 1.35e-06
+    },
+    "2026 p_calibrado de A e B": {
+     "t1_A": 0.1091,
+     "t1_B": 0.0777,
+     "t2_A": 0.4524,
+     "t2_B": 0.0317
+    },
+    "2026 q_bh_familia de A e B": {
+     "t1_A": 0.1964,
+     "t1_B": 0.1748,
+     "t2_A": 0.5817,
+     "t2_B": 0.0951
+    },
+    "comparecimento p_calibrado": {
+     "2014 t1_comp": 0.993,
+     "2014 t2_comp": 0.083,
+     "2018 t1_comp": 0.429,
+     "2018 t2_comp": 0.652,
+     "2022 t1_comp": 0.526,
+     "2022 t2_comp": 0.735,
+     "2026 t1_comp": 0.865,
+     "2026 t2_comp": 0.287
+    },
+    "testes por UF": {
+     "2014": 224,
+     "2018": 211,
+     "2022": 212,
+     "2026": 211
+    },
+    "por UF com q_bh_familia<0.05": {
+     "aptos": {
+      "2014": 20,
+      "2018": 22,
+      "2022": 8,
+      "2026": 6
+     },
+     "comparecimento": {
+      "2014": 0,
+      "2018": 1,
+      "2022": 1,
+      "2026": 0
+     },
+     "votos": {
+      "2014": 6,
+      "2018": 3,
+      "2022": 0,
+      "2026": 2
+     }
+    },
+    "UFs com aptos q<0.05": {
+     "2014": "AL BA DF GO MG PE RJ RS SC SP",
+     "2018": "AL AM BA GO MS PA PE PR RJ SP TO",
+     "2022": "AL GO MA PE SP",
+     "2026": "PE RJ SP"
+    },
+    "fracoes exatas: z do total": {
+     "2014 t1_A sobre validos": 2.4,
+     "2014 t2_A sobre A+B": 1.35,
+     "2018 t1_A sobre validos": 0.79,
+     "2018 t2_A sobre A+B": 1.33,
+     "2022 t1_A sobre validos": -0.35,
+     "2022 t2_A sobre A+B": 1.86,
+     "2026 t1_A sobre validos": 0.11,
+     "2026 t2_A sobre A+B": 0.65
+    },
+    "series nacionais com menos de 200 contagens (n_contagens)": {
+     "2014 t1_nulo": 2,
+     "2018 t1_v45": 22,
+     "2018 t1_v50": 1,
+     "2018 t2_nulo": 1,
+     "2026 t1_v55": 2
+    }
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_ultimo_digito_nacional.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_ultimo_digito_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_referencia_simulada.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_fracoes_exatas.csv"
+   ],
+   "motivo": ""
+  },
+  {
+   "id": "C5-07",
+   "status": "parcial",
+   "resultado_resumo": "Presidente (27 UFs e exterior): seções com 100 % dos válidos para um candidato são 99; 51; 62; 38 nos 1ºs turnos e 203; 332; 147; 110 nos 2ºs (2014; 2018; 2022; 2026). Em 2026 todas as 100 % têm explicação candidata no arquivo (seção única no local: 31 e 76; outras seções do local com 95 % ou mais para o mesmo: 7 e 34). Comparecimento igual aos aptos: 27; 14; 9; 15 nos 1ºs turnos e 16; 10; 4; 12 nos 2ºs; comparecimento maior que aptos: 0 em todos os pleitos e cargos. Governador (11 UFs no 1º turno, 4 a 6 no 2º): 44; 10; 216; 36; 57; 11; 16 seções 100 % em 2014-t1, 2014-t2, 2018-t1, 2018-t2, 2022-t1, 2022-t2, 2026-t1. Prefeito (11 UFs), 1ºs turnos de 2012; 2016; 2020; 2024: 1.488; 1.566; 1.313; 3.170 seções 100 %, das quais 1.470; 1.548; 1.296; 3.130 em município com candidato único com voto. A quarentena da parte B tem 10 linhas, todas de prefeito 2012-t2 (linhas idênticas repetidas no arquivo, cópia removida).",
+   "numeros_chave": {
+    "presidente: cem_pct (secoes 100% para um candidato)": {
+     "2014-t1": 99,
+     "2014-t2": 203,
+     "2018-t1": 51,
+     "2018-t2": 332,
+     "2022-t1": 62,
+     "2022-t2": 147,
+     "2026-t1": 38,
+     "2026-t2": 110
+    },
+    "presidente: ge99_pct": {
+     "2014-t1": 152,
+     "2014-t2": 342,
+     "2018-t1": 81,
+     "2018-t2": 632,
+     "2022-t1": 115,
+     "2022-t2": 271,
+     "2026-t1": 90,
+     "2026-t2": 211
+    },
+    "presidente: soma de votos_cand nas secoes 100%": {
+     "2014-t1": 7211,
+     "2014-t2": 15302,
+     "2018-t1": 4153,
+     "2018-t2": 36923,
+     "2022-t1": 6153,
+     "2022-t2": 16579,
+     "2026-t1": 3757,
+     "2026-t2": 15156
+    },
+    "presidente: secoes 100% sem explicacao_candidata": {
+     "2014-t1": 3,
+     "2014-t2": 3,
+     "2018-t1": 5,
+     "2018-t2": 2,
+     "2022-t1": 1,
+     "2022-t2": 0,
+     "2026-t1": 0,
+     "2026-t2": 0
+    },
+    "presidente: comp_igual_aptos": {
+     "2014-t1": 27,
+     "2014-t2": 16,
+     "2018-t1": 14,
+     "2018-t2": 10,
+     "2022-t1": 9,
+     "2022-t2": 4,
+     "2026-t1": 15,
+     "2026-t2": 12
+    },
+    "presidente: comp_igual_aptos sem explicacao_candidata": {
+     "2014-t1": 19,
+     "2014-t2": 11,
+     "2018-t1": 9,
+     "2018-t2": 4,
+     "2022-t1": 7,
+     "2022-t2": 3,
+     "2026-t1": 9,
+     "2026-t2": 8
+    },
+    "presidente: soma de aptos nas secoes com comparecimento igual a aptos": {
+     "2014-t1": 1940,
+     "2014-t2": 1306,
+     "2018-t1": 833,
+     "2018-t2": 620,
+     "2022-t1": 698,
+     "2022-t2": 310,
+     "2026-t1": 1031,
+     "2026-t2": 862
+    },
+    "comp_maior_aptos (todos os pleitos e cargos)": 0,
+    "governador: cem_pct": {
+     "2014-t1": 44,
+     "2014-t2": 10,
+     "2018-t1": 216,
+     "2018-t2": 36,
+     "2022-t1": 57,
+     "2022-t2": 11,
+     "2026-t1": 16
+    },
+    "governador: UFs no CSV": {
+     "2014-t1": 11,
+     "2014-t2": 4,
+     "2018-t1": 11,
+     "2018-t2": 6,
+     "2022-t1": 11,
+     "2022-t2": 5,
+     "2026-t1": 11
+    },
+    "prefeito: cem_pct": {
+     "2012-t1": 1488,
+     "2012-t2": 14,
+     "2016-t1": 1566,
+     "2016-t2": 2,
+     "2020-t1": 1313,
+     "2020-t2": 4,
+     "2024-t1": 3170,
+     "2024-t2": 5
+    },
+    "prefeito: cem_pct_candidato_unico_mun": {
+     "2012-t1": 1470,
+     "2012-t2": 0,
+     "2016-t1": 1548,
+     "2016-t2": 0,
+     "2020-t1": 1296,
+     "2020-t2": 0,
+     "2024-t1": 3130,
+     "2024-t2": 0
+    },
+    "linhas em C5-07_extremos_secoes.csv": 9427,
+    "linhas em quarentena_c5b.csv": 10
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C5/quarentena_c5b.csv"
+   ],
+   "motivo": "Só a parte BWEB foi feita. Presidente está completo (27 UFs e exterior, 8 pleitos), mas governador e prefeito só têm as 11 UFs com arquivo no disco (BA CE MA MG PA PE PR RJ RS SC SP), governador de 2026 só no 1º turno, e não há nos CSVs o cruzamento das seções com log e RDV, nem prefeito 2024 nas demais UFs, nem deputados e senador."
+  },
+  {
+   "id": "C5-09",
+   "status": "feita",
+   "resultado_resumo": "As seções fora do modelo do prédio (|z|>4, régua com piso phi=1, universo original) são 1.171; 1.478; 4; 4 em 2014; 2018; 2022; 2026. A causa provável \"absorvida pelo modelo com terceiros do 1º turno\" cobre 1.105 das 1.171 de 2014 e 1.370 das 1.478 de 2018; ficam como \"não absorvida\" 65; 108; 2; 3 seções. RJ 2018 tem 294 seções (288 absorvidas, 258 a favor de A); PE 2014 tem 871 (858 absorvidas) e SP 2018 tem 647 (577 absorvidas). A fatia mediana de terceiros no 1º turno nessas seções é 0,566; 0,351; 0,056; 0,033. As 4 de 2026 são: Camaçari/BA zona 170 seção 262 (z 4,38, eleitorado ou agregacao diferente entre turnos); Campinápolis/MT zona 26 seção 208 (z -7,63, nao absorvida (restante)); Charrua/RS zona 100 seção 126 (z -5,07, nao absorvida (restante)); Veranópolis/RS zona 88 seção 1 (z 4,03, nao absorvida (restante)). O número de seções agregadas (n_agreg_t1 e n_agreg_t2) está vazio para todas as linhas de 2014 e de 2026.",
+   "numeros_chave": {
+    "secoes fora do modelo (|z|>4)": {
+     "2014": 1171,
+     "2018": 1478,
+     "2022": 4,
+     "2026": 4
+    },
+    "causa: absorvida pelo modelo com terceiros": {
+     "2014": 1105,
+     "2018": 1370,
+     "2022": 1,
+     "2026": 0
+    },
+    "causa: nao absorvida (restante)": {
+     "2014": 65,
+     "2018": 108,
+     "2022": 2,
+     "2026": 3
+    },
+    "causa: eleitorado ou agregacao diferente entre turnos": {
+     "2014": 0,
+     "2018": 0,
+     "2022": 1,
+     "2026": 1
+    },
+    "causa: secao pequena": {
+     "2014": 1,
+     "2018": 0,
+     "2022": 0,
+     "2026": 0
+    },
+    "a_favor_A": {
+     "2014": 404,
+     "2018": 1296,
+     "2022": 3,
+     "2026": 2
+    },
+    "a_favor_B": {
+     "2014": 767,
+     "2018": 182,
+     "2022": 1,
+     "2026": 2
+    },
+    "RJ 2018: total / absorvidas / a_favor_A": [
+     294,
+     288,
+     258
+    ],
+    "RJ 2014: total / absorvidas": [
+     51,
+     41
+    ],
+    "PE 2014: total / absorvidas": [
+     871,
+     858
+    ],
+    "SP 2018: total / absorvidas / nao absorvidas": [
+     647,
+     577,
+     70
+    ],
+    "mediana de terc_t1 nas secoes fora do modelo": {
+     "2014": 0.566,
+     "2018": 0.351,
+     "2022": 0.056,
+     "2026": 0.033
+    },
+    "soma de |t2_X - n2*p_loo| nas nao absorvidas (votos)": {
+     "2014": 2409.53,
+     "2018": 3805.26,
+     "2022": 69.08,
+     "2026": 41.15
+    },
+    "linhas com n_agreg_t1 vazio": {
+     "2014": 1171,
+     "2018": 0,
+     "2022": 0,
+     "2026": 4
+    }
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_secoes_fora_do_modelo_2014_2026.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_causas_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_causas_por_ano.csv"
+   ],
+   "motivo": ""
+  },
+  {
+   "id": "C5-10",
+   "status": "parcial",
+   "resultado_resumo": "Presidente e governador foram comparados na mesma seção nas 11 UFs com BU de governador no disco, em 7 pleitos (2014-t1, 2014-t2, 2018-t1, 2018-t2, 2022-t1, 2022-t2, 2026-t1). O comparecimento é igual nos dois cargos em 99,95; 98,92; 95,86; 96,34 % das seções nos 1ºs turnos de 2014; 2018; 2022; 2026; onde o de presidente é maior, a diferença cabe nos aptos que só votam para presidente (0; 3.569; 14.748; 13.620 seções, somando 0; 34.985; 130.480; 116.607 comparecimentos a mais contra 0; 38.393; 143.238; 128.630 aptos a mais). Nenhuma seção tem presidente maior do que esses aptos explicam em nenhum pleito (soma 0), e governador maior aparece em 1 seção (2018-t1, MA, diferença de 1). O arquivo de não explicadas tem 212 linhas: 209 de 2014 sem BU de governador, a seção de 2018 e 2 seções de MG em 2026-t1 com BU de governador e sem BU de presidente na base. O gap de branco+nulo (governador menos presidente) contra o prédio lista 4.295; 4.566; 4.369; 4.744 seções com |z|≥4 nos 1ºs turnos (158,91; 156,59; 141,67; 145,35 por 10 mil testadas), sem referência simulada.",
+   "numeros_chave": {
+    "UFs por pleito": {
+     "2014-t1": 11,
+     "2014-t2": 4,
+     "2018-t1": 11,
+     "2018-t2": 6,
+     "2022-t1": 11,
+     "2022-t2": 5,
+     "2026-t1": 11
+    },
+    "secoes comparadas": {
+     "2014-t1": 334914,
+     "2014-t2": 95078,
+     "2018-t1": 352922,
+     "2018-t2": 238517,
+     "2022-t1": 366736,
+     "2022-t2": 199512,
+     "2026-t1": 384987
+    },
+    "pct de secoes com classe igual": {
+     "2014-t1": 99.95,
+     "2014-t2": 99.95,
+     "2018-t1": 98.92,
+     "2018-t2": 98.67,
+     "2022-t1": 95.86,
+     "2022-t2": 95.37,
+     "2026-t1": 96.34
+    },
+    "presidente maior, dentro dos aptos so-presidente (secoes)": {
+     "2014-t1": 0,
+     "2014-t2": 0,
+     "2018-t1": 3569,
+     "2018-t2": 2935,
+     "2022-t1": 14748,
+     "2022-t2": 8981,
+     "2026-t1": 13620
+    },
+    "presidente maior que os aptos so-presidente explicam (secoes)": {
+     "2014-t1": 0,
+     "2014-t2": 0,
+     "2018-t1": 0,
+     "2018-t2": 0,
+     "2022-t1": 0,
+     "2022-t2": 0,
+     "2026-t1": 0
+    },
+    "governador maior (secoes)": {
+     "2014-t1": 0,
+     "2014-t2": 0,
+     "2018-t1": 1,
+     "2018-t2": 0,
+     "2022-t1": 0,
+     "2022-t2": 0,
+     "2026-t1": 0
+    },
+    "soma_dc (comparecimento presidente menos governador)": {
+     "2014-t1": 0,
+     "2014-t2": 0,
+     "2018-t1": 34985,
+     "2018-t2": 24257,
+     "2022-t1": 130480,
+     "2022-t2": 72820,
+     "2026-t1": 116607
+    },
+    "soma_da (aptos presidente menos governador)": {
+     "2014-t1": 0,
+     "2014-t2": 0,
+     "2018-t1": 38393,
+     "2018-t2": 27307,
+     "2022-t1": 143238,
+     "2022-t2": 81345,
+     "2026-t1": 128630
+    },
+    "gap_bn_testadas": {
+     "2014-t1": 270282,
+     "2014-t2": 69855,
+     "2018-t1": 291594,
+     "2018-t2": 207369,
+     "2022-t1": 308384,
+     "2022-t2": 173726,
+     "2026-t1": 326378
+    },
+    "gap_bn_z_ge4": {
+     "2014-t1": 4295,
+     "2014-t2": 1379,
+     "2018-t1": 4566,
+     "2018-t2": 2871,
+     "2022-t1": 4369,
+     "2022-t2": 2288,
+     "2026-t1": 4744
+    },
+    "gap_bn_z_ge4 por 10 mil testadas": {
+     "2014-t1": 158.91,
+     "2014-t2": 197.41,
+     "2018-t1": 156.59,
+     "2018-t2": 138.45,
+     "2022-t1": 141.67,
+     "2022-t2": 131.7,
+     "2026-t1": 145.35
+    },
+    "linhas em C5-10_secoes_nao_explicadas.csv por pleito e classe": {
+     "2014-t1 | NOT_COMPARABLE: sem BU de governador": 162,
+     "2014-t2 | NOT_COMPARABLE: sem BU de governador": 47,
+     "2018-t1 | governador maior": 1,
+     "2026-t1 | NOT_COMPARABLE: quarentena ou sem BU num dos cargos": 2
+    },
+    "linhas em C5-10_gap_branco_nulo_destoantes.csv": 24512,
+    "maior |z_gap_bn| no arquivo": 8431747,
+    "linhas com comparecimento_geral_pct negativo": 5
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-10_pres_gov_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-10_secoes_nao_explicadas.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-10_gap_branco_nulo_destoantes.csv"
+   ],
+   "motivo": "Cobre só as 11 UFs com BU de governador no disco (nos 2ºs turnos, de 4 a 6 UFs) e não tem 2026-t2 de governador. O z do gap de branco+nulo usa só o desvio entre os pares do prédio, sem referência simulada, e chega a 8.431.747 em valor absoluto, então as 24.512 linhas listadas não são uma contagem calibrada. A coluna comparecimento_geral_pct está negativa em 5 linhas (SP 2014-t1, SP 2018-t1, SP 2018-t2, SP 2022-t1, SP 2022-t2), o que indica erro numérico no processamento dessa coluna."
+  },
+  {
+   "id": "C5-11",
+   "status": "feita",
+   "resultado_resumo": "O teste da varredura de fiscalização (diferença de 5 p.p. ou mais e |z|≥2 contra as vizinhas) foi repetido nas 27 UFs, para os lados A e B, com todas as seções tratadas como comuns. A fatia de seções que passam no teste para A é 3,05; 2,85; 2,80; 3,07; 2,92; 3,00; 2,91; 2,97 % nos 8 pleitos (2014-t1 a 2026-t2) e para B 2,58; 2,85; 2,96; 3,07; 2,96; 3,00; 2,97; 2,97 %. Entre as que passam para A, o lado \"acima das vizinhas\" é 56,9; 59,2; 61,1; 61,6; 62,1; 62,3; 59,4; 60,7 %; para B, 39,8; 40,8; 37,9; 38,4; 37,6; 37,7; 38,5; 39,3 %. Em 2026-t2 as 11 UFs da fiscalização têm 2,94 % e 61,2 % acima para A, e as 16 restantes 3,08 % e 59,0 %. Só no nível \"local\" (3 ou mais pares no prédio) o lado acima para A é 44,8; 49,6; 48,4; 54,3; 56,6; 57,3; 53,3; 56,2 %. Na variante com comportamento aproximado por habilitação manual (acima do P99 da UF, 2018 em diante), as seções com comportamento passam em 5,75; 5,66; 5,11; 5,58; 5,73; 5,50 % e as comuns em 2,80; 3,08; 2,92; 3,00; 2,90; 2,97 %.",
+   "numeros_chave": {
+    "secoes 27 UFs": {
+     "2014-t1": 427700,
+     "2014-t2": 427701,
+     "2018-t1": 453351,
+     "2018-t2": 453349,
+     "2022-t1": 470847,
+     "2022-t2": 470846,
+     "2026-t1": 497649,
+     "2026-t2": 497651
+    },
+    "pct de secoes que passam no teste para A (27 UFs, todos os niveis)": {
+     "2014-t1": 3.05,
+     "2014-t2": 2.85,
+     "2018-t1": 2.8,
+     "2018-t2": 3.07,
+     "2022-t1": 2.92,
+     "2022-t2": 3.0,
+     "2026-t1": 2.91,
+     "2026-t2": 2.97
+    },
+    "pct acima das vizinhas entre as que passam para A (27 UFs)": {
+     "2014-t1": 56.9,
+     "2014-t2": 59.2,
+     "2018-t1": 61.1,
+     "2018-t2": 61.6,
+     "2022-t1": 62.1,
+     "2022-t2": 62.3,
+     "2026-t1": 59.4,
+     "2026-t2": 60.7
+    },
+    "pct de secoes que passam no teste para B (27 UFs)": {
+     "2014-t1": 2.58,
+     "2014-t2": 2.85,
+     "2018-t1": 2.96,
+     "2018-t2": 3.07,
+     "2022-t1": 2.96,
+     "2022-t2": 3.0,
+     "2026-t1": 2.97,
+     "2026-t2": 2.97
+    },
+    "pct acima das vizinhas entre as que passam para B (27 UFs)": {
+     "2014-t1": 39.8,
+     "2014-t2": 40.8,
+     "2018-t1": 37.9,
+     "2018-t2": 38.4,
+     "2022-t1": 37.6,
+     "2022-t2": 37.7,
+     "2026-t1": 38.5,
+     "2026-t2": 39.3
+    },
+    "pct que passa para A: 11 UFs fiscalizacao": {
+     "2014-t1": 3.05,
+     "2014-t2": 2.82,
+     "2018-t1": 2.73,
+     "2018-t2": 3.08,
+     "2022-t1": 2.92,
+     "2022-t2": 2.99,
+     "2026-t1": 2.86,
+     "2026-t2": 2.94
+    },
+    "pct que passa para A: 16 UFs restantes": {
+     "2014-t1": 3.05,
+     "2014-t2": 2.95,
+     "2018-t1": 3.05,
+     "2018-t2": 3.03,
+     "2022-t1": 2.92,
+     "2022-t2": 3.05,
+     "2026-t1": 3.09,
+     "2026-t2": 3.08
+    },
+    "pct acima para A: 11 UFs fiscalizacao": {
+     "2014-t1": 56.4,
+     "2014-t2": 59.2,
+     "2018-t1": 61.7,
+     "2018-t2": 61.9,
+     "2022-t1": 62.2,
+     "2022-t2": 62.6,
+     "2026-t1": 59.6,
+     "2026-t2": 61.2
+    },
+    "pct acima para A: 16 UFs restantes": {
+     "2014-t1": 59.0,
+     "2014-t2": 59.4,
+     "2018-t1": 59.3,
+     "2018-t2": 60.6,
+     "2022-t1": 61.8,
+     "2022-t2": 61.3,
+     "2026-t1": 58.9,
+     "2026-t2": 59.0
+    },
+    "pct acima para A so no nivel local (27 UFs)": {
+     "2014-t1": 44.8,
+     "2014-t2": 49.6,
+     "2018-t1": 48.4,
+     "2018-t2": 54.3,
+     "2022-t1": 56.6,
+     "2022-t2": 57.3,
+     "2026-t1": 53.3,
+     "2026-t2": 56.2
+    },
+    "manual aproximado, com comportamento: pct que passa para A": {
+     "2018-t1": 5.75,
+     "2018-t2": 5.66,
+     "2022-t1": 5.11,
+     "2022-t2": 5.58,
+     "2026-t1": 5.73,
+     "2026-t2": 5.5
+    },
+    "manual aproximado, com comportamento: pct acima para A": {
+     "2018-t1": 81.6,
+     "2018-t2": 58.4,
+     "2022-t1": 64.7,
+     "2022-t2": 64.3,
+     "2026-t1": 68.2,
+     "2026-t2": 63.9
+    },
+    "manual aproximado, comuns: pct que passa para A": {
+     "2018-t1": 2.8,
+     "2018-t2": 3.08,
+     "2022-t1": 2.92,
+     "2022-t2": 3.0,
+     "2026-t1": 2.9,
+     "2026-t2": 2.97
+    },
+    "manual aproximado, comuns: pct acima para A": {
+     "2018-t1": 61.1,
+     "2018-t2": 61.8,
+     "2022-t1": 62.1,
+     "2022-t2": 62.3,
+     "2026-t1": 59.5,
+     "2026-t2": 60.8
+    },
+    "2026-t2: real_a_acima / real_a_abaixo (27 UFs)": [
+     8967,
+     5811
+    ]
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-11_vizinhas_agregado.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-11_vizinhas_por_uf.csv"
+   ],
+   "motivo": ""
+  },
+  {
+   "id": "C5-12",
+   "status": "feita",
+   "resultado_resumo": "Os maiores picos da razão de votos 2º/1º turno têm z de 5,31; 5,99; 6,74; 5,00 (2014; 2018; 2022; 2026) e os da fatia no 2º turno 3,51; 6,00; 2,97; 2,56. O único pico com excedente largo é o de 2022 na razão 1,050–1,055: 11.944 seções contra 9.137,4 simuladas, espalhadas por 2.921 municípios, 183 pares de contagem distintos e com observado acima do simulado em 25 das 28 UFs. Em 2026 o pico principal da razão (1,030–1,035) tem 1.611 seções contra 2.286,4 simuladas, ou seja, abaixo do simulado em número absoluto (acima em 4 das 28 UFs); o da fatia (0,262–0,264) tem 841 contra 808,3. Em 2014 as 782 seções do pico principal têm razão exatamente 2 (782 com t2_X igual a duas vezes t1_X), e em 2018 o par mais comum é 78/22 (49 seções). Alguns picos da tabela vêm de faixas com poucas seções: 2018 fatia posição 1 (obs 7, z 6,00); 2026 razao posição 2 (obs 5, z 5,00); 2026 razao posição 3 (obs 5, z 5,00).",
+   "numeros_chave": {
+    "max_z_serie razao": {
+     "2014": 5.31,
+     "2018": 5.99,
+     "2022": 6.74,
+     "2026": 5.0
+    },
+    "max_z_serie fatia": {
+     "2014": 3.51,
+     "2018": 6,
+     "2022": 2.97,
+     "2026": 2.56
+    },
+    "pico principal da razao 2o/1o turno": {
+     "2014": {
+      "bin_ini": 1.995,
+      "z_pico": 5.31,
+      "obs": 782,
+      "sim": 727.6,
+      "municipios": 167,
+      "par_mais_comum": "46/23",
+      "par_mais_comum_n": 30
+     },
+     "2018": {
+      "bin_ini": 3.545,
+      "z_pico": 5.99,
+      "obs": 137,
+      "sim": 110.8,
+      "municipios": 48,
+      "par_mais_comum": "78/22",
+      "par_mais_comum_n": 49
+     },
+     "2022": {
+      "bin_ini": 1.05,
+      "z_pico": 6.74,
+      "obs": 11944,
+      "sim": 9137.4,
+      "municipios": 2921,
+      "par_mais_comum": "100/95",
+      "par_mais_comum_n": 223
+     },
+     "2026": {
+      "bin_ini": 1.03,
+      "z_pico": 5.0,
+      "obs": 1611,
+      "sim": 2286.4,
+      "municipios": 1039,
+      "par_mais_comum": "134/130",
+      "par_mais_comum_n": 30
+     }
+    },
+    "pico principal da fatia no 2o turno": {
+     "2014": {
+      "bin_ini": 0.102,
+      "z_pico": 3.51,
+      "obs": 112,
+      "sim": 119.5,
+      "municipios": 33
+     },
+     "2018": {
+      "bin_ini": 0.044,
+      "z_pico": 6,
+      "obs": 7,
+      "sim": 18,
+      "municipios": 7
+     },
+     "2022": {
+      "bin_ini": 0.106,
+      "z_pico": 2.97,
+      "obs": 18,
+      "sim": 22.9,
+      "municipios": 16
+     },
+     "2026": {
+      "bin_ini": 0.262,
+      "z_pico": 2.56,
+      "obs": 841,
+      "sim": 808.3,
+      "municipios": 440
+     }
+    },
+    "2022 razao: UFs com obs maior que sim / UFs": [
+     25,
+     28
+    ],
+    "2026 razao: UFs com obs maior que sim / UFs": [
+     4,
+     28
+    ],
+    "2014 razao: secoes do pico com t2_X = 2 x t1_X / secoes do pico": [
+     782,
+     782
+    ],
+    "linhas em C5-12_secoes_no_pico_principal.csv": 15452
+   },
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_picos.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_picos_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_picos_por_faixa_n2.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_secoes_no_pico_principal.csv"
+   ],
+   "motivo": ""
+  }
+ ],
+ "achados": [
+  {
+   "id_sugerido": "C5-01-A",
+   "titulo": "Seções com |z|>4 no modelo do prédio ficam acima da referência paramétrica e abaixo da referência por permutação, nos quatro pleitos",
+   "pleito": "2014, 2018, 2022 e 2026 (1º→2º turno)",
+   "cargo": "PRESIDENTE",
+   "uf": "BR",
+   "escopo": "país sem exterior, seções com 50 ou mais aptos em prédios com 3 ou mais seções elegíveis (universo do protocolo)",
+   "tipo": "calibração da referência do modelo do prédio (diferença acima do limiar |z|>4)",
+   "efeito": "Modelo com terceiros do 1º turno e phi livre: 167; 285; 138; 125 seções com |z|>4 (2014; 2018; 2022; 2026) contra 28,05; 27,40; 29,50; 29,30 simuladas (colunas fora4_obs e fora4_ref; razão 5,95; 10,40; 4,68; 4,27). Contra a permutação dentro do prédio, modelo do local: razão obs/ref 0,81; 0,75; 0,52; 0,59. Os CSVs desta checagem não trazem votos por seção, então a materialidade não é calculável aqui (campos em 0).",
+   "efeito_num": 4.266212,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (contagem de seções, sem votos nos CSVs)",
+   "artefato_excluido": "Piso phi=1 da referência antiga (trocado por phi livre) e efeito de terceiros do 1º turno (modelo com M=300; grade M=0,100,300,1000 em C5-01_grade_M_terceiros.csv). Agregação de seções só pôde ser separada em 2018 e 2022.",
+   "controles": "Mesma regra nos quatro pleitos: razão obs/ref no modelo com terceiros 5,95; 10,40; 4,68; 4,27 (2026 é a menor); referência por permutação 1.454,20; 1.964,00; 233,80; 235,20 contra observado 1.171; 1.468; 121; 139.",
+   "hipoteses": [
+    "A referência paramétrica (binomial escalada) tem cauda mais fina que a variação real entre seções do mesmo prédio; a permutação, que preserva essa variação, não mostra excedente.",
+    "Seções com eleitorado diferente do resto do prédio (seções novas, de acessibilidade, agregadas) mudam de forma diferente entre turnos.",
+    "Efeito residual de terceiros do 1º turno não captado pelo modelo com M=300 (a contagem muda com M na grade de sensibilidade)."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Inventário de seções agregadas de 2026 (C4-02) aplicado ao estrato \"agregacao\"; lista por seção com votos (está só no parquet de research/varredura_forense/C5, não lido aqui).",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_calibracao_referencias.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_fora4_por_estrato.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_grade_M_terceiros.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-02-A",
+   "titulo": "Seções com margem A−B destoante das vizinhas do mesmo prédio acima da taxa simulada, em 2026 e nos três pleitos de controle",
+   "pleito": "2026-t2 (também 2026-t1; controles 2014, 2018 e 2022, dois turnos)",
+   "cargo": "PRESIDENTE",
+   "uf": "BR",
+   "escopo": "país (27 UFs) e exterior em família própria; seções com 50 ou mais aptos e 3 ou mais pares no prédio",
+   "tipo": "seção destoante do prédio (|z|≥4 com Benjamini-Hochberg a 5 %)",
+   "efeito": "2026-t2: 324 seções acima e 109 abaixo do prédio para a margem A−B (país), taxa de 11,03 por 10 mil contra 0,73 simulada (colunas z4_por_10mil e sim_z4_por_10mil). Soma de excesso_votos nas 436 linhas listadas (com exterior): 20.249 líquido e 37.739 em valor absoluto, em votos de margem.",
+   "efeito_num": 11.03,
+   "materialidade_min": 20249,
+   "materialidade_max": 37739,
+   "margem_referencia": "4.401.534 votos de margem A−B no 2º turno de 2026 no país sem exterior (coluna votos_categoria; exterior: 28.565); no 1º turno de 2026 a margem A−B é -2.238.443",
+   "artefato_excluido": "Seções com menos de 50 aptos, urnas com tipo diferente de apurada e seções sem BU ficaram fora (C5-02_status_comparabilidade.csv); multiplicidade tratada por BH; exterior separado. Não foi excluído: composição diferente do eleitorado da seção; em 2026 a coluna agregada está toda em False.",
+   "controles": "Mesma regra nos 2ºs turnos de 2014; 2018; 2022; 2026: taxa 9,16; 12,62; 12,84; 11,03 por 10 mil (simulado 0,83; 0,89; 0,81; 0,73); listadas 251; 474; 509; 433; lado acima para A entre as |z|≥4: 55,2; 77,8; 80,7; 74,7 %; soma de |excesso_votos|: 21.968; 37.410; 46.845; 37.739. Nos 1ºs turnos: taxa 8,76; 9,24; 14,15; 10,25 (simulado 0,77; 0,80; 0,76; 0,68).",
+   "hipoteses": [
+    "Seções do mesmo prédio com eleitorado de perfil diferente (idade, data de alistamento, seções de acessibilidade ou agregadas), o que a simulação sob o nulo de fatia única por prédio não reproduz.",
+    "Padrão presente em todos os pleitos: a taxa e a assimetria de 2026 ficam entre as de 2014 e as de 2018 e 2022, com a mesma regra.",
+    "Diferença de registro em parte das seções listadas; só verificável seção a seção com BU impresso, RDV e log."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Perfil do eleitorado por seção (TSE, eleitorado por seção: faixa etária, tempo de inscrição), cadastro de seções especiais/agregadas de 2026, RDV e log das seções listadas.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_resumo_nacional.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_comparacao_pleitos.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_secoes_destoantes.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_familias_por_uf.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C5-02-B",
+   "titulo": "No 1º turno, um candidato fora dos dois finalistas concentra as seções acima do prédio (2014, 2018 e 2026)",
+   "pleito": "2026-t1 (controles 2014-t1, 2018-t1, 2022-t1)",
+   "cargo": "PRESIDENTE",
+   "uf": "BR",
+   "escopo": "país; candidato nº 14 em 2026 (24 UFs com seções listadas)",
+   "tipo": "seção destoante do prédio (|z|≥4 com Benjamini-Hochberg a 5 %), só do lado acima",
+   "efeito": "2026-t1: 450 seções acima do prédio para o candidato nº 14, taxa de 19,09 por 10 mil contra 5,09 simulada; soma de excesso_votos 6.531 votos, diferença mediana de 5,36 p.p. (coluna diferenca_pp).",
+   "efeito_num": 19.09,
+   "materialidade_min": 0,
+   "materialidade_max": 6531,
+   "margem_referencia": "margem A−B do 1º turno de 2026: -2.238.443 votos (país, coluna votos_categoria); o candidato não é finalista",
+   "artefato_excluido": "Mesmos filtros da C5-02 (50 aptos, 3 pares, esperado mínimo de 5 votos, BH). A coluna nome está vazia em 523 linhas de 2026-t1 (candidatos 14, 55, 70).",
+   "controles": "2014-t1: nº 50 (Luciana Genro) com 422 listadas, taxa 36,35 contra 7,33; 2018-t1: nº 12 (Ciro Gomes) com 867, taxa 23,86 contra 2,71; 2022-t1: nº 12 (Ciro Gomes) com 49, taxa 4,80 contra 3,63.",
+   "hipoteses": [
+    "Candidato com voto concentrado em um perfil de eleitor (por exemplo, mais jovem), que varia entre seções do mesmo prédio conforme a data de alistamento.",
+    "Fatia pequena por seção: a aproximação normal fica mais sensível e só o lado acima passa do limiar (quase não há listadas abaixo).",
+    "Mesmo padrão em 2014 e 2018 com outros candidatos fora dos finalistas; em 2022 a taxa do mais listado (4,80) fica perto da simulada (3,63)."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Perfil etário do eleitorado por seção (TSE); nome e partido do candidato nº 14 de 2026 no cadastro de candidaturas.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_resumo_nacional.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_secoes_destoantes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-03-A",
+   "titulo": "Seções com branco+nulo acima das vizinhas do prédio em número maior que a referência normal, nos quatro pleitos",
+   "pleito": "2026-t1, 2026-t2 e mudança 1º→2º (controles 2014, 2018, 2022)",
+   "cargo": "PRESIDENTE",
+   "uf": "BR",
+   "escopo": "país sem exterior, seções com 50 ou mais aptos, comparecimento ≥30, prédios com 3 ou mais seções",
+   "tipo": "seção destoante do prédio em branco+nulo (z>4, escala robusta)",
+   "efeito": "2026: 478 (1º turno) e 517 (2º turno) seções com z>4 no nível, contra 28,55 pela referência normal; na mudança 1º→2º, 855 no lado alto e 17 no baixo. Soma do excedente positivo (branco_nulo − comp × fatia_predio, calculado das colunas do arquivo de seções): 5.412 votos no nível do 2º turno e 7.451 na mudança.",
+   "efeito_num": 517,
+   "materialidade_min": 0,
+   "materialidade_max": 7451,
+   "margem_referencia": "4.401.534 votos de margem A−B no 2º turno de 2026 (país, C5-02_resumo_nacional.csv); o excedente aqui é de votos brancos e nulos, não de votos em candidato",
+   "artefato_excluido": "Escala robusta por pleito (phi_robusto) e universo do protocolo. Não há referência simulada: o limiar foi comparado só com a normal. Seções listadas no nível com branco+nulo igual ao comparecimento (1 em 2014-t1, 3 em 2018-t1, 1 em 2018-t2) geram z extremo na mudança (mínimo de -188,99), que é efeito do modelo.",
+   "controles": "Nível 2º turno, lado alto, 2014; 2018; 2022; 2026: 505; 389; 421; 517. Nível 1º turno: 419; 469; 533; 478. Mudança, lado alto: 482; 748; 956; 855. Excedente positivo na mudança (votos): 7.153; 12.788; 10.255; 7.451. Correlação com o z do modelo para A: 0,002; -0,012; -0,030; -0,055.",
+   "hipoteses": [
+    "Cauda real mais pesada que a normal: seções com eleitorado mais idoso ou com mais dificuldade de digitação têm mais nulos que as vizinhas, em todos os pleitos.",
+    "Seções em que parte dos votos foi anulada ou apurada em separado aparecem com branco+nulo muito acima do prédio.",
+    "Sem relação forte com o resultado dos candidatos: a correlação com o z do modelo para A fica entre -0,055 e 0,002 nos quatro pleitos."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Perfil etário e de escolaridade do eleitorado por seção (TSE); registros de votos anulados por decisão ou de apuração em separado; log da urna das seções com maior z.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_resumo_por_eleicao.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_secoes_destoantes.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-03_cruzamento_zA_comparecimento.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C5-06-A",
+   "titulo": "Último dígito do número de eleitores aptos por seção difere da referência (faltam múltiplos de 10) nos quatro pleitos",
+   "pleito": "2014, 2018, 2022 e 2026 (dois turnos)",
+   "cargo": "PRESIDENTE (cadastro de aptos da seção, não é contagem de votos)",
+   "uf": "BR",
+   "escopo": "país sem exterior, seções com 100 ou mais aptos; por UF com q<0,05: PE RJ SP em 2026",
+   "tipo": "último dígito contra referência simulada (qui-quadrado calibrado, BH por pleito)",
+   "efeito": "2026-t2: mult10_z de -4,04, desvio máximo de 0,176 p.p. contra a referência, p calibrado 1,3e-06 (colunas mult10_z, desvio_max_pp_vs_ref, p_calibrado). Não envolve votos.",
+   "efeito_num": -4.04,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (número de eleitores inscritos na seção)",
+   "artefato_excluido": "A referência de aptos é normal em torno do valor observado, não binomial; não reproduz regras administrativas de formação de seções.",
+   "controles": "mult10_z no 2º turno, 2014; 2018; 2022; 2026: -8,19; -5,29; -4,28; -4,04; desvio máximo em p.p.: 0,712; 0,613; 0,225; 0,176. UF×série de aptos com q<0,05: 20; 22; 8; 6. No nacional, as séries de comparecimento não têm q<0,05 em nenhum pleito.",
+   "hipoteses": [
+    "Regras administrativas de tamanho de seção (limites e desdobramentos em números redondos) deixam marca no último dígito de aptos, e a referência normal não as reproduz.",
+    "O efeito encolhe de 2014 para 2026 e é igual nos dois turnos do mesmo ano, como esperado de um cadastro que quase não muda entre turnos.",
+    "Viés da própria referência suavizada para esta série."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Regras do TSE/TREs para tamanho máximo e desdobramento de seções; série histórica de eleitorado por seção.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_ultimo_digito_nacional.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_ultimo_digito_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_referencia_simulada.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-06-B",
+   "titulo": "2 séries de votos por UF em 2026 com último dígito diferente da referência depois de BH (controles: 6, 4 e 1, contando votos e comparecimento)",
+   "pleito": "2026-t1 (controles 2014, 2018, 2022)",
+   "cargo": "PRESIDENTE",
+   "uf": "GO, PR",
+   "escopo": "séries UF×candidato com 200 ou mais contagens ≥100",
+   "tipo": "último dígito contra referência simulada (qui-quadrado calibrado, BH por pleito)",
+   "efeito": "2026: GO t1_A (n_contagens 2.187, q 0,035, mult10_obs 284 contra mult10_ref 304,68); PR t1_A (n_contagens 3.685, q 7e-06, mult10_obs 437 contra mult10_ref 513,93). No nacional de 2026 nenhuma série de votos ou comparecimento tem q<0,05.",
+   "efeito_num": 7.05e-06,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (o teste não mede votos)",
+   "artefato_excluido": "Multiplicidade tratada por BH dentro de cada pleito. Não excluído: efeito do corte em 100 votos nas séries em que só parte das seções passa do corte (o próprio script registra viés de forma da referência abaixo de 100).",
+   "controles": "UF×série de votos/comparecimento com q<0,05: 2014: PI t1_A, SP t1_A, BA t1_v40, RJ t1_v40, SP t1_v40, AL t2_B; 2018: SP t1_A, SP t1_B, DF t2_A, BA t2_comp; 2022: RJ t1_comp; 2026: GO t1_A, PR t1_A. Total de testes por pleito: 224; 211; 212; 211.",
+   "hipoteses": [
+    "Efeito de borda do corte ≥100: nas UFs em que o candidato passa de 100 votos em poucas seções, a referência simulada em torno do valor observado cruza o corte e desloca os dígitos.",
+    "Acaso residual: 2 em 211 testes de 2026, contra 6 em 224 (2014), 4 em 211 (2018) e 1 em 212 (2022) com a mesma regra.",
+    "Padrão de digitação ou de registro local; só verificável repetindo o teste com outro corte e com os BUs das seções."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Nenhum dado externo; falta repetir o teste com outros cortes (por exemplo 50 e 150) para ver se o resultado se mantém.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_ultimo_digito_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-06_ultimo_digito_nacional.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-07-A",
+   "titulo": "Seções com 100 % dos votos válidos para um candidato: 38 e 110 em 2026 (controles de 51 a 332)",
+   "pleito": "2026-t1 e 2026-t2 (controles 2014, 2018, 2022)",
+   "cargo": "PRESIDENTE",
+   "uf": "BR",
+   "escopo": "todas as seções com BU (27 UFs e exterior), sem corte de tamanho",
+   "tipo": "seção extrema (um candidato com todos os votos válidos)",
+   "efeito": "2026-t2: 110 seções, 15.156 votos (soma de votos_cand), sendo 106 para o nº 13 (14.860 votos) e 4 para o nº 22 (296 votos). 2026-t1: 38 seções, 3.757 votos. Sem explicação candidata no arquivo: 0 e 0.",
+   "efeito_num": 110,
+   "materialidade_min": 0,
+   "materialidade_max": 15156,
+   "margem_referencia": "4.401.534 votos de margem A−B no 2º turno de 2026 (país, C5-02_resumo_nacional.csv)",
+   "artefato_excluido": "Linhas repetidas do BWEB removidas (quarentena). Explicação candidata marcada por seção: seção única no local, outras seções do local com 95 % ou mais para o mesmo candidato, candidato único com voto no município. Não cruzado com log e RDV.",
+   "controles": "Seções 100 % nos 2ºs turnos de 2014; 2018; 2022; 2026: 203; 332; 147; 110 (votos: 15.302; 36.923; 16.579; 15.156); nos 1ºs turnos: 99; 51; 62; 38. Sem explicação candidata, 8 pleitos em ordem: 3; 3; 5; 2; 1; 0; 0; 0.",
+   "hipoteses": [
+    "Seções únicas no local (76 das 110 de 2026-t2), sem vizinha para comparar, típicas de localidades pequenas e homogêneas; nas outras 34 as demais seções do local também dão 95 % ou mais ao mesmo candidato.",
+    "Seções pequenas: mediana de válidos de 75,5 (2026-t1) e 122,5 (2026-t2) nas seções 100 %, o que torna a unanimidade mais provável.",
+    "Registro concentrado por outro motivo; verificável com o RDV e o log das seções listadas."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Cadastro de locais de votação (tipo de local e localidade), RDV e log de urna das seções listadas em C5-07_extremos_secoes.csv.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_secoes.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C5-07-B",
+   "titulo": "Seções com comparecimento igual ao número de aptos: 15 e 12 em 2026 (controles de 4 a 27)",
+   "pleito": "2026-t1 e 2026-t2 (controles 2014, 2018, 2022)",
+   "cargo": "PRESIDENTE",
+   "uf": "BR",
+   "escopo": "todas as seções com BU (27 UFs e exterior)",
+   "tipo": "seção extrema (comparecimento de 100 % dos aptos)",
+   "efeito": "2026-t1: 15 seções (1.031 aptos somados); 2026-t2: 12 seções (862 aptos). Sem explicação candidata (50 aptos ou mais): 9 e 8. Sem outra seção no mesmo local: 14 e 10. Nenhuma seção com comparecimento maior que aptos (comp_maior_aptos = 0).",
+   "efeito_num": 12,
+   "materialidade_min": 0,
+   "materialidade_max": 1031,
+   "margem_referencia": "4.401.534 votos de margem A−B no 2º turno de 2026 (país, C5-02_resumo_nacional.csv)",
+   "artefato_excluido": "Seções com menos de 50 aptos marcadas no arquivo. Não cruzado com log (horário e habilitações) nem com o tipo de seção.",
+   "controles": "comp_igual_aptos nos 1ºs turnos de 2014; 2018; 2022; 2026: 27; 14; 9; 15; nos 2ºs: 16; 10; 4; 12. Sem explicação candidata, 8 pleitos em ordem: 19; 11; 9; 4; 7; 3; 9; 8.",
+   "hipoteses": [
+    "Seções especiais com eleitores transferidos temporariamente (por exemplo, estabelecimentos fechados ou locais de serviço), em que só se inscreve quem vai votar.",
+    "Seções pequenas e isoladas (a maioria não tem outra seção no mesmo local), em que comparecimento total é possível.",
+    "Diferença de cadastro de aptos entre o BU e o caderno; verificável com o log e o caderno de votação."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Tipo de seção e de local de votação (TSE), log de urna e caderno de votação das seções listadas.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_secoes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-09-A",
+   "titulo": "Seções fora do modelo do prédio em 2014 e 2018 (incluindo as 294 do RJ em 2018) são absorvidas quando o modelo considera os votos de terceiros do 1º turno",
+   "pleito": "2014 e 2018 (1º→2º turno); pleitos de controle",
+   "cargo": "PRESIDENTE",
+   "uf": "BR (maiores contagens: PE em 2014; SP e RJ em 2018)",
+   "escopo": "seções com |z|>4 no modelo do prédio com piso phi=1, universo original",
+   "tipo": "seção destoante do prédio na mudança 1º→2º turno, com causa provável",
+   "efeito": "2014: 1.105 de 1.171 absorvidas; 2018: 1.370 de 1.478; RJ 2018: 288 de 294. Não absorvidas: 65 (2014) e 108 (2018), com soma de |t2_X − n2 × p_loo| de 2.409,53 e 3.805,26 votos (calculada das colunas do arquivo de seções).",
+   "efeito_num": 0.9269,
+   "materialidade_min": 0,
+   "materialidade_max": 3805.26,
+   "margem_referencia": "margem A−B dos 2ºs turnos de controle (país, coluna votos_categoria de C5-02_resumo_nacional.csv): 3.533.025 em 2014 e -10.679.000 em 2018; não se refere a 2026",
+   "artefato_excluido": "Efeito de terceiros do 1º turno (modelo com M=300), seção pequena (n2<100) e eleitorado diferente entre turnos (aptos com mais de 5 % de diferença). Agregação não disponível em 2014.",
+   "controles": "Com a mesma régua, 2022 e 2026 têm 4 e 4 seções; a fatia mediana de terceiros no 1º turno nas seções listadas é 0,566; 0,351; 0,056; 0,033 (2014; 2018; 2022; 2026), ou seja, os pleitos com muitas seções fora do modelo são os que tinham terceiro candidato forte.",
+   "hipoteses": [
+    "Transferência dos votos de um terceiro candidato forte do 1º turno (nº 40 é o terceiro principal em 1.169 das seções de 2014; nº 12 em 1.339 das de 2018) varia entre seções do mesmo prédio e o modelo simples não a previa.",
+    "O restante não absorvido (65 e 108 seções) pode vir de seções com eleitorado diferente do prédio ou de agregação, que em 2014 não tem campo para testar."
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "Nenhum para a parte absorvida; para as não absorvidas, campo de seções agregadas de 2014 (não existe no BWEB) e perfil do eleitorado por seção.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_causas_por_ano.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_causas_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_secoes_fora_do_modelo_2014_2026.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-09-B",
+   "titulo": "Quatro seções de 2026 fora do modelo do prédio (três sem causa atribuída), abaixo do número simulado",
+   "pleito": "2026 (1º→2º turno); controle 2022",
+   "cargo": "PRESIDENTE",
+   "uf": "BA, MT, RS",
+   "escopo": "4 seções (universo original, |z|>4 com piso phi=1)",
+   "tipo": "seção destoante do prédio na mudança 1º→2º turno",
+   "efeito": "Camaçari/BA zona 170 seção 262 (z 4,38, eleitorado ou agregacao diferente entre turnos); Campinápolis/MT zona 26 seção 208 (z -7,63, nao absorvida (restante)); Charrua/RS zona 100 seção 126 (z -5,07, nao absorvida (restante)); Veranópolis/RS zona 88 seção 1 (z 4,03, nao absorvida (restante)). Soma de |t2_X − n2 × p_loo| nas 4 seções: 57,72 votos; nas 3 não absorvidas: 41,15. A referência simulada para a mesma régua é 31,80 seções (universo do protocolo), acima do observado.",
+   "efeito_num": 4,
+   "materialidade_min": 0,
+   "materialidade_max": 57.72,
+   "margem_referencia": "4.401.534 votos de margem A−B no 2º turno de 2026 (país, C5-02_resumo_nacional.csv)",
+   "artefato_excluido": "Terceiros do 1º turno (fatia mediana de 0,033 nessas seções) e seção pequena. Agregação de 2026 não testada (n_agreg vazio).",
+   "controles": "2022 com a mesma régua: 4 seções (2 não absorvidas, soma de 69,08 votos). Simulado: 27,35 (2022) e 31,80 (2026).",
+   "hipoteses": [
+    "Duas das seções têm fatia prevista muito alta para A (p_loo de 0,989 e 0,992): poucos votos a mais para o outro lado já produzem |z| alto.",
+    "Uma seção teve o número de aptos reduzido de 119 para 68 entre os turnos (eleitorado diferente).",
+    "Com 451.873 seções no modelo, 4 acima do limiar é menos que o esperado pelo acaso na referência simulada."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Inventário de agregação de 2026 (C4-02) e log das 4 seções.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_secoes_fora_do_modelo_2014_2026.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-09_causas_por_ano.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_calibracao_referencias.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-10-A",
+   "titulo": "Duas seções de MG com BU de governador no 1º turno de 2026 e sem BU de presidente na base usada",
+   "pleito": "2026-t1",
+   "cargo": "PRESIDENTE e GOVERNADOR",
+   "uf": "MG",
+   "escopo": "2 seções: município 41238, zona 39, seção 168 (governador: 501 aptos, 281 de comparecimento); município 50075, zona 47, seção 41 (governador: 379 aptos, 278 de comparecimento)",
+   "tipo": "seção não comparável por falta de dado de um dos cargos",
+   "efeito": "As 2 seções têm status \"NOT_COMPARABLE: sem BU no 1º turno\" para presidente e BU de governador com 880 aptos e 559 de comparecimento somados (colunas aptos_g e comp_g). São as mesmas 2 seções de C5-01_secoes_t2_sem_t1.csv (2º turno sem 1º turno na base).",
+   "efeito_num": 2,
+   "materialidade_min": 0,
+   "materialidade_max": 559,
+   "margem_referencia": "margem A−B do 1º turno de 2026: -2.238.443 votos (país, coluna votos_categoria de C5-02_resumo_nacional.csv)",
+   "artefato_excluido": "Não é efeito de junção: a seção existe no BWEB de governador e na base do 2º turno de presidente. A causa da ausência no 1º turno não está nos CSVs da C5.",
+   "controles": "Em 2018 e 2022 não há nenhuma seção sem um dos cargos nas UFs comparadas; em 2014 há 162 linhas no 1º turno e 47 no 2º sem BU de governador, situação inversa.",
+   "hipoteses": [
+    "O BU de presidente dessas 2 seções não entrou na coleta de 2026-t1 (arquivo ausente no pacote baixado), embora a seção tenha funcionado.",
+    "Seção apurada por outro meio no 1º turno (por exemplo, apuração em separado), que não gera o mesmo arquivo de BU.",
+    "Diferença de identificação da seção entre as fontes (BWEB e pacote de urna)."
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "BU de presidente do 1º turno de 2026 dessas 2 seções (portal de resultados do TSE ou BWEB de presidente 2026-t1) e o inventário da camada C4 (seções esperadas x BU).",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-10_secoes_nao_explicadas.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-01_secoes_t2_sem_t1.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-02_status_comparabilidade.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C5-10-B",
+   "titulo": "Seções com diferença de branco+nulo entre governador e presidente destoante do prédio: mesma taxa em 2026 e nos controles",
+   "pleito": "2026-t1 (controles 2014, 2018, 2022)",
+   "cargo": "PRESIDENTE e GOVERNADOR",
+   "uf": "BA, CE, MA, MG, PA, PE, PR, RJ, RS, SC, SP",
+   "escopo": "11 UFs com BU de governador no disco; seções com 50 ou mais aptos e 3 ou mais pares no prédio",
+   "tipo": "seção destoante do prédio no gap de branco+nulo entre cargos (|z|≥4, sem referência simulada)",
+   "efeito": "2026-t1: 4.744 seções com |z|≥4 em 326.378 testadas (145,35 por 10 mil). O CSV traz o gap em pontos percentuais, não em votos, então a materialidade não foi calculada (campos em 0).",
+   "efeito_num": 145.35,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (diferença de brancos e nulos entre cargos)",
+   "artefato_excluido": "Não excluído: o z usa só o desvio entre pares do prédio, sem erro amostral nem simulação; há valores de |z| de até 8.431.747 quando os pares têm gaps quase iguais.",
+   "controles": "Taxa por 10 mil testadas nos 1ºs turnos de 2014; 2018; 2022; 2026: 158,91; 156,59; 141,67; 145,35; nos 2ºs turnos de 2014; 2018; 2022: 197,41; 138,45; 131,70.",
+   "hipoteses": [
+    "Estatística sem calibração: com poucos pares e gaps parecidos, o desvio do prédio fica perto de zero e qualquer diferença vira z alto.",
+    "Branco e nulo para governador são maiores que para presidente em todas as UFs e pleitos, com variação natural entre seções.",
+    "Taxa de 2026 dentro do intervalo dos controles com a mesma regra."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Nenhum; falta uma referência simulada (ou termo de erro amostral) para o z do gap.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-10_pres_gov_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-10_gap_branco_nulo_destoantes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C5-11-A",
+   "titulo": "O teste de 5 p.p. e |z|≥2 contra as vizinhas marca de 2,80 % a 3,07 % das seções nos 8 pleitos, com 56,9 % a 62,3 % do lado acima para A",
+   "pleito": "2026-t1 e 2026-t2 (controles 2014, 2018, 2022)",
+   "cargo": "PRESIDENTE",
+   "uf": "BR (27 UFs; recortes de 11 e 16 UFs)",
+   "escopo": "todas as seções comparáveis das 27 UFs tratadas como comuns; níveis local, local com poucos pares e município",
+   "tipo": "taxa-base de um teste de diferença contra as vizinhas (diferença acima do limiar de 5 p.p. e |z|≥2)",
+   "efeito": "2026-t2: 8.967 seções acima e 5.811 abaixo das vizinhas para A em 497.651 seções (2,97 %; 60,7 % do lado acima). Os CSVs desta checagem não trazem votos, então a materialidade não é calculável aqui (campos em 0).",
+   "efeito_num": 60.7,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (contagem de seções, sem votos nos CSVs)",
+   "artefato_excluido": "Recorte territorial (11 UFs da fiscalização contra 16 restantes dão taxas parecidas) e lado do teste (A e B). Não excluído: a assimetria vem em boa parte dos níveis \"município\" e \"local com poucos pares\"; só no nível local ela é menor.",
+   "controles": "Fatia que passa para A nos 8 pleitos: 3,05; 2,85; 2,80; 3,07; 2,92; 3,00; 2,91; 2,97 %. Lado acima para A: 56,9; 59,2; 61,1; 61,6; 62,1; 62,3; 59,4; 60,7 %. Só nível local: 44,8; 49,6; 48,4; 54,3; 56,6; 57,3; 53,3; 56,2 %. Seções com comportamento (manual aproximado), lado acima para A de 2018-t1 a 2026-t2: 81,6; 58,4; 64,7; 64,3; 68,2; 63,9 %.",
+   "hipoteses": [
+    "Seções isoladas ou em prédios pequenos são comparadas com a média do município; nessas localidades a fatia de A costuma ser maior que a do município, o que desloca o lado acima em todos os pleitos.",
+    "Limiar de |z|≥2 é pouco exigente: de 2,80 % a 3,07 % das seções passam em qualquer pleito, com ou sem relação com a operação da urna.",
+    "A proporção do lado acima para A em 2026 não passa da de 2018 nem da de 2022, com a mesma regra, nas 27, nas 11 e nas 16 UFs."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Classificação de comportamento por log (habilitação, horários) nas 16 UFs restantes, para repetir o teste com o mesmo critério da varredura; aqui o comportamento foi só aproximado.",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-11_vizinhas_agregado.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-11_vizinhas_por_uf.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C5-12-A",
+   "titulo": "Pico da razão de votos 2º/1º turno em 2022 acima do simulado, espalhado pelo país; 2026 sem pico equivalente",
+   "pleito": "2022 (controle) e 2026",
+   "cargo": "PRESIDENTE",
+   "uf": "BR",
+   "escopo": "seções do modelo do prédio com 20 ou mais votos de A no 1º turno; faixas de 0,005 na razão e de 0,002 na fatia",
+   "tipo": "amontoamento de proporções repetidas (pico de histograma contra simulação)",
+   "efeito": "2022: z do pico 6,74, 11.944 seções contra 9.137,4 simuladas na razão 1,050–1,055. 2026: z do pico 5,00, 1.611 contra 2.286,4 na razão 1,030–1,035 (observado abaixo do simulado); fatia: z 2,56. A medida é número de seções numa faixa, não votos.",
+   "efeito_num": 5.0,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (contagem de seções por faixa de proporção)",
+   "artefato_excluido": "Localização por UF, por faixa de tamanho e por pares de contagem: o pico de 2022 não está concentrado em uma UF, município ou par. Não excluído: a simulação usa dispersão com piso phi=1, mais larga que a observada em 2022 e 2026 (phi livre de 0,43 e 0,46 na C5-01).",
+   "controles": "max_z_serie da razão em 2014; 2018; 2022; 2026: 5,31; 5,99; 6,74; 5,00; da fatia: 3,51; 6,00; 2,97; 2,56. Em 2026 nenhum pico passa de z 6.",
+   "hipoteses": [
+    "Referência mais dispersa que o observado: com o piso phi=1 a simulação espalha as seções, e a faixa mais povoada fica com mais seções observadas que simuladas. Isso descreve 2022; em 2026 a faixa do pico principal tem menos seções observadas que simuladas, o que essa hipótese sozinha não explica.",
+    "Aritmética de contagens inteiras: razões exatas como 2/1 ou 78/22 repetem-se em seções de tamanhos parecidos.",
+    "Faixas com poucas seções geram z alto pela forma da estatística (a mediana das vizinhas é perto de zero)."
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Nenhum; falta refazer a simulação com a dispersão calibrada da C5-01 (phi livre ou permutação).",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_picos.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_picos_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_picos_por_faixa_n2.csv",
+    "relatorios/verificacoes/varredura_forense/C5/C5-12_secoes_no_pico_principal.csv"
+   ],
+   "prioridade": 3
+  }
+ ]
+}

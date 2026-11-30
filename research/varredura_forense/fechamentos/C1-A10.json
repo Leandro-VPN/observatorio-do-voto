@@ -1,0 +1,66 @@
+{
+ "id_sugerido": "C1-A10",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refiz a reconciliação dos universos de seções do 2º turno de 2026 por anti-junção de chaves (uf, município, zona, seção) a partir de uma base independente (BUs decodificados na passada da varredura) e ela fecha: são 499.178 BUs, com 499.178 chaves distintas, iguais ao inventário dos zips. bins_2026 tem 499.178 seções e nenhuma diferença nos dois sentidos (a seção SP 64777/395/298 está lá, com 1 log). ultimo_voto_por_secao tem 497.895 seções: faltam as 1.281 do exterior e 2 do Brasil, RJ 58696/27/139 e SP 64777/393/312, que têm BU do tipo votacaoRED e cujo pacote de log, que abri, é o log do equipamento em que o BU foi recuperado (492 e 529 linhas, nenhum voto computado em 25/10/2026), por isso sem horário de último voto. secoes_t1_t2 tem 499.178 seções no 2º turno e 499.176 no 1º (as 2 de MG apuradas pelo sistema de apuração, ver C1-A02). A lista oficial (cs.json) tem 517.179 seções = 499.178 com BU + 17.931 agregadas + 70 do exterior sem BU (29 com recebimento, que são os 29 stems com arquivos de sistema de apuração no zip, e 41 sem recebimento). Nenhuma seção fica sem explicação. À parte: a passada de logs da varredura registra essas mesmas 2 seções RED como 'sem pacote de log no HD', mas os dois pacotes estão no HD e são legíveis. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "499.178 BUs; bins 499.178; ultimo_voto 497.895 (sem 1.281 do exterior, RJ 58696/27/139 e SP 64777/393/312); secoes_t1_t2 T1 499.176 (−2 de MG); cs.json com 70 seções do exterior esperadas sem BU (29 com recebimento, 41 sem)",
+  "refeito": "BUs 499.178 (1.281 do exterior); bins 499.178, diferença 0/0; ultimo_voto 497.895 = 499.178 − 1.281 − 2; secoes_t1_t2: 499.176 nos dois turnos + 2 só no 2º; cs.json 517.179 = 499.178 + 17.931 agregadas + 70 (29 + 41)",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2): research/varredura_forense/bu/secoes_2026-t2.parquet (uf, municipality, zone, section, stem, tipo_arquivo_ds) como referência; anti-junções nos dois sentidos com research/janelas_horario/bins_2026.parquet, relatorios/verificacoes/ultimo_voto_2026t2/ultimo_voto_por_secao.csv, relatorios/verificacoes/virada_1t_2t_2026/secoes_t1_t2.parquet (t1_stem, t2_stem), research/padroes_2t/hab_2026_t2.parquet e research/varredura_forense/logs/secoes_2026-t2.parquet; leitura de research/segundo_turno_2026/config/*-cs.json (ns, nsp, da, ha); nomes de membros em relatorios/verificacoes/varredura_forense/C1/C1-10_2026t2_outros_nomes.csv; leitura de 2 pacotes de log (research/segundo_turno_2026/logs/RJ/o03221rj5869600270139-log.jez e SP/o03221sp6477703930312-log.jez) com auditabr.logs.read_log."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Chave repetida ou nula inflando ou reduzindo algum universo",
+   "teste": "Contagem de linhas contra chaves distintas em cada base.",
+   "resultado": "Linhas = chaves distintas em todas: 499.178 (BUs, bins, hab, secoes_t1_t2, passada de logs) e 497.895 (ultimo_voto)."
+  },
+  {
+   "hipotese": "Diferença por tipo de dado na chave (ultimo_voto_por_secao.csv grava município, zona e seção com vírgula decimal)",
+   "teste": "Conversão explícita de '30058,0' para inteiro antes da anti-junção.",
+   "resultado": "Com a conversão, 0 seção de ultimo_voto fora dos BUs e 1.283 BUs fora de ultimo_voto (1.281 do exterior + 2)."
+  },
+  {
+   "hipotese": "As 2 seções fora de ultimo_voto não têm log no HD",
+   "teste": "Existência e leitura dos dois pacotes; contagem das linhas 'O voto do eleitor foi computado' por dia.",
+   "resultado": "Os pacotes existem (185.027 e 184.417 bytes, gravados em 08/11/2026) e são legíveis; têm 492 e 529 linhas, de 22/09 e 24/09 até 25/10/2026 22:16 e 21:10, terminando em 'RED: Gerando arquivo de resultado', e 0 voto no dia. bins_2026 registra 2 logs e contingência nas duas."
+  },
+  {
+   "hipotese": "Agregadas contadas como seções sem BU",
+   "teste": "Campo nsp do cs.json (seção principal) contra BUs.",
+   "resultado": "17.931 agregadas, nenhuma com BU próprio; 0 BU fora do cs.json."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) As diferenças vêm do escopo de cada estudo (exterior fora de ultimo_voto) e de seções sem voto no log principal",
+   "previsao": "ultimo_voto = BUs − exterior − seções cujo log principal não tem voto no dia; essas seções têm BU de recuperação (RED).",
+   "o_que_os_dados_mostram": "497.895 = 499.178 − 1.281 − 2; as 2 seções têm BU votacaoRED (2 dos 16 BUs desse tipo no pleito) e log principal sem voto no dia.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) As 2 seções do 2º turno sem par no 1º são seções de sistema de apuração no 1º turno",
+   "previsao": "Mesmas seções de C1-A02; BU comum no 2º turno.",
+   "o_que_os_dados_mostram": "MG 41238/39/168 e MG 50075/47/41; BUs votacaoUE no 2º turno; 0 BU do 1º turno sem par no 2º.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(3) As 70 seções do exterior da lista oficial sem BU são 29 de sistema de apuração e 41 sem recebimento",
+   "previsao": "29 stems com busa/imgbusa/logsa/sa.vsc no zip, com as mesmas chaves das 29 seções com recebimento; nenhum arquivo para as 41.",
+   "o_que_os_dados_mostram": "29 stems com os 4 membros de SA, chaves iguais às 29 com recebimento; as 41 sem recebimento não têm membro no zip (1.310 stems = 1.281 + 29).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(4) Há seções com BU e sem log lido",
+   "previsao": "bins menor que BUs.",
+   "o_que_os_dados_mostram": "Não na rodada atual: bins 499.178 = BUs; a seção SP 64777/395/298, antes sem log, tem 1 log (268 votos no dia, última linha de voto 16:56:27).",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022-t2, mesma anti-junção entre BUs e bins_2022: 471.984 BUs, 471.983 seções em bins, 9 diferenças = 4 seções em bins sem BU (RS 89192/54/13, SC 83011/46/22, BA 37877/105/83, DF 97012/9/11, todas com marcador de sistema de apuração no BWEB) e 5 BUs de PA sem log (município 4650, zona 6, seções 59, 60, 72, 109, 111; o zip de PA tem 18.226 logs para 18.231 BUs). 2026-t1: 499.176 BUs, todos com par no 2º turno.",
+ "materialidade": "Nenhum voto envolvido: é reconciliação de denominador. Para dimensão: as 2 seções fora de ultimo_voto somam 511 comparecimentos (249 + 262) e o exterior, fora do escopo daquele estudo, 380.612 em 1.281 BUs, de 128.235.243 comparecimentos nos BUs do pleito; margem 13−22 do 2º turno de 2026 no país sem exterior: +4.401.534 (mun_todos).",
+ "o_que_falta": "Nada para a reconciliação. Para as 41 seções do exterior sem recebimento: informação do TSE sobre o motivo (não instaladas, anuladas ou outro).",
+ "nao_conferido": "Não abri os logs aninhados das 2 seções RED (só o log principal de cada pacote); que os votos estejam em log aninhado é o que bins_2026 indica (2 logs, contingência), não conferência minha. Não investiguei por que a passada de logs da varredura (research/varredura_forense/logs/resumo_2026-t2.json: 'sem pacote de log no HD': 2) não tem linha para esses 2 pacotes, que existem e são legíveis. Não conferi bu_todos_decodificados (401.869 linhas, 14 UFs), que é universo parcial por desenho. O comparecimento das 29 seções de sistema de apuração do exterior não está no HD. Os números '499.177' e '497.894' do texto anterior do achado são de antes do re-download e não são reproduzíveis com os arquivos atuais.",
+ "altera_publicado": false,
+ "errata": ""
+}

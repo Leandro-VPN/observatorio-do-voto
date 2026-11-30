@@ -1,0 +1,60 @@
+{
+ "id_sugerido": "C5-01-A",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz, com código meu sobre a base por seção, o modelo da mudança 1º→2º turno, o modelo com os terceiros do 1º turno (M=300 e M=0) e as duas referências, e tudo bateu: no universo do protocolo, 167; 285; 138; 125 seções com |z|>4 no modelo com terceiros e phi livre (2014; 2018; 2022; 2026), e 1.171; 1.468; 121; 139 no modelo do local, contra cerca de 30 pela referência paramétrica e 1.455–1.462; 1.955–1.961; 237–251; 243–258 pela permutação da mudança dentro do prédio (duas réplicas minhas). O observado fica entre as duas referências nos quatro pleitos e 2026 tem a menor razão sobre a paramétrica (4,3; 2022: 4,7). Parte do excedente sobre a paramétrica é variância desigual que o phi único não capta: o phi robusto vai de 0,61 nos prédios com 3 seções a 0,43 nos de 11 ou mais, e chega a 0,90 nas seções com fatia prevista acima de 0,97 ou abaixo de 0,03; repadronizando por estrato, as 143 seções de 2026 (universo original) caem para 101 e as 124 de 2022 para 90. O resíduo da mudança não é propriedade da seção: a correlação do z entre 2022 e 2026 é 0,019, e das 108 seções de 2026 com par em 2022 só 7 repetem o sentido com |z|>2. Em votos, as 143 seções de 2026 somam +2.190 de margem líquida e 5.510 em valor absoluto contra o previsto. O que sobra depois da repadronização (101 contra cerca de 30) não tem causa confirmada, e é igual em 2022; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "Modelo com terceiros do 1º turno e phi livre: 167; 285; 138; 125 seções com |z|>4 (2014; 2018; 2022; 2026) contra 28,05; 27,40; 29,50; 29,30 simuladas. Modelo do local contra a permutação dentro do prédio: observado 1.171; 1.468; 121; 139 contra 1.454,2; 1.964,0; 233,8; 235,2.",
+  "refeito": "Universo do protocolo — modelo com terceiros (M=300): 167; 285; 138; 125. Modelo do local com phi livre: 1.171; 1.468; 121; 139 (universo original: 1.171; 1.478; 124; 143). Phi robusto: 1,353; 1,247; 0,428; 0,462. Grade M=0 (original): 452; 575; 427; 276, igual a C5-01_grade_M_terceiros.csv. Referência paramétrica (binomial escalada pelo phi, 5 réplicas minhas): 28,8; 30,8; 27,4; 30,2. Permutação da mudança dentro do prédio (2 réplicas minhas, universo original): 1.462 e 1.455; 1.961 e 1.955; 237 e 251; 258 e 243.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (t1_A, t1_B, t1_validos, t2_A, t2_B, t2_aptos, voting_place, municipality): modelo do local e modelo com terceiros reescritos a partir da definição (transferência tau dos votos de terceiros estimada nas outras seções do prédio com M votos a priori do município), phi robusto por MAD, contagem de |z|/raiz(phi) > 4. Comparado com C5-01_calibracao_referencias.csv (colunas fora4_obs, fora4_ref) e C5-01_grade_M_terceiros.csv (fora4_livre). As contagens observadas bateram exatamente; as referências, que são sorteios, ficaram a menos de 10% das do CSV."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A referência paramétrica (uma escala só para todas as seções) é estreita: a variância real depende do tamanho do prédio e da fatia prevista",
+   "teste": "Phi robusto por estrato (prédios com 3, 4, 5–6, 7–10, 11 ou mais seções; fatia prevista extrema) e recontagem com o phi do estrato.",
+   "resultado": "2026 (original): phi 0,615 (k=3); 0,545 (k=4); 0,492; 0,455; 0,426 (k≥11); 0,896 (fatia extrema). Das 143 fora do modelo, 42 estão em prédios de 3 seções e 19 em prédios de 4 (13% das seções, 43% das marcadas) e 10 nas 163 de fatia extrema. Com o phi do estrato: 101. 2022: 124 → 90. Em 2014 e 2018 o efeito é pequeno (1.171 → 1.115; 1.478 → 1.460), porque lá o excedente vem dos terceiros."
+  },
+  {
+   "hipotese": "A permutação dentro do prédio é um nulo que respeita a variação real e o observado fica abaixo dele",
+   "teste": "Permutação da mudança logit entre seções do mesmo prédio, modelo refeito em cada réplica (2 réplicas).",
+   "resultado": "2026: 258 e 243 contra 143 observadas; 2022: 237 e 251 contra 124; 2018: 1.961 e 1.955 contra 1.478; 2014: 1.462 e 1.455 contra 1.171. A permutação marca mais que o observado nos quatro pleitos: ao trocar a mudança de seção, ela desfaz a ligação entre a mudança e o tamanho e o nível da própria seção e por isso é um teto, não um nulo exato."
+  },
+  {
+   "hipotese": "Efeito de terceiros do 1º turno",
+   "teste": "Modelo com terceiros com M=0 e M=300.",
+   "resultado": "2026: 143 (local), 276 (M=0), 126 (M=300); 2022: 124; 427; 142. Em 2026 e 2022 o modelo com terceiros não reduz a contagem (a fatia mediana de terceiros é 7,6% e 8,0%); em 2014 e 2018 reduz de 1.171 para 169 e de 1.478 para 286."
+  },
+  {
+   "hipotese": "Eleitorado diferente entre os turnos",
+   "teste": "Seções com aptos diferentes em mais de 5% entre os turnos.",
+   "resultado": "2026: 88 seções no modelo nessa condição, 1 entre as 143. Não explica a contagem."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Cauda da referência paramétrica mais fina que a variação real entre seções do mesmo prédio",
+   "previsao": "Observado acima da paramétrica e abaixo da permutação, com a mesma razão nos pleitos sem terceiro candidato forte; redução ao padronizar por estrato.",
+   "o_que_os_dados_mostram": "Razão observado/paramétrica no modelo do local: 4,6 (143/30,9 em 2026) e 4,6 (124/26,8 em 2022); observado/permutação: 0,57 e 0,51. Com phi por estrato: 101 e 90, ainda cerca de 3 vezes a paramétrica.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "As seções fora do modelo são seções com eleitorado diferente do prédio (propriedade da seção)",
+   "previsao": "As mesmas seções ficariam fora do modelo, no mesmo sentido, em 2022.",
+   "o_que_os_dados_mostram": "Correlação do z da mudança entre 2022 e 2026: 0,019 (seções com a mesma chave município/zona/seção nos dois anos). Das 143 de 2026, 108 têm par em 2022: 7 com |z|>2 no mesmo sentido, 8 no sentido oposto (2,7 esperadas em cada lado ao acaso). O resíduo da mudança não se repete na seção.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "O pleito de 2026 destoa",
+   "previsao": "Razão de 2026 maior que a dos controles, ou saldo de votos fora da faixa.",
+   "o_que_os_dados_mostram": "Razão no modelo com terceiros: 5,95; 10,40; 4,68; 4,27 — 2026 é a menor. Taxa por 10 mil no modelo do local com phi livre: 3,16 em 2026 e 2,93 em 2022. Saldo de margem das seções fora do modelo contra o previsto: +2.190 (2026), −938 (2022), +71.744 (2018), −16.738 (2014).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Quatro pleitos, mesma régua, universo do protocolo. Modelo do local, phi livre: 1.171; 1.468; 121; 139. Modelo com terceiros (M=300): 167; 285; 138; 125. Paramétrica (minha): 28,8; 30,8; 27,4; 30,2. Permutação (minha, original): cerca de 1.459; 1.958; 244; 250. Lado das seções fora do modelo em 2026 (original): 93 acima e 50 abaixo para A; 2022: 45 e 79.",
+ "materialidade": "2026, universo original, modelo do local com phi livre: 143 seções com 34.050 votos válidos no 2º turno; saldo de margem A−B contra o previsto pelo modelo de +2.190 votos líquidos e 5.510 em valor absoluto (0,05% e 0,12% da margem de 4.430.099). No modelo com terceiros: 126 seções, 30.068 válidos, +128 líquidos e 5.011 absolutos. 2022: 124 seções, −938 e 4.519.",
+ "o_que_falta": "Uma referência que modele a incerteza da mudança estimada nas vizinhas (prédios com poucas seções) e a fatia extrema; com ela se saberia quanto das 101 seções restantes ainda é efeito de escala. Para seções individuais: log e BU.",
+ "nao_conferido": "Não refiz as 20 réplicas da referência paramétrica nem as 5 da permutação do script (fiz 5 e 2). Não refiz a referência do modelo com terceiros (29,30); usei a do modelo do local (30,2) como ordem de grandeza. Os estratos de agregação de C5-01_fora4_por_estrato.csv não foram refeitos. Não examinei as 143 seções uma a uma.",
+ "altera_publicado": false,
+ "errata": "O registro diz que os CSVs não trazem votos e deixa a materialidade em 0; pela base por seção, as 143 seções de 2026 fora do modelo do local (phi livre, universo original) somam +2.190 votos de margem líquidos e 5.510 absolutos contra o previsto."
+}

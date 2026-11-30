@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C8-03-A2",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "O achado tem duas partes com desfecho diferente. Parte 1, contingência no log (18 dos 25 testes e o número de SP): EXPLICADA. Refiz por consulta própria a taxa de SP 2022-t2 por dia de carga da urna esperada: 0,87% (21/09), 2,25% (24/09), 9,84% (27/09), 17,06% (28/09) e 60,59% (29/09, 236 seções), e a estatística 4.243,3 — iguais ao registro. A explicação proposta no registro (recarga da mesma urna) não é a que os dados mostram, e a versão 'a carga tardia vem junto com divergência esperada × efetivada no CEFT do próprio 2º turno' é refutada (troca no CEFT de 2022-t2 de 0,8% a 2,1% nesses dias). O que explica é o encadeamento entre os turnos: cruzando o CEFT de 2022-t2 com o de 2022-t1 seção a seção, 7.720 seções das 11 UFs têm como urna ESPERADA do 2º turno a urna que entrou como substituta no 1º turno (efetivada do T1 diferente da esperada do T1); nelas o indicador de contingência vale 88,8% (99,7% pela marca 'Urna de contingência' no log), sem troca no CEFT do 2º turno. As substitutas são as últimas a ser carregadas (11 UFs, 1º turno: 15,8% das substitutas carregadas em 28/09 ou depois contra 3,7% das titulares), por isso 'carga tardia da urna esperada' no 2º turno marca a substituta do 1º. Em SP, das 236 seções de 29/09, 139 são desse tipo, todas com contingência, e 137 das 143 contingências têm o instante de entrada em contingência no log em 02/10/2022 (dia do 1º turno). Previsões testadas: restringindo às seções cuja urna esperada é a mesma do 1º turno, a estatística de SP cai de 4.243 para 81 (p 0,19 com o nulo do prédio) e o número de UFs com p < 0,05 cai de 10 para 2 de 10; em 1º turno o padrão quase não existe (2026-t1: 0 de 11; 2022-t1: 2 de 11, SP e RS, com gradiente de 1,5% a 5,7% em SP). Logo '25 em 2022 T2, 0 em 2026 T1' compara um 2º turno com um 1º turno, não 2022 com 2026. Parte 2, troca no CEFT do 2º turno × dia de carga (7 dos 25 testes): descrita, causa NÃO confirmada. As 3.860 seções cuja urna esperada do 2º turno é nova (carregada entre os turnos) tiveram troca no dia do 2º turno em 7,2% contra 1,6% nas demais (+5,1 p.p. com efeito fixo de zona e modelo, t 9,9; 203 das 279 com entrada em contingência em 30/10 no log); as mesmas seções têm troca normal em 2026-t1 (0,43% contra 0,62%), então não é o lugar. Sem essas seções sobram 3 de 11 UFs (BA, PA, RS). O status fica no menos conclusivo por causa da parte 2. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "SP 2022-t2, contingência por dia de carga da urna esperada: 0,9% (21/09), 2,3% (24/09), 9,8% (27/09), 17,1% (28/09), 60,6% (29/09, 236 seções); troca no CEFT 0,8% a 2,1%; estatística dia × contingência SP 4243 vs p95 40; 25 de 88 testes (25 em 2022-t2, 0 em 2026-t1)",
+  "refeito": "SP: 0,87% (n 5.655), 2,25% (22.463), 9,84% (3.770), 17,06% (1.172), 60,59% (236; 143 seções); troca no CEFT 0,81% a 2,12% nesses dias; estatística 4.243,3 (p 0,005 nos dois nulos). 25 de 88 relidos do CSV: 9 (dia × contingência) + 9 (turno × contingência) + 7 (dia × troca) + 0 (turno × troca), todos em 2022-t2; com o nulo dentro do prédio também 25 (em dia × troca entra MG e sai SC).",
+  "bateu": true,
+  "como": "DuckDB + pandas, sem importar o script. research/ceft/2022-t2/SP.parquet (NR_URNA_ESPERADA, NR_URNA_EFETIVADA, DT_CARGA_URNA_ESPERADA em DD/MM/AAAA HH:MM) junto pela chave município/zona/seção com relatorios/fiscalizacao/secoes_indicadores_P2022b.parquet (contingency = identity_status PARSED_FILENAME); dia = data de DT_CARGA_URNA_ESPERADA; troca = esperada diferente da efetivada. Encadeamento: mesma chave em research/ceft/2022-t1/<UF>.parquet. Log: research/varredura_forense/logs/secoes_2022-t2.parquet (contingencia, contingencia_instante, modo_carga). Estatística = soma de quadrados entre dias do desfecho centrado no prédio ÷ variância, 200 permutações na zona e 200 no prédio."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "definição do desfecho: 'contingência' não é troca no dia",
+   "teste": "leitura do código (scripts/pilot_log_count.py, reidentify_logs.py, make_fiscalizacao_study.py) e cruzamento do indicador com a marca do log e com o CEFT",
+   "resultado": "contingency = log cuja identidade (município, zona, seção) não é única no conteúdo e foi lida do nome do arquivo. Em 2022-t2, 12.782 seções com o indicador nas 11 UFs, todas com a marca 'Urna de contingência' no log; só 5.687 têm troca no CEFT do 2º turno; 6.560 são a substituta do 1º turno que ficou (sem troca no T2), 493 são urna nova posta entre os turnos e 42 as demais. Em 2026-t1 o indicador coincide com a troca do CEFT (2.366 de 2.381). O log acumula o histórico da urna desde a carga, então num 2º turno o indicador soma as substituições do 1º turno."
+  },
+  {
+   "hipotese": "dado de outro turno / data mal lida",
+   "teste": "formato e nulos de DT_CARGA_URNA_ESPERADA; datas por classe de urna",
+   "resultado": "3 datas não lidas em 366.736 (2022-t2), 0 em 2026-t1; as datas de setembro do CEFT de 2022-t2 são as da carga do 1º turno (a carga vale para os dois turnos); cargas de outubro (17 a 29/10) são urnas postas entre os turnos."
+  },
+  {
+   "hipotese": "junção ou chave entre CEFT do 1º e do 2º turno",
+   "teste": "contagem, duplicatas e nulos",
+   "resultado": "366.736 seções nos dois arquivos, 0 chaves duplicadas, 0 sem par; a urna esperada do 2º turno é a efetivada do 1º em 98,9% das seções e difere da esperada do 1º em 3,16%."
+  },
+  {
+   "hipotese": "BA 2022-t2 entra nos 88 testes sem ter o indicador",
+   "teste": "soma do indicador por UF",
+   "resultado": "em BA 2022-t2 o indicador contingency é 0 nas 34.424 seções (a marca do log existe em 1.610), então os 2 testes de BA × contingência têm estatística 0 e não informam; são 86 testes informativos, não 88."
+  },
+  {
+   "hipotese": "valor-p do script (nulo da zona × nulo do prédio)",
+   "teste": "os dois nulos refeitos com código próprio",
+   "resultado": "mesma conclusão nos dois para esta família: 10 de 10 UFs com p < 0,05 em dia × contingência (BA sem dado)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "encadeamento entre turnos: a urna esperada do 2º turno com carga tardia é a substituta que entrou no 1º turno (as substitutas são carregadas por último), e o log dela traz a marca de contingência do 1º turno",
+   "previsao": "(a) nessas seções a urna esperada do T2 = efetivada do T1, diferente da esperada do T1; (b) o instante de contingência no log é o dia do 1º turno; (c) sem essas seções o gradiente some; (d) em 1º turno o gradiente é pequeno ou nulo",
+   "o_que_os_dados_mostram": "(a) SP 29/09: 139 de 236; por dia, a fração de seções com urna esperada diferente da do T1 acompanha a contingência (0,07% em 21/09; 1,06% em 24/09; 8,4% em 27/09; 15,8% em 28/09; 59,3% em 29/09); 11 UFs: 7.720 seções, contingência 88,8%; (b) 7.177 das 7.720 com instante em 02/10/2022, nenhuma em 30/10; SP 29/09: 137 de 143; (c) só seções com a mesma urna esperada do T1: SP 80,9 (p 0,19 no prédio; 0,055 na zona) contra 4.243; UFs com p < 0,05: 2 de 10 (PA, RS) contra 10 de 10; (d) 2026-t1: 0 de 11 (nulo do prédio); 2022-t1: 2 de 11 (SP 280, RS 40); SP 2022-t1 por dia: 1,5% (21/09) a 2,8% (28/09) e 5,7% (29/09, 105 seções); SP 2026-t1: 0,5% a 1,2% e 3,6% (01/10, 110 seções)",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(do pedido) urnas carregadas por último são recargas ou substitutas, e a carga tardia vem junto com divergência esperada × efetivada no CEFT",
+   "previsao": "troca no CEFT de 2022-t2 alta nos dias tardios",
+   "o_que_os_dados_mostram": "no CEFT do 2º turno a troca fica entre 0,8% e 2,1% de 21 a 29/09 em SP; a divergência está no CEFT do 1º turno (troca no T1 das mesmas seções: 0,07% em 21/09, 15,8% em 28/09, 58,9% em 29/09). A parte 'não existe em 2026-t1' se confirma, mas porque 2026-t1 é 1º turno",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(do registro) recarga da mesma urna, que o leitor identifica pelo nome do arquivo",
+   "previsao": "mesma urna esperada nos dois turnos, com duas cargas no log",
+   "o_que_os_dados_mostram": "só 42 seções com o indicador têm a mesma urna do T1 e nenhuma troca; o grosso é substituição no 1º turno",
+   "sustenta": false
+  },
+  {
+   "hipotese": "cartórios que carregam tarde também trocam mais urnas (parte 2)",
+   "previsao": "a troca no 2º turno cresce com o dia de carga também entre as urnas que já eram as esperadas no 1º turno; o lugar repete a taxa em outro pleito",
+   "o_que_os_dados_mostram": "entre as seções com a mesma urna do T1 só 3 de 11 UFs têm p < 0,05 (BA, PA, RS) contra 10 de 11 no total; a diferença vem das urnas postas entre os turnos (troca 7,2%; por UF de 3% a 12%) e das substitutas do T1 que ficaram (4,1%) contra 1,6% nas demais; com efeito fixo de zona e modelo da urna esperada: +5,1 p.p. (t 9,9) e +1,2 p.p. (t 5,4); dentro do prédio +5,2 e +1,2. Em 2026-t1 as mesmas seções têm troca de 0,43% e 0,72% contra 0,62% (|t| < 1,7): não é persistência do lugar. Por que a urna posta entre os turnos é trocada mais não está nos dados",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra em três pleitos e 11 UFs, com estatística refeita e nulo dentro do prédio (p < 0,05): dia × contingência 2022-t2 10 de 10; só seções com a mesma urna esperada do 1º turno 2 de 10; 2022-t1 2 de 11; 2026-t1 0 de 11. Dia × troca: 2022-t2 10 de 11; só mesma urna do T1 3 de 11; 2022-t1 1 de 11. Troca no CEFT pelo modelo da urna ESPERADA (número da urna → modelo, faixas sem sobreposição): 2022-t1 UE2009 3,65%, UE2010 3,46%, UE2011 6,32%, UE2013 4,05%, UE2015 1,41%, UE2020 0,69%; 2022-t2 2,78%, 2,72%, 3,55%, 3,70%, 1,28%, 0,60%; 2026-t1 UE2013 4,50%, UE2015 1,04%, UE2020 0,55%, UE2022 0,29%.",
+ "materialidade": "Desfecho de processo. Seções envolvidas em 2022-t2 nas 11 UFs: 7.720 com a substituta do 1º turno (1.918.178 votos válidos) e 3.860 com urna posta entre os turnos (956.836). Efeito sobre votos: nenhum medido. Dentro do prédio, a fatia de A (PT) dessas seções difere das vizinhas em +0,001 p.p. (EP 0,047) e +0,039 p.p. (EP 0,070); seções com troca no 2º turno +0,025 p.p. (EP 0,052); carga esperada em 28/09 ou depois +0,075 p.p. (EP 0,056). O limite superior de 95% corresponde a cerca de 1.800 e 1.700 votos nas duas classes, contra a diferença A − B de 1.692.651 votos nas 11 UFs em 2022-t2.",
+ "o_que_falta": "Atas de carga e de substituição dos TREs entre os turnos de 2022 (motivo da reposição e origem da urna reposta); CEFT de 2026-t2 para repetir o teste num segundo 2º turno; indicador de contingência de BA 2022-t2.",
+ "nao_conferido": "Não refiz turno × contingência nem os 88 testes um a um (contagens relidas do CSV; refiz dia × contingência e dia × troca nas 11 UFs). Não abri pacotes de log: usei o consolidado por seção. Não testei 2026-t2 (não há CEFT de 2026-t2 em research/ceft). O resíduo de BA, PA e RS entre seções com a mesma urna do 1º turno não foi investigado além da taxa por dia (BA 0,8% a 2,0% sem gradiente; PA 4 trocas em 22 seções em 30/09; RS de 1,5% a 4,0%). Não reli os zips originais do TSE nem os recibos de hash. O modelo da urna esperada vem do número da urna (faixas observadas nas seções sem troca), não de cadastro oficial.",
+ "altera_publicado": false,
+ "errata": "Correção sugerida no registro (não em relatório publicado): o controle '2026 T1 com o mesmo desenho: 0 rejeições (urnas novas, menos recarga)' deve ser lido como 1º turno contra 2º turno, porque em 2º turno o indicador de contingência do log soma as substituições do 1º; a hipótese 'recargas' deve ser trocada por 'substituta do 1º turno que permaneceu na seção'; BA 2022-t2 não tem o indicador e deveria sair como NOT_COMPARABLE."
+}

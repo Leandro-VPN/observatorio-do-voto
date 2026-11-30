@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C1-A11",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a comparação nas 11 UFs com perfil no HD e os números do achado batem: perfil de 2022 com 382.828 seções, BWEB de presidente do 1º turno com 366.736; 16.335 seções só no perfil, das quais 16.303 listadas como agregadas e 32 não (BA 30, RJ 1, SC 1; 9.857 eleitores); 243 seções só no BWEB (10 UFs; 36.656 aptos, 32.462 comparecimentos, mediana de 76 aptos, todas APURADA). As duas partes têm explicações diferentes, cada uma com previsão conferida. As 32 são seções do cadastro que não tiveram urna própria em 2022 e cujos eleitores foram distribuídos pelas outras seções do mesmo local de votação: somando os aptos dos BUs por local, os 31 locais dessas seções fecham com o perfil incluindo a seção ausente (diferença de −78 a +12 eleitores em 29 locais e sobra de +462 e +1.426 em 2), quando a saída dos eleitores do local daria −204 a −645. Elas não são agregadas no sentido do BWEB (nenhuma seção as lista), não estão no BWEB do 2º turno, e 31 das 32 voltam a ter linha própria em 2024. As 243 ficam todas em locais de votação que não existem no perfil (194 locais, que são todos os locais dos BUs sem correspondente no perfil), enquanto nas 366.483 seções comuns o código do local do BU é igual ao do perfil em 100%; 183 delas têm menos aptos na eleição estadual que na federal (eleitores com título de outra UF, que só votam para presidente), contra 4,1% das seções comuns. É o que se espera de seções criadas depois do fechamento do cadastro para eleitores com transferência temporária (voto em trânsito nas cidades grandes; seções pequenas em municípios pequenos, compatíveis com estabelecimentos prisionais ou de internação), e as 243 têm BU de urna e estão totalizadas. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "16.335 seções só no perfil (16.303 listadas como agregadas; 32 não: BA 30, RJ 1, SC 1); 243 seções só no BWEB, todas APURADA, aptos mediano 76, comparecimento 32.462",
+  "refeito": "perfil 382.828 seções (122.600.328 eleitores); BWEB 2022-t1 366.736 (122.602.581 aptos); só no perfil 16.335 = 16.303 + 32 (BA 30, RJ 1, SC 1; 9.857 eleitores); só no BWEB 243 (BA 10, CE 11, MA 8, MG 10, PA 3, PE 27, PR 23, RS 27, SC 39, SP 85; 36.656 aptos; 32.462 comparecimentos; mediana 76; 13: 18.339; 22: 11.817)",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2): research/perfil/2022/<UF>.parquet (municipality, zone, section, voting_place, voters; uma linha por seção) contra uma linha por seção de research/bu/2022-t1/<UF>_PRESIDENTE.parquet e 2022-t2 (CD_MUNICIPIO, NR_ZONA, NR_SECAO, QT_APTOS, QT_COMPARECIMENTO, DS_TIPO_URNA, DS_AGREGADAS, NR_JUNTA_APURADORA) nas 11 UFs; lista de agregadas extraída de DS_AGREGADAS por expressão regular. Local e aptos por eleição: research/varredura_forense/bu/secoes_2022-t1.parquet (voting_place, e544_aptos = eleição federal, e546_aptos = eleição estadual). Outros anos: research/bu/2018-t1/<UF>_PRESIDENTE.parquet, 2020-t1 e 2024-t1 <UF>_PREFEITO.parquet (linha própria ou listada em DS_AGREGADAS/DS_SECOES_AGREGADAS)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de chave ou de tipo na junção perfil × BWEB",
+   "teste": "Chaves inteiras nos dois lados; contagem de linhas contra chaves distintas; controle com o código do local de votação nas seções comuns.",
+   "resultado": "382.828 e 366.736 chaves distintas, sem repetição; nas 366.483 seções presentes nos dois lados e com BU, o código do local no BU é igual ao do perfil em 366.483 (100%)."
+  },
+  {
+   "hipotese": "As 32 são agregadas e a leitura de DS_AGREGADAS as perdeu",
+   "teste": "Procura de uma seção do mesmo município, zona e local cujo excedente de aptos sobre o perfil (aptos − eleitores próprios − eleitores das agregadas listadas) seja pelo menos 60% dos eleitores da seção ausente; DS_AGREGADAS das seções do local.",
+   "resultado": "Nenhuma seção hospedeira única em 30 das 32 (nas 2 do local 1880 de Salvador, zona 2, há 8 seções com excedente de 170 a 209 cada); nesses locais não há seção agregada (a seção ausente é a única do perfil sem BU; no local 1880, as duas). O excedente está espalhado por várias seções do local, o que não é agregação."
+  },
+  {
+   "hipotese": "As 32 não funcionaram e os eleitores ficaram sem seção",
+   "teste": "Balanço por local de votação: soma dos aptos dos BUs do local menos soma dos eleitores do perfil do local, incluindo a seção ausente; comparação com a distribuição nos 72.869 locais das 11 UFs.",
+   "resultado": "Descartado: em 29 locais a diferença fica entre −78 e +12 (a seção ausente tem de 204 a 645 eleitores; o excedente das demais seções do local corresponde a 79% a 103% deles) e em 2 locais de Salvador há sobra (+462 e +1.426). Na base toda, 1% dos locais tem diferença abaixo de −28 e só 52 locais abaixo de −150; nenhum deles é local dessas 32."
+  },
+  {
+   "hipotese": "As 243 são seções de sistema de apuração, anuladas ou agregadas",
+   "teste": "Marcador de junta apuradora, DS_TIPO_URNA, DS_AGREGADAS e presença de BU binário.",
+   "resultado": "0 com junta apuradora; 243 APURADA; nenhuma lista agregadas nem é listada como agregada; as 243 têm BU de urna e estão também no BWEB do 2º turno."
+  },
+  {
+   "hipotese": "O perfil é de outra data e as contagens por seção não são comparáveis",
+   "teste": "Aptos do BU contra eleitores do perfil, seção a seção.",
+   "resultado": "Iguais em 141.204 das 366.483 seções comuns; nas demais a diferença é pequena (mediana de +2 e −1), com sinal dos dois lados. Por isso o teste das 32 foi feito por local, com faixa de ruído medida, e não por igualdade exata."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) As 32 seções do perfil ficaram sem urna própria em 2022 e os eleitores foram distribuídos pelas outras seções do mesmo local",
+   "previsao": "O total de aptos dos BUs do local fecha com o perfil do local incluindo a seção ausente; as outras seções do local têm mais aptos que eleitores no perfil; a seção não aparece no BWEB em nenhum dos turnos.",
+   "o_que_os_dados_mostram": "Confirmado nos 31 locais (32 seções): diferença de −78 a +12 em 29 locais e sobra em 2; exemplos: BA 33065/52 local 1015, seção 42 com 228 eleitores, 5 seções vizinhas com 43 a 47 aptos a mais; RJ 58491/148 local 1082, seção 183 com 645, vizinhas com +41 a +48 e uma com +247; SC 83399/45 local 1457, seção 268 com 204, as duas vizinhas com +96 e +105. Em cada local a seção ausente é a única sem BU (no local 1880, as duas). Ausentes do BWEB do 1º e do 2º turno.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) As 32 são seções extintas de vez",
+   "previsao": "Ausentes também em 2024.",
+   "o_que_os_dados_mostram": "Não: 31 das 32 têm linha própria no BWEB de 2024-t1 e 1 aparece como agregada; em 2018-t1, 30 tinham linha própria e 2 eram agregadas. A ausência é de 2022 (em 2020, 22 das 32 também não aparecem no BWEB de prefeito, nem como agregadas).",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) As 243 são seções criadas depois do fechamento do cadastro para eleitores com transferência temporária (trânsito e seções especiais)",
+   "previsao": "(a) local de votação inexistente no perfil; (b) eleitores aptos só para a eleição federal (título de outra UF) em proporção muito acima das seções comuns; (c) seções pequenas; (d) presentes nos dois turnos com BU de urna.",
+   "o_que_os_dados_mostram": "(a) 243 de 243 em locais que não existem no perfil no mesmo município e zona; os BUs das 11 UFs têm 194 locais sem correspondente no perfil e todos são desses; (b) 183 de 243 (75%) têm aptos estaduais menores que os federais (33.956 contra 17.457; 16.499 eleitores só da eleição federal), contra 14.995 de 366.483 (4,1%) nas seções comuns; (c) mediana de 76 aptos, mínimo de 20; (d) 243 de 243. Dois perfis aparecem: seções em cidades grandes com muitos eleitores só federais (PR: 7.866 aptos federais e 2.296 estaduais em 23 seções; PE, SC, RS) e seções pequenas em municípios pequenos (49 das 183 em 43 municípios com menos de 100 mil eleitores, como Balbinos, Iaras, Reginópolis e Serra Azul, em SP). As 60 sem eleitor só federal somam 2.700 aptos (mediana 41). O tipo de cada local (trânsito, estabelecimento prisional, unidade de internação) não está nos dados: o BWEB e o BU não trazem o nome do local.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(4) As 243 são seções comuns novas, por crescimento do cadastro",
+   "previsao": "Tamanho de seção comum, mesmos aptos nas eleições federal e estadual, local já existente.",
+   "o_que_os_dados_mostram": "Não: locais novos, tamanho pequeno e 75% com eleitores só da eleição federal.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Seções comuns (366.483): código do local igual em 100%; 4,1% com aptos estaduais menores que os federais. Locais de votação das 11 UFs (72.869): 68.191 com diferença absoluta de até 20 eleitores entre BUs e perfil; 919 locais só no perfil e 194 só nos BUs. Presença das 243 por número de seção em outros anos: 117 não existem em 2018, 2020 nem 2024; as demais coincidem em número com seções de outros anos, o que não permite concluir continuidade. Só há perfil de 2022 no HD (11 UFs).",
+ "materialidade": "Nenhum voto fica fora dos BUs. As 32: 9.857 eleitores no perfil, contados nos aptos das outras seções do mesmo local. As 243: 36.656 aptos e 32.462 comparecimentos (13: 18.339; 22: 11.817), todos com BU de urna e totalizados; margem 13−22 do 1º turno de 2022: +6.187.159. O efeito é só sobre estudos que usam o perfil como covariável: 243 de 366.736 seções (0,07%) ficam sem perfil e, em 31 locais, o perfil por seção não corresponde à composição das seções que votaram.",
+ "o_que_falta": "Cadastro de locais e seções do TSE de 2022 com o tipo do local (trânsito, estabelecimento prisional, internação) e os atos dos TREs de BA, RJ e SC sobre as 32 seções; perfil por seção de 2018 e 2026 para repetir o teste em outro ano.",
+ "nao_conferido": "Não identifiquei o tipo de cada uma das 243 seções (sem nome do local): a separação entre trânsito e seções especiais é inferência pelo tamanho do município e pela proporção de eleitores só federais, não conferência. O motivo administrativo da redistribuição das 32 seções não está nos dados. O teste foi feito só nas 11 UFs com perfil no HD e só para 2022. Não conferi quais estudos publicados usam o perfil nem o efeito neles. Não reconferi uma a uma as 16.303 seções listadas como agregadas (só a contagem), nem examinei os 919 locais que só existem no perfil. Abri seção a seção 4 dos 31 locais das 32; nos demais o resultado é o balanço por local.",
+ "altera_publicado": false,
+ "errata": ""
+}

@@ -29,3 +29,9 @@ relatorios/
 relatorios.rar
 logs_run/
 
+# excecoes: entradas da varredura forense escritas a mao/por revisao (nao se refazem pelos scripts)
+!research/varredura_forense/
+research/varredura_forense/*
+!research/varredura_forense/fechamentos/
+!research/varredura_forense/sintese/
+!research/varredura_forense/resultados_anteriores/

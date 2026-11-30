@@ -1,0 +1,61 @@
+{
+ "id_sugerido": "C4-03-2022-t1",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a contagem do zero: o BWEB de presidente do 1º turno de 2022 tem 472.028 seções (28 UFs) e a base de BUs binários tem 471.908; 120 seções do BWEB não têm .bu e nenhum .bu fica sem BWEB; as 120 somam 59.578 aptos, 23.457 comparecimentos, 9.559 votos no 13 e 10.512 no 22 — igual ao script. São dois grupos: 116 seções APURADA (17 em 11 UFs e 99 no exterior) e 4 seções ANULADA do exterior (5 comparecimentos, só voto nulo). As 116 são seções apuradas pelo sistema de apuração (SA): no BWEB, as 116 têm junta apuradora preenchida e data de abertura vazia, e nenhuma das 471.908 seções com .bu tem qualquer um desses dois marcadores; nas 11 UFs com CEFT, as 10 seções com origem 'Sistema de apuração' são exatamente as 10 sem .bu; nas UFs com índice do zip, os 10 stems sem .bu são exatamente os 10 com busa/imgbusa/logsajez/vscsa; e em todas as UFs a contagem de arquivos do zip fecha (stems sem BU = seções apuradas sem .bu; 4 membros a mais por stem). No exterior, 99 seções em 58 localidades usam só 8 números de urna efetivada, o que uma urna de votação não faria. As seções estão totalizadas no BWEB; falta só o arquivo .bu de urna, porque o resultado foi publicado como busa. No exterior, 71 das 99 são seções grandes (mais de 100 aptos; Miami, Atlanta, Milão, Tóquio, Nagóia, Lisboa, Londres e outras) e 28 são postos pequenos; o motivo de tantas seções grandes terem ido ao SA no 1º turno (no 2º foram 5) não está nos dados. Este achado é de 2022 e não envolve as 2 seções de MG de 2026 (C4-01, C5-10-A, C1-A02), que seguem o mesmo padrão. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "120 seções do BWEB sem arquivo .bu no zip de urna (23.457 comparecimentos; 13: 9.559; 22: 10.512); 0 .bu sem BWEB",
+  "refeito": "472.028 seções no BWEB, 471.908 BUs binários, 120 sem .bu (AM 4, BA 1, CE 2, MG 2, MS 1, MT 1, PE 1, PR 1, RN 1, RS 1, SP 2, ZZ 103), 0 .bu sem BWEB; aptos 59.578, comparecimento 23.457, 13: 9.559, 22: 10.512, nominais 22.473, brancos 191, nulos 793",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) sobre research/bu/2022-t1/*_PRESIDENTE.parquet: uma linha por seção (UF do nome do arquivo, CD_MUNICIPIO, NR_ZONA, NR_SECAO inteiros; max de QT_APTOS e QT_COMPARECIMENTO; soma de QT_VOTOS total e por NR_VOTAVEL 13, 22, 95, 96; max de DS_TIPO_URNA, NR_URNA_EFETIVADA, DT_ABERTURA, NR_JUNTA_APURADORA, NR_TURMA_APURADORA); anti-junção com research/varredura_forense/bu/secoes_2022-t1.parquet (uf, municipality, zone, section). CEFT: research/ceft/2022-t1/<UF>.parquet (DS_ORIGEM_VOTO). Índices: remote-inventory.json de BA, CE, MA, MG, PA, PE, PR, RJ, RS, SC, SE, SP. Contagens: relatorios/disco/inventario_zips_pais.csv."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de chave ou de junção entre BWEB e arquivos de urna (o script usa os 13 dígitos finais do stem)",
+   "teste": "Anti-junção refeita com a chave lida do conteúdo do BU binário (research/varredura_forense/bu/secoes_<pleito>.parquet: municipality, zone, section) contra uma linha por seção do BWEB bruto (CD_MUNICIPIO, NR_ZONA, NR_SECAO como inteiros, UF pelo nome do arquivo); teste com e sem a UF na chave.",
+   "resultado": "Mesmo resultado; 0 BU com identificação interna diferente do nome do arquivo; 0 chave nula; 0 BU sem seção no BWEB."
+  },
+  {
+   "hipotese": "Falha de coleta (arquivo .bu existente no zip e ausente da base)",
+   "teste": "bu_arquivos de relatorios/disco/inventario_zips_pais.csv contra a contagem de BUs decodificados por UF; índices dos zips relidos nas UFs que têm remote-inventory.json.",
+   "resultado": "Contagem igual em todas as 28 UFs; nas UFs com índice, os stems dessas seções não têm .bu."
+  },
+  {
+   "hipotese": "Seção agregada sem BU próprio contada como faltante",
+   "teste": "Campo DS_AGREGADAS e presença da seção como linha própria do BWEB com votos.",
+   "resultado": "As seções têm linha e votos próprios no BWEB; várias são seções principais com agregadas; nenhuma é só agregada."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Seção apurada pelo sistema de apuração (SA): totalizada, com arquivo busa no zip em vez de .bu",
+   "previsao": "(a) no BWEB, junta/turma apuradoras preenchidas e sem data de abertura/encerramento nessas seções e em nenhuma seção com .bu; (b) CEFT com origem 'Sistema de apuração' nelas e só nelas; (c) no zip, stem com busa/imgbusa/logsajez/vscsa e sem .bu; (d) contagem de arquivos por UF: stems sem BU = seções apuradas sem .bu, e 4 membros fora do padrão por stem; (e) um mesmo número de urna efetivada em várias seções (equipamento de apuração, não urna de votação).",
+   "o_que_os_dados_mostram": "(a) Confirmado nas 28 UFs: 116 de 116 seções apuradas sem .bu têm NR_JUNTA_APURADORA preenchida e DT_ABERTURA vazia; 0 de 471.908 seções com .bu têm qualquer um dos dois. (b) CEFT de 2022-t1 (11 UFs, 366.736 seções): 10 seções com origem 'Sistema de apuração' (BA 1, CE 2, MG 2, PE 1, PR 1, RS 1, SP 2), exatamente as 10 sem .bu dessas UFs; nenhuma seção com .bu tem essa origem. (c) Índices relidos (12 UFs): 10 stems sem .bu, os 10 com busa/imgbusa/logsajez/rdv/vscsa (4 também com logjez), exatamente essas 10 seções; nenhum stem com membro de SA tem .bu. (d) Em todas as UFs com seção sem .bu, urnas − bu_arquivos do inventário = número de seções apuradas sem .bu e outros_arquivos = 1 + 4 × esse número. (e) 105 das 116 dividem o número de urna efetivada com outra seção; no exterior, 99 seções em 58 localidades com 8 números; das 471.908 seções com .bu, 471.900 têm número único (6 dividem o número com uma seção de SA vizinha e 2 seções de São Paulo, zona 389, dividem entre si — não examinado).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Urna RED/contingência sem arquivo próprio",
+   "previsao": "CEFT com origem 'BU gerado por RED'; ou BU do tipo votacaoRED ausente da base.",
+   "o_que_os_dados_mostram": "As seções com origem RED na CEFT (109 nas 11 UFs) são outras e têm .bu; a base binária tem 134 BUs do tipo votacaoRED. Nenhuma das seções sem .bu tem origem RED.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) Exterior: seções sem arquivos de urna publicados (sem relação com SA)",
+   "previsao": "Nenhum stem no zip para essas seções; nenhum marcador de junta no BWEB.",
+   "o_que_os_dados_mostram": "Vale só para as seções ANULADA (sem stem no zip, junta −1). As seções APURADA do exterior têm stem no zip (contagem do inventário) e junta apuradora no BWEB.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(4) Seção anulada (sem arquivo de urna publicado)",
+   "previsao": "DS_TIPO_URNA 'ANULADA' no BWEB, só linha de voto nulo, nenhum stem no zip.",
+   "o_que_os_dados_mostram": "Confirmado para 4 seções do exterior (Boston 38; Caracas 78 e 79; Ciudad Guayana 91): tipo ANULADA, junta −1, sem urna efetivada, 5 comparecimentos registrados só como voto nulo; o zip do exterior tem 1.014 stems para 1.018 seções do BWEB. O motivo da anulação não está nos dados.",
+   "sustenta": true
+  }
+ ],
+ "controles": "2022-t2, mesma regra: 44 seções sem .bu = 43 apuradas com junta preenchida + 1 anulada (C4-03-2022-t2). 2026-t1: 2 seções de MG com o mesmo padrão (junta 1/1, abertura vazia, CEFT 'Sistema de apuração', busa.dat) em 384.987 seções das 11 UFs com BWEB de governador; exterior de 2026: 29 stems com busa.dat em cada turno.",
+ "materialidade": "23.457 comparecimentos (0,019% dos 123.682.372 do BWEB), todos já totalizados: 13: 9.559; 22: 10.512; saldo 13−22 = −953. Brasil (17 seções): 3.242 comparecimentos; exterior: 20.210 em 99 seções apuradas (13: 7.894; 22: 9.253) e 5 em 4 anuladas. Contra: margem 13−22 nacional do 1º turno +6.187.159 (57.259.504 × 51.072.345, soma do BWEB). Por UF a maior parcela é a do exterior: 20.210 comparecimentos contra margem 13−22 do exterior de +16.385 (já incluindo essas seções); nas UFs brasileiras, de 55 a 783 comparecimentos contra margens de 139 mil a 3,8 milhões.",
+ "o_que_falta": "Conteúdo dos arquivos busa das 116 seções, atas das juntas apuradoras (motivo do uso do SA, em especial nas 71 seções grandes do exterior), CEFT do exterior e das outras 16 UFs e índice dos zips das UFs sem remote-inventory.json.",
+ "nao_conferido": "Não li nenhum arquivo busa/imgbusa/logsajez (zips fora do HD, sem rede): a igualdade entre o BU do sistema de apuração publicado e o BWEB não foi conferida. O motivo da apuração pelo SA em cada seção (voto em cédula, mídia ilegível, outro) não está nos dados. Nas UFs sem remote-inventory.json (incluindo o exterior) os membros do zip só foram conferidos por contagem, não por nome; a CEFT só existe no HD para 11 UFs e não para o exterior. Não reconferi aqui o BWEB contra o resultado oficial por município (isso é a checagem C4-04). O inventário do zip do exterior de 2022-t1 mostra também menos arquivos de log e de imagem do BU (861) que BUs (915); isso é outro assunto e não foi examinado aqui.",
+ "altera_publicado": false,
+ "errata": ""
+}

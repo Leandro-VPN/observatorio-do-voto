@@ -1,0 +1,51 @@
+{
+ "id_sugerido": "C2-12-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refiz a lista a partir das tabelas de integridade das 11 UFs (1.572.243 urnas em 2022-t1, 2022-t2, 2024-t1, 2024-t2 e 2026-t1): 21 urnas com erro 'sem manifesto no zip' (10, 8, 0, 1 e 2), as mesmas do registro. Cruzei urna por urna com a CEFT: as 21 têm DS_ORIGEM_VOTO = 'Sistema de apuração'. A correspondência vale nos dois sentidos: a CEFT dessas UFs e pleitos tem exatamente 21 seções com essa origem, todas sem manifesto de urna, e nenhuma das seções com origem 'Urna Eletrônica' ou 'BU gerado por RED' está sem manifesto. No BWEB as 21 aparecem sem data de abertura e com junta apuradora preenchida. O inventário de membros dos zips mostra que elas têm BU, log e assinatura do sistema de apuração (busa, logsa, vscsa) no lugar dos da urna; a assinatura desses arquivos não foi verificada pelo projeto. A materialidade refeita é 4.248 comparecimentos, não 4.486. O número 21 vale só para as 11 UFs; fora delas a tabela de assimetrias aponta mais seções sem BU de urna que não foram conferidas uma a uma.",
+ "reproducao": {
+  "numero_principal": "21 urnas sem manifesto no zip (2022-t1 10, 2022-t2 8, 2024-t2 1, 2026-t1 2)",
+  "refeito": "21 (10, 8, 1, 2), todas com origem 'Sistema de apuração' na CEFT; comparecimento somado 4.248",
+  "bateu": true,
+  "como": "DuckDB sobre research/integridade/resultado/*/part-*.parquet (erro, manifest_ok) e research/ceft/<pleito>/<UF>.parquet (DS_ORIGEM_VOTO), com junção por município, zona e seção extraídos do nome da urna; anti-junção nos dois sentidos. Comparecimento e abertura: research/bu/<pleito>/<UF>_<CARGO>.parquet (QT_COMPARECIMENTO, DT_ABERTURA, NR_JUNTA_APURADORA). Membros do zip: relatorios/verificacoes/varredura_forense/C1/C1-02_stems_sa_ou_incompletos_11ufs.csv (tipos, tem_sa)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "a lista de 21 dependeria do CSV do script",
+   "teste": "lista refeita direto das tabelas de integridade",
+   "resultado": "mesmas 21 urnas; nenhuma outra com manifest_ok ausente nas 1.572.243"
+  },
+  {
+   "hipotese": "haveria seção de apuração com manifesto de urna, ou seção de urna sem manifesto",
+   "teste": "contagem por origem na CEFT cruzada com manifest_ok",
+   "resultado": "Sistema de apuração: 21 seções, 0 com manifesto; Urna Eletrônica: 1.571.982 seções, todas com manifesto; BU gerado por RED: 239 seções, todas com manifesto"
+  },
+  {
+   "hipotese": "a materialidade do registro (4.486) estaria certa",
+   "teste": "soma de QT_COMPARECIMENTO das 21 seções no BWEB e em C1-02 (bweb_comparecimento)",
+   "resultado": "4.248 pelos dois caminhos (2022-t1 1.977; 2022-t2 1.570; 2024-t2 142; 2026-t1 559); não bate com 4.486"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "seção apurada pelo sistema de apuração gera arquivos próprios (sa) em vez de BU, log e assinatura de urna",
+   "previsao": "as 21 têm origem 'Sistema de apuração' na CEFT, e só elas; no zip têm membros sa e não têm o manifesto da urna",
+   "o_que_os_dados_mostram": "21 de 21, correspondência nos dois sentidos; C1-02 lista assinatura_sa, bu_sa, imgbu_sa, log_sa e rdv para todas; BWEB sem abertura e com junta apuradora",
+   "sustenta": true
+  },
+  {
+   "hipotese": "falha de empacotamento do zip (manifesto de urna perdido)",
+   "previsao": "origem 'Urna Eletrônica' na CEFT e abertura registrada no BWEB",
+   "o_que_os_dados_mostram": "nenhuma das 21 tem origem de urna nem abertura",
+   "sustenta": false
+  }
+ ],
+ "controles": "2024-t1 nas 11 UFs: nenhuma seção de apuração e nenhuma sem manifesto. 2026-t2: as 499.178 urnas têm manifesto e nenhum BU é de apuração (tipo_arquivo_ds em bu/secoes_2026-t2.parquet). Demais 16 UFs e exterior: as tabelas locais só trazem urnas com manifesto (446.262 linhas, 0 sem manifesto), então não servem de controle.",
+ "materialidade": "4.248 comparecimentos em 21 seções de quatro pleitos; nenhuma em 2026-t2. O maior grupo num só pleito é 2022-t1, com 1.977. Margens de 2022 e 2024 não foram recalculadas aqui; para referência de ordem de grandeza, margem nacional do 2º turno de 2026: 4.430.099 votos (64.255.787 × 59.825.688; soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_2026-t2_<UF>.csv, 499.178 seções).",
+ "o_que_falta": "Atas de apuração das 21 seções (TREs) para o motivo; verificação da assinatura dos arquivos do sistema de apuração (vscsa / -sa.vsc sobre busa), que o projeto não faz.",
+ "nao_conferido": "Fora das 11 UFs não há CEFT nem lista de membros no disco: C2-12_assimetrias_zips.csv indica seções sem BU de urna em AM (4), MS (1), MT (1) e RN (1) em 2022-t1, DF (1) e GO (1) em 2022-t2, AM (1) em 2024-t1 e no exterior (99, 33, 29 e 29 em 2022-t1, 2022-t2, 2026-t1 e 2026-t2), não conferidas uma a uma. A assinatura dos arquivos sa não foi verificada. Não abri os zips para confirmar os membros; usei o CSV do inventário.",
+ "altera_publicado": true,
+ "errata": "A materialidade máxima registrada (4.486) deve ser 4.248, soma dos comparecimentos das 21 seções no BWEB. O texto 'sem BU, log e assinatura de urna' deve deixar claro que há BU, log e assinatura do sistema de apuração no zip, e que o total de 21 se refere às 11 UFs.",
+ "titulo_corrigido": "As 21 urnas 'sem manifesto no zip' (11 UFs) são seções cujo BU tem origem 'Sistema de apuração' na CEFT: o zip traz BU, log e assinatura do sistema de apuração, não de urna",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

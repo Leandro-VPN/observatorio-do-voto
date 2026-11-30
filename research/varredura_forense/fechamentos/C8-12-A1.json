@@ -1,0 +1,79 @@
+{
+ "id_sugerido": "C8-12-A1",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Os números foram refeitos e batem: resíduo M5 ponderado do exterior de −1,127 p.p. em 2026 (59 postos, 354.428 votos; 53,75% observados contra 54,88% previstos; −3.995 votos) e −0,524 p.p. em 2022 (51 postos; −1.459 votos); é o maior desvio médio de UF em 2026 (o seguinte é ES, 0,69). O M5 reestimado do zero dá previsões idênticas. Três coisas qualificam a comparação. (1) A previsão para o exterior é extrapolação: a abstenção do 1º turno é de 63% lá fora e o máximo entre os municípios do Brasil usados no treino é 42% (99% dos votos do exterior estão em postos acima desse máximo), a região 'Exterior' é um código que o modelo nunca viu no treino e a habilitação manual é zero. Sem a variável de região o resíduo de 2022 passa de −0,52 para +0,06: o valor de 2022 era só esse artefato; o de 2026 cai para −1,00, e para −0,71 usando apenas a composição dos votos do 1º turno. (2) A composição do eleitorado mudou muito (seções de 1.018 para 1.281; aptos de 695.005 para 914.206, +31,5%; Lisboa +33.453, Orlando novo com 26.387, Porto +17.483, Boston +16.252), mas isso não explica a mudança do resíduo: nos 51 postos com par, o resíduo de 2026 é −1,21 p.p. com os pesos de 2026 e −1,21 com os de 2022, e os postos sem par somam +120 votos (sinal contrário). (3) Comparando a mesma seção entre o 1º e o 2º turno de 2026, o desvio de seção some (M1 do exterior: +0,01 p.p., +49 votos em 1.201 seções), mas a diferença coletiva permanece: a fatia do 13 entre as duas candidaturas subiu 1,62 p.p. no exterior (52,23% → 53,85%) e 2,80 p.p. no Brasil; um modelo por seção treinado no Brasil só com a composição dos votos deixa −0,38 p.p. Parte é traço persistente de postos (Japão e Ciudad del Este: −2,0 p.p. em 2022 e −1,5 em 2026); a parte nova de 2026 está nos demais postos (de +0,01 para −1,00 p.p.) e não foi explicada com os dados locais. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "resíduo M5 ponderado −1,13 p.p. em 2026 (59 postos; 354.428 votos; dp entre postos 2,195; correlação com 2022 0,393; só postos com par −1,21) contra −0,52 p.p. em 2022 (C8-12_exterior_postos.csv)",
+  "refeito": "2026: −1,12725 p.p.; 59 postos; n2 354.428; −3.995 votos; dp 2,1952; 2022: −0,52438 p.p.; 51 postos; n2 278.318; −1.459 votos; correlação por posto 0,3932 (51 pares; ponderada 0,60); só postos com par −1,2130. Maiores médias absolutas por UF em 2026: ZZ 1,127; ES 0,685; RR 0,662; RJ 0,659. M5 reestimado: diferença máxima de 2e-15 para o CSV nos postos do exterior.",
+  "bateu": true,
+  "como": "pandas/numpy + scikit-learn, sem importar o script C8. Média ponderada por n2 de residuo_pp das linhas uf == 'ZZ' de relatorios/verificacoes/anomalias_2t/m5_municipios_2026.csv e _2022.csv. M5 refeito: seções de research/padroes_2t/base_<ano>.parquet no universo de research/anomalias_2t/secoes_<ano>.parquet, somadas por município (posto), HistGradientBoostingRegressor com os hiperparâmetros e a semente do estudo, treino nas outras UFs; variantes sem região, sem abstenção e só com frações de voto. Composição: seções, t2_aptos e municipio (cidade) das linhas ZZ das duas bases. Modelos por seção próprios (treino no Brasil; treino no exterior deixando um posto de fora)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "a previsão para o exterior é extrapolação do modelo treinado no Brasil",
+   "teste": "faixa das variáveis no treino e reestimação sem as variáveis fora de faixa",
+   "resultado": "abstenção do 1º turno: exterior 63,0% (2026) e 56,5% (2022); máximo municipal no Brasil 41,9% e 42,3%; código de região do exterior ausente do treino; manual 0% contra 6,5%. 2026: completo −1,127; sem região −0,996; sem região e abstenção −0,998; só votos −0,713. 2022: completo −0,524; sem região +0,058; só votos +0,259"
+  },
+  {
+   "hipotese": "a mudança de 2022 para 2026 é de composição (postos que cresceram ou novos)",
+   "teste": "resíduo de cada ano com os pesos do outro, nos 51 postos com par; contribuição dos postos sem par",
+   "resultado": "2026 com pesos de 2026 −1,213 e com pesos de 2022 −1,209; 2022 com pesos de 2022 −0,524 e com pesos de 2026 −0,476; 8 postos só com M5 em 2026: 15.189 votos e +120 votos de resíduo"
+  },
+  {
+   "hipotese": "universo parcial do M5 (prédios com 3+ seções)",
+   "teste": "cobertura no exterior",
+   "resultado": "59 de 117 postos, 1.201 de 1.281 seções e 354.428 de 370.853 votos (95,6%) em 2026"
+  },
+  {
+   "hipotese": "poucos postos carregam o desvio",
+   "teste": "contagem de sinais e corte pela fatia do 13 no 1º turno",
+   "resultado": "43 de 59 postos negativos em 2026 (26 de 51 em 2022). Postos com menos de 30% para o 13 no 1º turno (Nagóia, Tóquio, Hamamatsu, Ciudad del Este e outros; 90.911 votos): −1,49 p.p. e −1.356 votos; demais: −1,00 p.p. e −2.639 votos. Em 2022: −2,04 p.p. (−1.484 votos) e +0,01 p.p. (+24 votos)"
+  },
+  {
+   "hipotese": "desvio de seções dentro dos postos",
+   "teste": "resíduo M1 (seção contra as outras do mesmo local) nas seções do exterior",
+   "resultado": "+0,014 p.p. (+49 votos) em 1.201 seções em 2026; +0,039 (+107 votos) em 898 seções em 2022"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "o eleitorado do exterior não está representado no treino do M5",
+   "previsao": "variáveis do exterior fora da faixa do treino; resíduo cai ao tirar as variáveis fora de faixa; desvio comum à maioria dos postos, sem desvio de seção",
+   "o_que_os_dados_mostram": "abstenção e região fora da faixa; resíduo cai de −1,13 para −0,71 (municipal, só votos) e para −0,38 (por seção, só votos, treino no Brasil); 43 de 59 postos negativos; M1 +0,01. Sobra de −0,4 a −0,7 p.p. que a extrapolação não cobre",
+   "sustenta": true
+  },
+  {
+   "hipotese": "mudança de composição entre 2022 e 2026 (quantidade de seções e de eleitores por cidade)",
+   "previsao": "com pesos fixos de 2022 o resíduo de 2026 voltaria ao nível de 2022",
+   "o_que_os_dados_mostram": "−1,209 com pesos de 2022 (igual a −1,213). A composição mudou (aptos +31,5%; 101 postos cresceram, 16 encolheram, 27 postos pequenos de 2022 com 1.767 aptos ao todo não existem em 2026, 4 novos), mas não é o que muda o resíduo",
+   "sustenta": false
+  },
+  {
+   "hipotese": "postos novos de 2026 sem par em 2022",
+   "previsao": "o resíduo estaria concentrado neles",
+   "o_que_os_dados_mostram": "somam +120 votos; só com os postos pareados o resíduo é mais negativo (−1,21)",
+   "sustenta": false
+  },
+  {
+   "hipotese": "crescimento do comparecimento entre os turnos (37,3% → 41,6% no exterior; +39.635 comparecimentos)",
+   "previsao": "postos com mais crescimento teriam resíduo mais negativo",
+   "o_que_os_dados_mostram": "o contrário: tercil de menor crescimento −1,91 p.p., médio −1,05, maior −0,82; correlação ponderada +0,25",
+   "sustenta": false
+  },
+  {
+   "hipotese": "traço persistente de alguns postos (transferência de votos diferente da do Brasil)",
+   "previsao": "os mesmos postos com o mesmo sinal em 2022",
+   "o_que_os_dados_mostram": "Ciudad del Este −8,07 (2026) e −9,47 (2022); Nagóia −2,96 e −5,78; Hamamatsu −2,72 e −5,29; Tóquio −3,58 e −2,20: persistente. Mas explica só cerca de um terço do resíduo de 2026 (−1.356 de −3.995 votos)",
+   "sustenta": true
+  }
+ ],
+ "controles": "2022 com a mesma especificação: −0,52 p.p., que vira +0,06 sem a variável de região. Variação bruta entre turnos: 2026 exterior +1,62 p.p. e Brasil +2,80; 2022 exterior −1,85 e Brasil −1,95 (iguais). Mesma seção em 2026: variação média ponderada de +1,55 p.p., positiva em 73,6% das 1.281 seções. Votos de terceiros no 1º turno de 2026: 6,7% do comparecimento no exterior e 7,0% no Brasil. Modelo por seção treinado só no exterior, deixando cada posto de fora: −0,05 p.p. (EP 0,12) nos dois anos.",
+ "materialidade": "3.995 votos do 13 abaixo do previsto em 354.428 (saldo de até 7.990 se cada um fosse voto do adversário): 0,09% a 0,18% da margem de 4.430.099. Todo o exterior soma 370.853 votos nas duas candidaturas (0,30% do total nacional; 8,4% da margem), com 199.709 para o 13 e 171.144 para o 22 (saldo de 28.565 a favor do 13).",
+ "o_que_falta": "Perfil do eleitorado no exterior por posto em 2022 e 2026 (idade, tempo de inscrição, transferências de domicílio), para testar se os eleitores novos de Lisboa, Porto, Boston e Orlando explicam a parte de 2026.",
+ "nao_conferido": "Não refiz a fração do desvio nos 5 maiores postos (48% no registro). Os modelos por seção e as variantes sem variáveis são meus, com uma especificação cada. Não verifiquei nomes de país (a base traz a cidade em municipio) nem se o código de município do exterior é estável entre 2022 e 2026 além da junção pelo código (51 pares no M5). Não abri logs nem BUs; não reli zips nem recibos. A base por seção dá margem nacional de 4.430.087, 12 votos abaixo dos 4.430.099 informados; diferença não investigada.",
+ "altera_publicado": false,
+ "errata": "No registro: (a) 'o exterior é ~0,1% dos votos' deve ser 0,30% (370.853 de 124.080.837 votos nas duas candidaturas); (b) a hipótese 'postos novos de 2026 sem par' não se sustenta (+120 votos) e Caracas, Ramallah e Paramaribo existiam na base de 2022, só não tinham resíduo M5; (c) a comparação −1,13 contra −0,52 mistura um artefato: o valor de 2022 vem todo do código de região 'Exterior', ausente do treino (sem ele, +0,06); em 2026 o código responde por 0,13 dos 1,13.",
+ "titulo_corrigido": "Exterior (ZZ): resíduo M5 ponderado −1,13 pp em 2026 contra −0,52 pp em 2022; o valor de 2022 vem do código de região 'Exterior', ausente do treino (sem ele, +0,06), e em 2026 esse código responde por 0,13 do 1,13",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

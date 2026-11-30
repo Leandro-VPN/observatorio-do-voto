@@ -300,13 +300,15 @@ def _texto(v):
 
 
 def blocos_manifesto(raw: bytes) -> list[dict]:
-    """[{user, when, entries: {nome: sha512 hex}}] — um bloco por assinante (software 'SEVIN…', hardware 'UEAO…')."""
+    """[{user, when, entries: {nome: sha512 hex}, entradas_ilegiveis}] — um bloco por assinante (software 'SEVIN…',
+    hardware 'UEAO…'). Cada entrada é lida por si (30/11/2026): uma entrada fora do formato não faz as seguintes sumirem;
+    fica contada em entradas_ilegiveis."""
     top = _arvore(raw)[0][2]
     blocos = []
     for _c, _n, v in top:
         if not isinstance(v, list):
             continue
-        user, when, entries = None, None, {}
+        user, when, entries, ruins = None, None, {}, 0
         for c2, n2, v2 in v:
             if n2 == 27 and isinstance(v2, (bytes, bytearray)) and when is None and len(v2) == 15:
                 when = _texto(v2)
@@ -317,13 +319,19 @@ def blocos_manifesto(raw: bytes) -> list[dict]:
                     pass
             if c2 == 0 and n2 == 4 and isinstance(v2, list):
                 try:
-                    for e in v2[0][2][0][2]:
-                        nome = _texto(e[2][0][2])
-                        entries[nome] = bytes(e[2][1][2][1][2]).hex()
+                    lista = v2[0][2][0][2]
                 except Exception:
-                    pass
+                    continue
+                for e in lista if isinstance(lista, list) else []:
+                    try:
+                        nome = _texto(e[2][0][2])
+                        if nome is None:
+                            raise ValueError('entrada sem nome')
+                        entries[nome] = bytes(e[2][1][2][1][2]).hex()
+                    except Exception:
+                        ruins += 1
         if user is not None:
-            blocos.append({'user': user, 'when': when, 'entries': entries})
+            blocos.append({'user': user, 'when': when, 'entries': entries, 'entradas_ilegiveis': ruins})
     return blocos
 
 

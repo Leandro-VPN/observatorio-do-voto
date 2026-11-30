@@ -1,0 +1,448 @@
+{
+ "camada": "C4",
+ "checagens": [
+  {
+   "id": "C4-01",
+   "status": "feita",
+   "resultado_resumo": "Reconciliação 2026 T1/T2 por município em todos os campos (aptos, comparecimento, abstenção, nº de seções, válidos, brancos+nulos, cada candidato), incluindo as 2 seções right_only. T2: 5.571/5.571 municípios e 27/27 UFs fecham em todos os campos (o 'não bate' de T2 do relatório antigo era artefato da agregação). T1: 5.569/5.571; só BELO HORIZONTE (dif comparecimento -271, aptos -501, v13 -130, v22 -117) e PIEDADE DOS GERAIS (-288, -379, -103, -125) diferem, exatamente nas seções 39/168 e 47/41 sem bu.dat no zip (apuração em separado). Candidato 28 (LEONARDO AVALANCHE): 5.123 votos nos BUs de T1 sem linha no resultado oficial, contabilizados como nulos na totalização (válidos oficiais = soma dos BUs menos 28; explica 1.628 'diferenças' iniciais; tratado como classe à parte). Invariantes por seção (soma dos votáveis = comparecimento; comparecimento <= aptos): 0 falhas em 499.178 seções. Canal 2 (BU decodificado do sistema de resultados, 14 UFs, 401.869 seções) x dados abertos: 0 valores não nulos diferentes; o CSV gravado mostra 43.248 'diferentes' porque o decodificador do sistema de resultados omite votáveis com zero (branco/nulo NaN); a correção (NaN = 0) já está no código e no teste, mas o CSV precisa ser regravado (rodar C4-01 de novo, 3 s).",
+   "numeros_chave": "T2 5571/5571; T1 5569/5571; UFs T1 26/27 (MG), T2 27/27; MG T1 comparecimento -559 (BH -271, Piedade -288); candidato 28: 5.123 votos; invariantes 0 falhas; canal2 401.869 comparadas, 0 diferenças reais (43.248 NaN=0 a regravar)",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_conferencia_municipios_completa.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_conferencia_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_municipios_com_diferenca.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_canal_sistema_resultados_x_dados_abertos_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_canal_sistema_resultados_x_dados_abertos_diferentes.csv"
+   ]
+  },
+  {
+   "id": "C4-02",
+   "status": "parcial",
+   "motivo": "Lista oficial (cs.json) x BU feita nos dois turnos; stems extras (RDV sem BU) só nomeáveis nas 11 UFs com remote-inventory.json (2026-t1); 2026-t2 não tem índice de membros. O CSV gravado precede uma pequena melhoria do código (separação 'com recebimento' x 'sem recebimento' nos números-chave); regravar rodando C4-02 (60 s).",
+   "resultado_resumo": "cs.json (28 UFs) lista 517.179 seções: 17.931 são agregadas em outra urna (campo nsp, sem hora de recebimento) e não geram BU próprio — nenhuma delas aparece com BU próprio (0 casos); 499.178 têm BU em T2 (0 BU sem seção na lista). Sobram 70 seções do exterior (ZZ) sem BU: 29 com hora de recebimento registrada (KATMANDU, ABIDJÃ, ACCRA, ANCARA, ARGEL, BISSAU, CIUDAD GUAYANA, CONCEPCIÓN, DÍLI, HANÓI, HAVANA, KIEV, LAGOS, MOSCOU, MUMBAI, PASO LOS LIBRES, PORT OF SPAIN, PORTO PRÍNCIPE, RIO BRANCO, SÓFIA, TEERÃ, TRÍPOLI, TUNIS, WINDHOEK, ...) e 41 sem recebimento algum (BRIDGETOWN, CHUY, DACCA, HARARE, ...). O inventário dos zips confirma: ZZ tem 1.310 stems x 1.281 BUs (29 stems só com rdv.dat, sem bu/log/assinatura) nos dois turnos. 2026-t1: além dessas, as 2 seções de MG (41238/39/168 e 50075/47/41) aparecem no índice do zip só com busa.dat;logsa.jez;rdv.dat;sa.vsc (apuração em separado), sem bu.dat. Contagem de BUs por município x t1_secoes/t2_secoes oficiais: 5.569 OK; só BH (4926 x 4927 em T1) e Piedade dos Gerais (13 x 14) diferem em T1.",
+   "numeros_chave": "cs.json 517.179 (17.931 agregadas); T2 BU 499.178 = esperadas não agregadas; ZZ: 29 esperadas com recebimento sem BU + 41 sem recebimento; MG 2026-t1: 2 stems SA; inventário ZZ 1.310 urnas / 1.281 bu / 1.310 rdv / 1.281 log",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t1_esperadas_x_bu_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t1_secoes_fora.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t1_secoes_agregadas_cs_json.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t2_esperadas_x_bu_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t2_secoes_fora.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t2_secoes_agregadas_cs_json.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_contagem_secoes_municipio_x_oficial.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t1_stems_sem_bu_no_zip.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_inventario_stems_sem_bu_por_uf.csv"
+   ]
+  },
+  {
+   "id": "C4-03",
+   "status": "feita",
+   "resultado_resumo": "2022 BWEB x .bu dos zips, lista nominal. 2022-t1: 120 seções do BWEB sem .bu (AM 4, BA 1, CE 2, MG 2, MS 1, MT 1, PE 1, PR 1, RN 1, RS 1, SP 2, ZZ 103), 0 .bu sem BWEB; comparecimento 23.457 (v13 9.559, v22 10.512), aptos 59.578; 4 ANULADA (ZZ), 77 com seções agregadas; nas 11 UFs com CEFT, as 10 seções estão marcadas 'Sistema de apuração'; no índice dos zips (UFs com remote-inventory) os 10 stems têm busa;imgbusa;logsajez;rdv;vscsa (4 também logjez) — apuração em separado; ZZ: nenhum .vscmr no HD para as 103. 2022-t2: 44 (BA 1, DF 1, GO 1, PA 4, PE 1, RS 1, SC 1, ZZ 34), 0 .bu sem BWEB; comparecimento 4.240 (v13 1.995, v22 2.082); 1 ANULADA (ZZ); 8 no CEFT como 'Sistema de apuração'; 7 stems com membros busa/logsajez/vscsa; ZZ 34 sem assinatura no HD. As contagens por UF reproduzem os stems extras do inventário (AM 4, MS 1, MT 1, RN 1, DF 1, GO 1...).",
+   "numeros_chave": "2022-t1 120 (ZZ 103) / 23.457 comparecimentos; 2022-t2 44 (ZZ 34) / 4.240; CEFT 'Sistema de apuração' 10 e 8; membros SA em todos os stems nomeáveis",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t1_bweb_x_bu_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t1_secoes_sem_par.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t2_bweb_x_bu_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t2_secoes_sem_par.csv"
+   ]
+  },
+  {
+   "id": "C4-04",
+   "status": "feita",
+   "resultado_resumo": "Soma do BWEB (uma linha por seção) por município x ref/munzona (aptos/comparecimento/abstenções) nos 6 pleitos; totais nacionais e votos por candidato gravados. Comparecimento nacional BU = oficial em 2014-t1 (115.122.883), 2014-t2 (112.683.879), 2018-t2 (115.933.451), 2022-t1 (123.682.372) e 2022-t2 (124.252.796); 2018-t1 difere em -94 (117.364.560 x 117.364.654: PASTOS BONS/MA, 11 seções agregadas). Aptos: 2014-t1 -4 (ARACAJU -2, N. S. DO SOCORRO -2), 2014-t2 -64 (ITAITINGA -40, FRANCO DA ROCHA -20, SE -4), 2018-t2 -669 (VILA VALÉRIO/ES -334 com 5 agregadas, SANTO ANTÔNIO DO SUDOESTE/PR -335), 2022-t1/t2 -84 (MANAUS, 94 agregadas). Municípios: 5.699/5.701, 5.697/5.701, 5.707/5.708, 5.706/5.708, 5.709/5.710, 5.709/5.710. Exterior: ~33-41 'municípios' (países) sem par (ref tem o país, BWEB não, ou vice-versa) ficam NOT_COMPARABLE. Votos nacionais gravados (ex.: 2022-t2 LULA 60.345.999, BOLSONARO 58.206.354; 2018-t2 HADDAD 47.040.906, BOLSONARO 57.797.847; 2014-t2 DILMA 54.501.118, AÉCIO 51.041.155).",
+   "numeros_chave": "comparecimento nacional = oficial em 5/6 pleitos (2018-t1 -94); 12 municípios com diferença em 6 pleitos, todas em aptos/abstenções exceto Pastos Bons; votos por candidato por UF/nacional em CSV",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2014-t1_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2014-t2_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2018-t1_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2018-t2_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2022-t1_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2022-t2_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2014-t1_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2014-t2_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2018-t1_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2018-t2_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2022-t1_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2022-t2_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_totais_candidatos_uf_e_nacional.csv",
+    "F:/votos/research/varredura_forense/C4/secoes_bweb_<pleito>_PRESIDENTE.parquet (+ .json recibo)"
+   ]
+  },
+  {
+   "id": "C4-05",
+   "status": "nao_feita",
+   "motivo": "Código pronto e testado (c4_05_stems_duplicados, c4_05_bweb_inconsistencias); estava em execução na cadeia em background (build/c4_run_chain.log) quando a entrega foi forçada; retomar com: python scripts/varredura_forense_c4.py C4-05",
+   "resultado_resumo": "Não concluída nesta entrega.",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py"
+   ]
+  },
+  {
+   "id": "C4-06",
+   "status": "nao_feita",
+   "motivo": "depende da passada pesada de BUs: ler bu_raw de research/segundo_turno_2026/bu/<UF>.parquet (14 UFs) e de research/bu_urna/2026-t2/<UF>/part-*.parquet, SHA-256 por seção nos dois canais, comparar com o campo hash do aux.json, cruzar diferenças com aux_status 'Recebida' (16.015) e contingência (n_logs > 1). Parte leve já feita em C4-01 (decodificado x decodificado: 0 diferenças reais).",
+   "resultado_resumo": "Pendente (passada).",
+   "arquivos": []
+  },
+  {
+   "id": "C4-07",
+   "status": "nao_feita",
+   "motivo": "Código pronto e testado (c4_07_anuladas; usa os CSVs de C4-04 já gravados); na fila da cadeia em background; retomar com: python scripts/varredura_forense_c4.py C4-07",
+   "resultado_resumo": "Não concluída nesta entrega. Dado já visível em C4-03: as 4 (2022-t1) e 1 (2022-t2) seções ANULADA do exterior estão entre as seções sem .bu.",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py"
+   ]
+  },
+  {
+   "id": "C4-08",
+   "status": "nao_feita",
+   "motivo": "Código pronto e testado (explodir_agregadas, c4_08_agregadas_com_bu_proprio, c4_08_aptos_vs_perfil); na fila da cadeia; retomar com: python scripts/varredura_forense_c4.py C4-08. Resultado parcial de C4-02 para 2026: 0 das 17.931 seções agregadas do cs.json tem BU próprio.",
+   "resultado_resumo": "Não concluída nesta entrega (2018-2024); 2026 via cs.json: 0 agregadas com BU próprio.",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t2_secoes_agregadas_cs_json.csv"
+   ]
+  },
+  {
+   "id": "C4-09",
+   "status": "nao_feita",
+   "motivo": "depende da passada pesada de logs: reler com auditabr.logs.read_log(merge=True) os ~3.400 logs de 2022-t2 das seções com vote_events != attendance (research/estados/<UF>/2022-t2/analysis/sections.parquet; 771 log maior, 2.643 log menor), dedupe por primeira linha, classificar (urna trocada, log duplicado, evento não classificado, diferença real) e repetir em 2024.",
+   "resultado_resumo": "Pendente (passada).",
+   "arquivos": []
+  },
+  {
+   "id": "C4-10",
+   "status": "nao_feita",
+   "motivo": "Código pronto (dossiê tabular: fechamento 2026-t2, relogio_por_secao via DuckDB, último voto já parseado, hab, canal 2, sections.parquet e integridade_todas_urnas); na fila da cadeia; retomar com: python scripts/varredura_forense_c4.py C4-10. A leitura dos logs das urnas fica para a passada.",
+   "resultado_resumo": "Não concluída nesta entrega.",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py"
+   ]
+  },
+  {
+   "id": "C4-11",
+   "status": "nao_feita",
+   "motivo": "Código pronto (c4_11_consolidar: CEFT origem != urna 2018-2026 nas 11 UFs, junta apuradora BWEB, membros SA do zip, seções sem .bu de C4-02/C4-03, anuladas de C4-07); na fila; retomar com: python scripts/varredura_forense_c4.py C4-11 (depois de C4-07).",
+   "resultado_resumo": "Não concluída; insumos de C4-02/C4-03 já gravados (10 + 8 'Sistema de apuração' em 2022; 2 SA em MG 2026-t1).",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py"
+   ]
+  },
+  {
+   "id": "C4-12",
+   "status": "nao_feita",
+   "motivo": "Código pronto (c4_12_proxy_trocas sobre build/log_x_bu_reconferido.csv, bins_2022/bins_2026 e trocas_por_estado.csv); na fila; retomar com: python scripts/varredura_forense_c4.py C4-12",
+   "resultado_resumo": "Não concluída nesta entrega.",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py"
+   ]
+  },
+  {
+   "id": "C4-13",
+   "status": "nao_feita",
+   "motivo": "Código pronto (c4_13_atrasos com fuso por município de fechamento_2026t2; 2014 só data; 2018 sem DT_BU_RECEBIDO; 2026-t2 via cs.json); na fila; retomar com: python scripts/varredura_forense_c4.py C4-13",
+   "resultado_resumo": "Não concluída nesta entrega.",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py"
+   ]
+  },
+  {
+   "id": "C4-14",
+   "status": "parcial",
+   "motivo": "Parte 2022/2018/2014 do exterior coberta por C4-04 (ZZ por país x munzona) e C4-03 (103/34 seções ZZ sem .bu, sem assinatura no HD, 4+1 ANULADA); parte 2026 (soma por país, NOT_COMPARABLE sem -u.json de ZZ) está no código e na fila; retomar com: python scripts/varredura_forense_c4.py C4-14",
+   "resultado_resumo": "2026 (C4-02): 1.281 seções ZZ com BU; 29 seções ZZ recebidas sem BU e 41 listadas sem recebimento; 2022: ZZ concentra 103/120 e 34/44 das seções sem .bu; C4-04: 33-41 países sem par entre BWEB e munzona (NOT_COMPARABLE, listados).",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t2_secoes_fora.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t1_secoes_sem_par.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2022-t2_municipios.csv"
+   ]
+  },
+  {
+   "id": "C4-15",
+   "status": "nao_feita",
+   "motivo": "Código pronto (BWEB prefeito 2024 x bu_urna 2024 x CEFT 2024, totais por município gravados como NOT_COMPARABLE por falta do resultado oficial 2024 no HD); na fila; retomar com: python scripts/varredura_forense_c4.py C4-15",
+   "resultado_resumo": "Não concluída nesta entrega.",
+   "arquivos": [
+    "F:/votos/scripts/varredura_forense_c4.py"
+   ]
+  }
+ ],
+ "achados": [
+  {
+   "id_sugerido": "C4-01-MG-41238",
+   "titulo": "BELO HORIZONTE 2026 T1: soma dos BUs publicados abaixo do total oficial; seção 39/168 sem bu.dat no zip (apuração em separado); T2 fecha com a seção incluída",
+   "pleito": "2026-t1",
+   "cargo": "presidente",
+   "uf": "MG",
+   "escopo": "1 município, 1 seção de 4.927",
+   "tipo": "reconciliação soma dos BUs x total oficial, campo a campo",
+   "efeito": "BU - oficial em T1: aptos -501, comparecimento -271, seções -1, v13 -130, v22 -117 (demais candidatos no CSV); em T2 todos os campos iguais",
+   "efeito_num": -271,
+   "materialidade_min": 271,
+   "materialidade_max": 271,
+   "margem_referencia": "margem nacional do 1º turno (milhões de votos); diferença local",
+   "artefato_excluido": "seções right_only incluídas na agregação de T2 (passa a fechar 5.571/5.571); candidato 28 tratado como nulos; chave int; o stem o03220mg4123800390168 aparece no índice do zip só com busa.dat;logsa.jez;rdv.dat;sa.vsc e está em casos_sem_prova_completa.csv",
+   "controles": "demais 5.569 municípios fecham em todos os campos em T1 e T2; 2022/2018/2014 (C4-04): comparecimento nacional = oficial",
+   "hipoteses": [
+    "seção apurada em separado pela junta (busa/logsa/sa.vsc): totalizada sem BU de urna publicado",
+    "BU em imgbusa.dat não decodificado pelo repositório"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "ata da junta / decisão do TRE-MG sobre a seção e o conteúdo do imgbusa.dat republicado em 22/10/2026",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_municipios_com_diferenca.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t1_stems_sem_bu_no_zip.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C4-01-MG-50075",
+   "titulo": "PIEDADE DOS GERAIS 2026 T1: soma dos BUs publicados abaixo do total oficial; seção 47/41 sem bu.dat no zip (apuração em separado); T2 fecha com a seção incluída",
+   "pleito": "2026-t1",
+   "cargo": "presidente",
+   "uf": "MG",
+   "escopo": "1 município, 1 seção de 14",
+   "tipo": "reconciliação soma dos BUs x total oficial, campo a campo",
+   "efeito": "BU - oficial em T1: aptos -379, comparecimento -288, seções -1, v13 -103, v22 -125; T2 igual em todos os campos",
+   "efeito_num": -288,
+   "materialidade_min": 288,
+   "materialidade_max": 288,
+   "margem_referencia": "margem nacional do 1º turno; diferença local",
+   "artefato_excluido": "idem BH; stem o03220mg5007500470041 com membros busa/logsa/rdv/sa.vsc no índice do zip",
+   "controles": "idem BH",
+   "hipoteses": [
+    "seção apurada em separado pela junta",
+    "BU em imgbusa.dat não decodificado"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "ata da junta / decisão do TRE-MG; conteúdo do imgbusa.dat",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_municipios_com_diferenca.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C4-01-candidato-28",
+   "titulo": "2026 T1: 5.123 votos do candidato 28 (LEONARDO AVALANCHE) presentes nos BUs e sem linha no resultado oficial; a totalização os contabiliza como nulos (válidos oficiais = soma dos BUs menos 28)",
+   "pleito": "2026-t1",
+   "cargo": "presidente",
+   "uf": "todas (1.628 municípios)",
+   "escopo": "5.123 votos em 1.628 municípios",
+   "tipo": "regra de totalização (candidato sem registro válido)",
+   "efeito": "válidos: BU - oficial = +5.123 e brancos+nulos: -5.123 antes do ajuste; após tratar 28 como nulos, 0 em todos os municípios",
+   "efeito_num": 5123,
+   "materialidade_min": 0,
+   "materialidade_max": 5123,
+   "margem_referencia": "nenhuma: os votos existem nos dois lados, só mudam de classe (válido -> nulo)",
+   "artefato_excluido": "comparação campo a campo por município; a soma de todos os votáveis do BU = comparecimento em 499.178 seções",
+   "controles": "não há candidato sem linha oficial em T2 (0 votos)",
+   "hipoteses": [
+    "registro de candidatura indeferido: votos anulados na totalização (regra do TSE)"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "decisão do TSE sobre o registro do candidato 28",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_conferencia_municipios_completa.csv",
+    "F:/votos/relatorios/verificacoes/virada_1t_2t_2026/candidatos_1o_turno.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C4-01-canal2-nan",
+   "titulo": "Canal sistema de resultados x dados abertos 2026 T2 (401.869 seções, 14 UFs): 0 valores diferentes; os 43.248 'diferentes' do CSV gravado são NaN do decodificador do sistema de resultados (votável com zero votos omitido)",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "BA;CE;MG;PA;PB;PE;PI;PR;RJ;RN;RS;SC;SE;SP",
+   "escopo": "401.869 seções",
+   "tipo": "artefato de decodificação",
+   "efeito": "branco NaN em 36.291, nulo NaN em 9.519, v22 NaN em 30, v13 NaN em 4 seções; nenhuma diferença entre valores não nulos em aptos/comparecimento/v13/v22/branco/nulo, inclusive nas 16.015 'Recebida'",
+   "efeito_num": 0,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "nenhuma",
+   "artefato_excluido": "identificado o padrão NaN = 0; correção no código (fillna(0)) e teste; CSV a regravar",
+   "controles": "amostra canais_amostra.csv (8.000 urnas) já igual",
+   "hipoteses": [
+    "decodificador omite votáveis com zero votos"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "nenhum (byte a byte fica para C4-06)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-01_canal_sistema_resultados_x_dados_abertos_diferentes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C4-02-2026-ZZ-sem-bu",
+   "titulo": "Exterior 2026 (T1 e T2): 29 seções da lista oficial com hora de recebimento registrada e sem BU/log/assinatura no zip (só rdv.dat), mais 41 seções listadas sem recebimento algum; 17.931 seções agregadas (nsp) explicam o resto da lista",
+   "pleito": "2026-t1;2026-t2",
+   "cargo": "presidente",
+   "uf": "ZZ",
+   "escopo": "29 + 41 seções de 1.351 listadas para ZZ; 117 países",
+   "tipo": "BU esperado x recebido (lista oficial do sistema de resultados x zip de urna)",
+   "efeito": "inventário dos zips: ZZ 1.310 stems, 1.281 bu, 1.310 rdv, 1.281 log, 1.281 assinaturas nos dois turnos; as 29 seções (ex.: KATMANDU 1/494, ABIDJÃ 1/1, ACCRA 1/3, ANCARA 1/495, ARGEL 1/6, BISSAU 1/28, CIUDAD GUAYANA 1/91, HANÓI 1/1703, HAVANA 1/127, KIEV 1/1183, MOSCOU 1/647, MUMBAI 1/1340, TEERÃ 1/1182, TRÍPOLI 1/443, TUNIS 1/444) foram recebidas entre 19:25 e 21:06 de 25/10",
+   "efeito_num": 29,
+   "materialidade_min": 0,
+   "materialidade_max": 14500,
+   "margem_referencia": "teto de 500 eleitores por seção; o resultado oficial do exterior por seção não está no HD",
+   "artefato_excluido": "agregadas (nsp) separadas; chave int; contagem do inventário dos zips confere com a lista; não há remote-inventory para nomear os 29 stems",
+   "controles": "2022-t1: ZZ 99 stems extras e 103 seções do BWEB sem .bu; 2022-t2: 33 / 34 (C4-03): padrão recorrente do exterior",
+   "hipoteses": [
+    "seções do exterior apuradas por sistema de apuração / BU digitado (sem arquivos de urna), com RDV publicado",
+    "urna sem transmissão de arquivos (só o RDV no zip)"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "resultado oficial do exterior por seção (-u.json ZZ), CEFT ZZ 2026 e índice (central directory) do zip ZZ 2026",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_2026-t2_secoes_fora.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-02_inventario_stems_sem_bu_por_uf.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C4-03-2022-t1",
+   "titulo": "2022 T1: 120 seções do BWEB sem arquivo .bu no zip de urna (103 no exterior; 10 marcadas 'Sistema de apuração' no CEFT com membros de apuração em separado no zip); 23.457 comparecimentos",
+   "pleito": "2022-t1",
+   "cargo": "presidente",
+   "uf": "AM:4;BA:1;CE:2;MG:2;MS:1;MT:1;PE:1;PR:1;RN:1;RS:1;SP:2;ZZ:103",
+   "escopo": "120 seções",
+   "tipo": "duas publicações oficiais do mesmo pleito com conjuntos de seções diferentes",
+   "efeito": "comparecimento 23.457 (v13 9.559, v22 10.512), aptos 59.578; 4 ANULADA (ZZ), 77 seções com agregadas; 0 .bu sem BWEB; 103 ZZ sem .vscmr no HD",
+   "efeito_num": 23457,
+   "materialidade_min": 0,
+   "materialidade_max": 23457,
+   "margem_referencia": "margem nacional do turno (6,2 milhões); as seções estão totalizadas no BWEB",
+   "artefato_excluido": "chave int nos dois lados; stem esperado com prefixo real; membros conferidos no índice do zip nas UFs com inventário; assinaturas ZZ listadas uma vez",
+   "controles": "2022-t2: 44; 2026-t1: 2 (MG) + 29 ZZ; 2026-t2: 29 ZZ",
+   "hipoteses": [
+    "apuração em separado / sistema de apuração (10 confirmadas pelo CEFT e pelos membros busa/logsa/vscsa)",
+    "exterior: seções sem arquivos de urna publicados"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "atas das juntas e índice dos zips das 17 UFs sem inventário (inclui ZZ)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t1_secoes_sem_par.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t1_bweb_x_bu_por_uf.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C4-03-2022-t2",
+   "titulo": "2022 T2: 44 seções do BWEB sem .bu no zip (34 no exterior; 8 'Sistema de apuração' no CEFT, 7 com membros busa/logsa/vscsa); 4.240 comparecimentos",
+   "pleito": "2022-t2",
+   "cargo": "presidente",
+   "uf": "BA:1;DF:1;GO:1;PA:4;PE:1;RS:1;SC:1;ZZ:34",
+   "escopo": "44 seções",
+   "tipo": "duas publicações oficiais do mesmo pleito com conjuntos de seções diferentes",
+   "efeito": "comparecimento 4.240 (v13 1.995, v22 2.082), aptos 7.941; 1 ANULADA (ZZ Ciudad Guayana); 7 com agregadas; 0 .bu sem BWEB",
+   "efeito_num": 4240,
+   "materialidade_min": 0,
+   "materialidade_max": 4240,
+   "margem_referencia": "margem nacional 2,1 milhões",
+   "artefato_excluido": "idem 2022-t1",
+   "controles": "2022-t1: 120; 2026: 29 ZZ + 2 MG",
+   "hipoteses": [
+    "apuração em separado / sistema de apuração",
+    "exterior sem arquivos de urna"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "atas das juntas; índice dos zips de DF, GO, ZZ",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-03_2022-t2_secoes_sem_par.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C4-04-2018-t1-MA-8591",
+   "titulo": "2018 T1 PASTOS BONS (MA): soma do BWEB 94 comparecimentos abaixo da referência oficial (único município dos 6 pleitos com diferença de comparecimento); 11 seções com agregadas",
+   "pleito": "2018-t1",
+   "cargo": "presidente",
+   "uf": "MA",
+   "escopo": "1 município",
+   "tipo": "reconciliação soma dos BUs (BWEB) x referência oficial por município",
+   "efeito": "BU - oficial: comparecimento -94, abstenções +94, aptos 0; nacional 117.364.560 x 117.364.654",
+   "efeito_num": -94,
+   "materialidade_min": 94,
+   "materialidade_max": 94,
+   "margem_referencia": "margem nacional 2018 T1 (18 milhões)",
+   "artefato_excluido": "uma linha por seção (max dos campos); chave int; referência munzona do mesmo turno",
+   "controles": "5.707/5.708 municípios fecham; 2014/2022: comparecimento nacional igual",
+   "hipoteses": [
+    "seção agregada com comparecimento consolidado de forma diferente nas duas publicações",
+    "seção apurada fora da urna com comparecimento só na referência"
+   ],
+   "status_sugerido": "INEXPLICADO",
+   "dados_externos": "detalhe_votacao_secao 2018 de Pastos Bons e ata da junta",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2018-t1_municipios.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C4-04-aptos",
+   "titulo": "Diferenças pequenas de aptos (não de comparecimento) entre BWEB e referência em 11 municípios de 5 pleitos: 2014-t1 ARACAJU -2, N. S. DO SOCORRO -2; 2014-t2 ITAITINGA -40, FRANCO DA ROCHA -20, SE -4; 2018-t2 VILA VALÉRIO -334 (5 agregadas), SANTO ANTÔNIO DO SUDOESTE -335; 2022-t1/t2 MANAUS -84 (94 agregadas)",
+   "pleito": "2014-t1;2014-t2;2018-t2;2022-t1;2022-t2",
+   "cargo": "presidente",
+   "uf": "SE;CE;SP;ES;PR;AM",
+   "escopo": "11 linhas município-pleito",
+   "tipo": "reconciliação de aptos/abstenções",
+   "efeito": "aptos nacionais BU - oficial: 2014-t1 -4, 2014-t2 -64, 2018-t2 -669, 2022 -84; comparecimento 0 em todos",
+   "efeito_num": -669,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "nenhum voto envolvido (eleitorado apto)",
+   "artefato_excluido": "max de QT_APTOS por seção; referência do mesmo turno",
+   "controles": "demais ~5.700 municípios por pleito fecham",
+   "hipoteses": [
+    "eleitores de seção agregada contados no aptos da referência e não no BU da principal (Manaus, Vila Valério)",
+    "ajuste de cadastro entre a geração do BWEB e a referência"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "perfil do eleitorado por seção desses pleitos (C4-08 para 2022)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2018-t2_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2022-t2_municipios.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_2014-t2_municipios.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C4-04-totais-nacionais",
+   "titulo": "Totais nacionais 2014/2018/2022 gravados em arquivo: comparecimento BU = oficial em 5 de 6 pleitos (2018-t1 -94); votos por candidato por UF e nacionais (ex.: 2022-t2 LULA 60.345.999 x BOLSONARO 58.206.354) sem referência oficial de votos no HD",
+   "pleito": "2014-t1;2014-t2;2018-t1;2018-t2;2022-t1;2022-t2",
+   "cargo": "presidente",
+   "uf": "todas",
+   "escopo": "6 pleitos",
+   "tipo": "registro de reprodutibilidade (resultado negativo)",
+   "efeito": "comparecimento nacional igual ao oficial: 115.122.883 / 112.683.879 / (117.364.560 x 117.364.654) / 115.933.451 / 123.682.372 / 124.252.796",
+   "efeito_num": 0,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "n/a",
+   "artefato_excluido": "n/a",
+   "controles": "n/a",
+   "hipoteses": [],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "votacao_candidato_munzona 2014/2018/2022 para fechar os votos por município",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C4/C4-04_totais_candidatos_uf_e_nacional.csv"
+   ],
+   "prioridade": 3
+  }
+ ],
+ "scripts": [
+  "F:/votos/scripts/varredura_forense_c4.py"
+ ],
+ "testes": [
+  "F:/votos/tests_report/test_varredura_forense_c4.py"
+ ],
+ "testes_passaram": true,
+ "ruff_ok": true,
+ "notas": "Entrega forçada pelo harness enquanto a cadeia sequencial em background (um processo Python por vez: C4-05, C4-07, C4-08, C4-10, C4-11, C4-12, C4-13, C4-14, C4-15; log em F:/votos/build/c4_run_chain.log e build/c4_run_<id>.log) ainda rodava; C4-03 e C4-04 saíram com exit 0. Toda a lógica dessas checagens está escrita e coberta por testes (15 testes, pytest 9.2 com --basetemp=F:/votos/build/pytest_tmp_c4; ruff 0.17 limpo). Duas correções feitas no código depois da execução real de C4-01/C4-02 exigem regravar seus CSVs: (1) canal 2 trata NaN do decodificador como 0 (os 43.248 'diferentes' do CSV atual são artefato; 0 diferenças reais); (2) C4-02 separa nos números-chave as seções ZZ 'com recebimento sem BU' (29) das 'sem recebimento' (41). O cache por pleito (research/varredura_forense/C4/secoes_bweb_<pleito>_PRESIDENTE.parquet e candidatos_bweb_*.parquet, com recibo .json contendo sha256 das 28 entradas) já está gravado para os 6 pleitos presidenciais, então as checagens restantes rodam em minutos. Quarentena: 0 linhas até aqui (invariantes de 2026 todos satisfeitos; stems 2026 todos com chave válida). Nada foi alterado em scripts/dados existentes; nada commitado; nenhum acesso à internet; nenhuma pasta de logs percorrida (uma listagem única de research/assinaturas/2022-t*/ZZ, ~1.000 arquivos). Resumo e achados também em F:/votos/relatorios/verificacoes/varredura_forense/C4/C4_resumo.json e C4_achados.json.",
+ "pendencias_para_passadas": [
+  "Rodar de novo, nesta ordem e um processo por vez: python scripts/varredura_forense_c4.py C4-01 C4-02 (regrava canal 2 e números ZZ), depois C4-05 C4-07 C4-08 C4-10 C4-11 C4-12 C4-13 C4-14 C4-15 (verificar antes se build/c4_run_chain.log já registrou alguma delas com exit 0).",
+  "C4-06 (passada de BUs): SHA-256 de bu_raw por seção em research/segundo_turno_2026/bu/<UF>.parquet (14 UFs) x research/bu_urna/2026-t2; comparar com o campo hash do aux.json; cruzar com aux_status 'Recebida' (16.015) e n_logs > 1.",
+  "C4-09 (passada de logs): reler com read_log(merge=True) os ~3.400 logs de 2022-t2 com vote_events != attendance (sections.parquet) e classificar; repetir em 2024.",
+  "C4-10 (passada de logs): para as 3 (2026-t2) + 4 (2026-t1) + 7 (2022-t2) urnas com recebimento antes do encerramento, extrair do log hora de encerramento, emissão do BU e eventos de transmissão/retransmissão.",
+  "Passada de BUs 2026-t1: decodificar os 2 imgbusa.dat de MG (41238/39/168 e 50075/47/41) para fechar a diferença de T1 (comparecimento -559).",
+  "Dados externos: índice (central directory) dos zips 2026-t2 e 2022 das 17 UFs sem remote-inventory (nomear os 29/99/33 stems só com RDV do exterior); -u.json de ZZ 2026 (resultado oficial do exterior); CEFT 2026-t2 e das 16 UFs; votacao_candidato_munzona 2014/2018/2022; resultado por município de 2024; atas das juntas para as seções 'Sistema de apuração' (10 + 8 em 2022, 2 em 2026-t1) e para Pastos Bons 2018-t1 (-94)."
+ ]
+}

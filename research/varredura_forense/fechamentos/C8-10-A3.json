@@ -1,0 +1,67 @@
+{
+ "id_sugerido": "C8-10-A3",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "O número foi refeito por código próprio a partir dos indicadores por seção e bateu: correlação de Spearman do t de encerramento por zona entre anos com mediana +0,385 (de +0,301 a +0,708), +0,780 entre os turnos de 2024 e +0,169 entre os turnos de 2026, em até 1.949 zonas de 11 UFs. A persistência é real, mas o achado precisa de três qualificações. Primeira: a coluna do 2º turno de 2026 não é o horário de encerramento em minutos, é o indicador 'encerrou às 19h ou depois' (o fato de C8-04-A4); com os minutos, os pares com 2026-T2 sobem de +0,30/+0,31/+0,34 para +0,51/+0,55/+0,62 e a mediana entre anos vai a +0,53. Segunda: a hipótese pedida para teste não se confirma — controlando pelo número de aptos da seção (decis dentro da UF), e também pelo comparecimento, a persistência praticamente não muda (mediana +0,49; par 2022-T2 × 2024-T1 de +0,625 para +0,567 e +0,550). Terceira: a grandeza é pequena — o encerramento mediano ocorre de 1,4 a 2,2 minutos depois das 17h em 2022-T2 e 2024, e o desvio-padrão entre zonas da média é de 0,7 a 1,0 minuto; só no 1º turno de 2026, com fila, chega a 9,5 minutos. O horário de encerramento se agrupa muito mais por prédio (R² de 0,51 a 0,78) do que por zona (0,21 a 0,33), e a zona acrescenta 0 a 8 pontos ao município. A persistência aparece igual entre zonas do mesmo município, o que afasta a explicação por diferença entre cidade e interior. O que os dados sustentam é uma rotina local estável (do local de votação e da mesa) de encerrar segundos ou poucos minutos mais cedo ou mais tarde; a causa não foi confirmada por dado externo, por isso o status não muda. Não envolve votos; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "Spearman por zona entre anos do t de close_min: mediana +0,38 (de +0,30 a +0,71); dentro do mesmo ano: M2024 × M2024b +0,78 e P2026 × P2026b_nacional +0,17; 1.949 zonas; zonas no top 5% em ambos, P2022b × M2024: 44 (esperado 4,9)",
+  "refeito": "Mediana entre anos +0,385 (mínimo +0,301, máximo +0,708); M2024 × M2024b +0,780; P2026 × P2026b_nacional +0,169; top 5% em ambos P2022b × M2024: 44; zonas por par: 1.946, 1.949 e 217 (pares com 2024-T2). O t por zona recalculado difere do CSV do script em no máximo 4 × 10⁻¹⁵ nos quatro pleitos de indicadores e 7 × 10⁻¹⁵ no 2º turno de 2026.",
+  "bateu": true,
+  "como": "Python (DuckDB com memory_limit 3GB e threads 2, depois numpy/scipy), sem importar o script. Por pleito, relatorios/fiscalizacao/secoes_indicadores_P2022b, M2024, M2024b e P2026.parquet (uf, municipality, zone, section, voting_place, eligible, attendance, close_min, late_share); close_min = minutos depois das 17h. t da zona = soma do valor padronizado na UF (média e desvio da UF, seção como unidade, sem peso) / raiz(n). 2º turno de 2026: research/padroes_2t/base_2026.parquet (t2_enc_min, t2_aptos, t2_comp) nas 11 UFs; como no script, indicador t2_enc_min ≥ 1140 com seções de 50 aptos ou mais; como alternativa, t2_enc_min em minutos. Conferência zona a zona com relatorios/verificacoes/varredura_forense/C8/C8-10_zonas_t_por_eleicao.csv (t_close_min) e par a par com C8-10_correlacao_zonas_entre_eleicoes.csv. Controle de tamanho: valor padronizado dentro de UF × decil de aptos (e UF × decil de aptos × decil de comparecimento) antes de calcular o t."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Variável diferente num dos pleitos",
+   "teste": "Ler no script de onde vem a coluna de P2026b_nacional e refazer os pares com o encerramento em minutos (t2_enc_min)",
+   "resultado": "Confirmado: no script, o 2º turno de 2026 entra com o t de tardio_19h (indicador 0/1 de C8-04) no lugar de close_min. Com minutos: P2022b × P2026b de +0,309 para +0,546; M2024 × P2026b de +0,301 para +0,508; M2024b × P2026b de +0,337 para +0,622; P2026 × P2026b de +0,169 para +0,287. Sem as seções das 19h: +0,632, +0,604, +0,677 e +0,330. Mediana entre anos com a mesma variável em todos os pleitos: +0,527 (de +0,302 a +0,708). A persistência foi subestimada, e o valor +0,17 'dentro de 2026' compara fila do 1º turno com prorrogação do 2º."
+  },
+  {
+   "hipotese": "Unidade e grandeza: 'encerramento tardio' sugere atraso relevante",
+   "teste": "Quantis de close_min e desvio-padrão entre zonas da média (desvio da média da UF, valores limitados ao percentil 99)",
+   "resultado": "Mediana de close_min: 1,4 min (2022-T2), 2,2 (2024-T1), 2,0 (2024-T2) e 4,3 (2026-T1); percentil 95: 6,7, 8,8, 6,6 e 81 min. Desvio-padrão entre zonas: 0,72, 1,01, 0,72 e 9,46 min. Em três dos quatro pleitos a diferença persistente entre zonas é de menos de um minuto a cerca de um minuto."
+  },
+  {
+   "hipotese": "Vínculo de zona entre pleitos ou seções sem o campo",
+   "teste": "Número de zonas casadas e seções sem close_min",
+   "resultado": "1.946 a 1.949 zonas casadas por uf+zona (217 nos pares com 2024-T2, que só tem 10 UFs e municípios com 2º turno); seções sem close_min: 8, 0, 1 e 2."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Tamanho da seção: zonas com seções maiores (mais aptos) encerram mais tarde em toda eleição",
+   "previsao": "Controlando por aptos por seção, a correlação entre eleições do t por zona cai para perto de zero",
+   "o_que_os_dados_mostram": "Não cai. Com a mesma variável em todos os pleitos (minutos), mediana entre anos: +0,527 sem controle; +0,489 com decil de aptos; +0,499 com decil de comparecimento; +0,488 com os dois. Par a par, sem controle → aptos → aptos × comparecimento: 2022-T2 × 2024-T1 +0,625 → +0,567 → +0,550; 2022-T2 × 2026-T1 +0,302 → +0,186 → +0,184; 2024-T1 × 2026-T1 +0,441 → +0,419 → +0,445; 2024-T1 × 2024-T2 +0,780 → +0,761 → +0,762; 2022-T2 × 2026-T2 +0,546 → +0,500 → +0,498. O t por zona com e sem o controle tem Spearman de 0,78 a 0,99. O tamanho se relaciona com o encerramento (Spearman do t de encerramento com o t de aptos por zona: +0,24 a +0,38), mas responde por pouco da persistência.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Diferença entre capital e interior (composição entre municípios)",
+   "previsao": "Dentro do mesmo município a persistência some",
+   "o_que_os_dados_mostram": "Não some. Desvio da zona frente à média do próprio município, em municípios com 3 ou mais zonas (399 zonas em 59 municípios): 2022-T2 × 2024-T1 +0,646 (todas as zonas, desvio da UF: +0,628); 2024-T1 × 2026-T1 +0,453 (+0,355); 2022-T2 × 2026-T1 +0,270 (+0,215); 2024-T1 × 2024-T2 +0,807 (+0,750; 193 zonas em 26 municípios).",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Geração da urna (urnas antigas mais lentas concentradas por zona)",
+   "previsao": "Sinal constante entre o desvio de encerramento da zona e a fração de urnas antigas",
+   "o_que_os_dados_mostram": "Spearman por zona entre o desvio de close_min e a fração de urnas de modelo antigo: −0,258 (2022-T2), +0,125 (2024-T1), −0,213 (2024-T2), +0,236 (2026-T1). Sem sinal estável.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Rotina estável do local de votação e da mesa (quem encerra logo às 17h00 e quem leva um ou dois minutos), que a zona apenas resume",
+   "previsao": "O horário de encerramento se agrupa mais por prédio do que por zona; a zona acrescenta pouco ao município; a persistência aparece também entre zonas da mesma cidade; a grandeza é de segundos a poucos minutos",
+   "o_que_os_dados_mostram": "R² de close_min por nível (UF, município, zona, prédio): 2022-T2 0,078, 0,183, 0,207 e 0,514; 2024-T1 0,066, 0,196, 0,214 e 0,565; 2024-T2 0,082, 0,150, 0,232 e 0,580; 2026-T1 0,214, 0,326, 0,325 e 0,777. As quatro previsões se cumprem, mas elas descrevem o padrão; a causa (orientação do cartório, perfil dos mesários, distância) não está nos dados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Fila (hipótese herdada: evento do ano)",
+   "previsao": "Onde há fila, o encerramento acompanha a fração de votos depois das 17h, e o pleito com fila se correlaciona menos com os demais",
+   "o_que_os_dados_mostram": "No 1º turno de 2026 o desvio de encerramento por zona tem Spearman +0,954 com a fração de votos depois das 17h (late_share), contra +0,224 em 2022-T2 e +0,410 em 2024-T1; é o pleito menos correlacionado com os outros (+0,30, +0,44, +0,43). A fila explica o 1º turno de 2026, não a persistência entre os demais.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra em todos os pares (CSV do script, refeito): 2022-T2 × 2024-T1 +0,625 (1.946 zonas; 44 no top 5% em ambos, esperado 4,9); 2022-T2 × 2024-T2 +0,708 (217); 2022-T2 × 2026-T1 +0,302; 2024-T1 × 2024-T2 +0,780; 2024-T1 × 2026-T1 +0,441; 2024-T2 × 2026-T1 +0,432. Outras variáveis de processo na mesma tabela: habilitação manual +0,51 (mediana entre anos) e contingência +0,12 (C8-10-A1 e C8-10-A2).",
+ "materialidade": "Variável de processo, sem votos envolvidos. A diferença persistente entre zonas é de 0,7 a 1,0 minuto no horário de encerramento (desvio-padrão entre zonas) em 2022-T2, 2024-T1 e 2024-T2. Os votos depois das 17h do 2º turno de 2026 estão tratados em C8-04-A1 (32.080 no país, 0,72% da margem de 4.430.099).",
+ "o_que_falta": "Orientações dos cartórios eleitorais às mesas sobre o procedimento de encerramento; composição das mesas por local de votação (mesários que se repetem entre eleições); atas das mesas com registro de fila às 17h.",
+ "nao_conferido": "Não refiz o horário de encerramento a partir do BU ou do log: usei close_min dos indicadores por seção já consolidados (2022-T2, 2024-T1, 2024-T2, 2026-T1) e t2_enc_min da base de 2026. Só as 11 UFs dos indicadores entram; as demais não foram testadas. Não testei a repetição de mesários (não há esse dado no repositório). O controle de tamanho usa decis dentro da UF, não uma forma funcional contínua. A parte do registro sobre máquina de carga em 2024-T1 (0 rejeições em 132 testes) não foi refeita.",
+ "altera_publicado": false,
+ "errata": "Correção sugerida no registro e no dossiê A-C8-017 (não em relatório publicado): (1) a coluna P2026b_nacional de close_min é o indicador 'encerrou às 19h ou depois', não minutos; com minutos, os pares com o 2º turno de 2026 são +0,546 (2022-T2), +0,508 (2024-T1), +0,622 (2024-T2) e +0,287 (2026-T1), e a mediana entre anos é +0,53; (2) informar a grandeza: desvio-padrão entre zonas de 0,7 a 1,0 minuto fora do 1º turno de 2026; (3) a hipótese 'urnas e cartórios do mesmo ano repetem a troca' pertence à contingência, não ao encerramento."
+}

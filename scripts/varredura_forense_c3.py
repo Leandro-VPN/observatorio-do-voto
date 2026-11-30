@@ -83,6 +83,7 @@ SECOES_ANOM = {'2022-t2': R / 'anomalias_2t' / 'secoes_2022.parquet', '2026-t2':
 CONTROLE_2022 = R / 'anomalias_2t' / 'controle_2022_logs.parquet'
 C2_14 = REL / 'verificacoes' / 'varredura_forense' / 'C2' / 'C2-14_resumo_por_pleito.csv'
 SECOES_T1T2 = REL / 'verificacoes' / 'virada_1t_2t_2026' / 'secoes_t1_t2.parquet'
+BU_SECOES_2026T1 = ROOT / 'research' / 'varredura_forense' / 'bu' / 'secoes_2026-t1.parquet'  # passada de BUs (C3-06 ajustada)
 
 STEM_2022 = re.compile(r'^o\d{5}-(\d{5})(\d{4})(\d{4})')
 STEM_2024 = re.compile(r'^o\d{5}([a-z]{2})(\d{5})(\d{4})(\d{4})', re.I)
@@ -1028,6 +1029,40 @@ def excesso_abaixo_do_piso(keys: pd.DataFrame, valores: np.ndarray, piso: float,
     return excesso_por_sid(sid, np.asarray(valores, dtype=float), piso, taxa).drop(columns=['minimo', 'mediana'])
 
 
+def ajuste_cedula_e_geracao(por_sec: pd.DataFrame, so_um_cargo: pd.Series) -> tuple[pd.DataFrame, dict]:
+    """Teste do piso de cabine sem a régua única. `so_um_cargo` = eleitores da seção que votaram em um cargo só (pelo BU:
+    maior comparecimento entre os cargos − menor). O tempo de cabine cobre a cédula inteira, então esses eleitores ficam
+    abaixo do piso sem que isso diga nada sobre a seção. Ajuste (conservador: supõe que todos eles estão abaixo do piso):
+      n_aj = n − so_um_cargo;  abaixo_aj = max(n_abaixo − so_um_cargo, 0)
+      taxa = fração abaixo do piso nas seções SEM eleitor de um cargo só, por geração da urna
+      p_aj = P(Binomial(n_aj, taxa) ≥ abaixo_aj);  BH a 5% entre as seções comparáveis.
+    Seção sem BU na base ou com n_aj ≤ 0 fica NOT_COMPARABLE (p_aj vazio)."""
+    from scipy.stats import binom
+    d = por_sec.copy()
+    d['so_um_cargo'] = so_um_cargo.to_numpy()
+    puro = d['so_um_cargo'].eq(0) & d['n'].gt(0)
+    base = d[puro].groupby('geracao').agg(n=('n', 'sum'), n_abaixo=('n_abaixo', 'sum'))
+    taxa_geral = float(d.loc[puro, 'n_abaixo'].sum() / max(d.loc[puro, 'n'].sum(), 1))
+    taxa = (base['n_abaixo'] / base['n']).where(base['n'] >= 10_000)      # geração com pouca base usa a taxa geral
+    d['taxa_base_geracao'] = d['geracao'].map(taxa).fillna(taxa_geral).clip(lower=1e-6)
+    d['n_aj'] = d['n'] - d['so_um_cargo']
+    d['n_abaixo_aj'] = (d['n_abaixo'] - d['so_um_cargo']).clip(lower=0)
+    ok = d['so_um_cargo'].notna() & d['n_aj'].gt(0)
+    d['p_aj'] = np.nan
+    d.loc[ok, 'p_aj'] = binom.sf(d.loc[ok, 'n_abaixo_aj'] - 1, d.loc[ok, 'n_aj'], d.loc[ok, 'taxa_base_geracao'])
+    d['bh_aj_5pct'] = bh_rejeita(d['p_aj'].to_numpy(float))
+    d['comparabilidade_aj'] = np.where(ok, 'ok', 'NOT_COMPARABLE: sem BU na base ou sem atendimento de cédula completa')
+    bh0 = d['bh_5pct'].fillna(False).astype(bool)
+    nums = {'secoes_com_eleitor_de_um_cargo_so': int(d['so_um_cargo'].gt(0).sum()), 'eleitores_de_um_cargo_so': int(d['so_um_cargo'].fillna(0).sum()),
+            'secoes_sem_bu_na_base': int(d['so_um_cargo'].isna().sum()), 'taxa_base_geral_sem_um_cargo_so': taxa_geral,
+            'taxa_base_por_geracao': {str(k): float(v) for k, v in (base['n_abaixo'] / base['n']).items()},
+            'secoes_bh_regua_unica': int(bh0.sum()), 'secoes_bh_ajustado': int(d['bh_aj_5pct'].sum()),
+            'das_bh_regua_unica_continuam_no_ajustado': int((bh0 & d['bh_aj_5pct']).sum()),
+            'novas_no_ajustado': int((~bh0 & d['bh_aj_5pct']).sum()),
+            'atendimentos_abaixo_aj_nas_secoes_bh_ajustado': int(d.loc[d['bh_aj_5pct'], 'n_abaixo_aj'].sum())}
+    return d, nums
+
+
 def c3_06() -> dict:
     """Mínimo físico a partir dos 7,2 M atendimentos (2026-T1, seções da cadência): lidos por grupo de linhas, guardados como
     arrays compactos (sid int64, tempos float32, tipo int8) para caber no limite de memória."""
@@ -1130,7 +1165,20 @@ def c3_06() -> dict:
     soma_bn = por_sec.groupby(['uf', 'municipality', 'zone', 'voting_place'], dropna=False)['pct_branco_nulo_pres_t1'].transform('sum')
     por_sec['pct_bn_vizinhas'] = np.where(por_sec['n_secoes_predio'] >= 3, (soma_bn - por_sec['pct_branco_nulo_pres_t1'])
                                           / (por_sec['n_secoes_predio'] - 1), np.nan)
+    # régua por tamanho de cédula e geração: desconta os eleitores de um cargo só (BU) e usa a taxa de base da geração
+    ajuste = None
+    if BU_SECOES_2026T1.exists():
+        c = con()
+        bu = c.execute("SELECT municipality, zone, section, max(comp_cargos_max - comp_cargos_min) AS so_um_cargo "
+                       "FROM read_parquet(?) WHERE erro IS NULL GROUP BY 1, 2, 3", [str(BU_SECOES_2026T1)]).df()
+        c.close()
+        for col in ('municipality', 'zone', 'section'):
+            bu[col] = bu[col].astype('int64')
+        so = por_sec[['municipality', 'zone', 'section']].merge(bu, on=['municipality', 'zone', 'section'], how='left')['so_um_cargo']
+        por_sec, ajuste = ajuste_cedula_e_geracao(por_sec, so)
     arqs.append(grava_csv(por_sec, 'C3-06_por_secao.csv'))
+    if ajuste is not None:
+        arqs.append(grava_csv(por_sec[por_sec['bh_aj_5pct']].sort_values('p_aj'), 'C3-06_secoes_acima_bh_ajustado.csv'))
     from scipy.stats import spearmanr
     ok_bn = por_sec[['frac_abaixo', 'pct_branco_nulo_pres_t1']].dropna()
     rho = spearmanr(ok_bn['frac_abaixo'], ok_bn['pct_branco_nulo_pres_t1']) if len(ok_bn) > 10 else None
@@ -1168,6 +1216,7 @@ def c3_06() -> dict:
                               'secoes_bh_habilitacao': int(por_sec['hab_bh_5pct'].fillna(False).sum()),
                               'atendimentos_abaixo_do_piso_nas_secoes_bh': int(por_sec.loc[bhm, 'n_abaixo'].sum()),
                               'controle_branco_nulo': controle_bn,
+                              'ajuste_cedula_e_geracao': ajuste if ajuste is not None else 'NOT_COMPARABLE: base de BUs de 2026-t1 ausente',
                               'por_grupo': {g['grupo']: {'secoes': g['secoes'], 'bh_cabine': g['secoes_bh_cabine'],
                                                          'frac_media': g['frac_abaixo_piso_media']} for g in grupos}},
             'arquivos': arqs}
@@ -1362,6 +1411,13 @@ def conta_eventos(eventos_json: str, padroes: tuple[str, ...]) -> dict:
     return out
 
 
+def hora_de_brasilia(instante, desloc_h) -> pd.Series:
+    """Hora do dia (fração) de um instante do relógio da urna, levada para Brasília: hora local + desloc_h. Sem desloc_h
+    (exterior) fica nula — a seção não entra em regra que dependa da hora de Brasília."""
+    t = pd.to_datetime(instante)
+    return (t.dt.hour + t.dt.minute / 60 + pd.to_numeric(desloc_h, errors='coerce')).astype('float64')
+
+
 EVENTOS_C3_08 = ('cancelou o encerramento', 'Encerramento só pode ser solicitado', 'Procedimento de encerramento abortado',
                  'Votação suspensa', 'Urna de contingência', 'Urna ligada')
 
@@ -1370,7 +1426,7 @@ def c3_08() -> dict:
     arqs = []
     p = OUT / 'C3-01_linha_do_tempo_2026-t2.parquet'
     d = pd.read_parquet(p, columns=CHAVE + ['local', 'cenario', 'tem_log', 'troca_urna', 'abertura', 'primeiro_voto', 'ultimo_voto',
-                                           'encerramento', 'recebimento']) if p.exists() else linha_do_tempo('2026-t2')[0]
+                                           'encerramento', 'recebimento', 'desloc_h']) if p.exists() else linha_do_tempo('2026-t2')[0]
     uv = ler_ultimo_voto(['votos_log', 'validos', 'votos_apos_17h', 'votos_apos_19h'])
     d = d.merge(uv.drop_duplicates(CHAVE), on=CHAVE, how='left')
     del uv
@@ -1378,6 +1434,7 @@ def c3_08() -> dict:
         d[col] = d[col].astype('float32')
     d['gap_enc_ultimo'] = minutos(d['ultimo_voto'], d['encerramento'])
     d['primeiro_voto_local_h'] = pd.to_datetime(d['primeiro_voto']).dt.hour + pd.to_datetime(d['primeiro_voto']).dt.minute / 60
+    d['primeiro_voto_bsb_h'], d['abertura_bsb_h'] = hora_de_brasilia(d['primeiro_voto'], d['desloc_h']), hora_de_brasilia(d['abertura'], d['desloc_h'])
     d['min_primeiro_apos_abertura'] = minutos(d['abertura'], d['primeiro_voto'])
     bins = pd.read_parquet(BINS['2026-t2'], columns=CHAVE + ['n_logs', 'contingencia'])
     d = d.merge(bins.drop_duplicates(CHAVE), on=CHAVE, how='left')
@@ -1404,7 +1461,16 @@ def c3_08() -> dict:
                                                        gap_p50=('gap_enc_ultimo', 'median')).reset_index()
     arqs.append(grava_csv(fe_uf, 'C3-08_hora_encerramento_por_uf.csv'))
     longo = d[d['gap_enc_ultimo'] > 120].copy()
-    tardio = d[d['primeiro_voto_local_h'] >= 9].copy()
+    # Corrigido em 30/11/2026 (fechamento do C3-A10): a regra "primeiro voto às 9h ou depois" passa a usar a hora de
+    # Brasília (relógio da urna + desloc_h). A votação abre às 8h de Brasília no país inteiro; pelo relógio local a regra
+    # incluía Fernando de Noronha (abertura normal às 9h locais) e deixava de fora AM, MT, RO e MS, onde 9h de Brasília são
+    # 8h locais. A contagem pelo relógio local continua nos números, para comparação.
+    tardio_local = d[d['primeiro_voto_local_h'] >= 9]
+    tardio = d[d['primeiro_voto_bsb_h'] >= 9].copy()
+    tardio['abertura_ge9h'] = tardio['abertura_bsb_h'] >= 9
+    tardio['troca_ou_contingencia'] = tardio['contingencia'].fillna(False).astype(bool) | tardio['troca_urna'].fillna(False).astype(bool)
+    tardio['classe_c3_08'] = np.where(tardio['abertura_ge9h'], 'abertura às 9h ou depois',
+                                      np.where(tardio['troca_ou_contingencia'], 'troca de urna ou contingência', 'nenhuma das duas'))
     res = d.groupby('faixa_gap', observed=False).agg(
         secoes=('section', 'size'), contingencia_pct=('contingencia', lambda s: 100 * s.fillna(False).mean()),
         n_logs_gt1_pct=('n_logs', lambda s: 100 * (s.fillna(1) > 1).mean()), votos_log_mediana=('votos_log', 'median'),
@@ -1418,8 +1484,9 @@ def c3_08() -> dict:
     tam = longo.groupby(['faixa_tamanho', 'cenario'], observed=False).size().rename('secoes').reset_index()
     arqs.append(grava_csv(tam, 'C3-08_gap_longo_por_tamanho_cenario.csv'))
     arqs.append(grava_csv(longo.sort_values('gap_enc_ultimo', ascending=False), 'C3-08_gap_longo_gt120.csv'))
-    arqs.append(grava_csv(tardio.sort_values('primeiro_voto_local_h', ascending=False), 'C3-08_primeiro_voto_apos_9h_local.csv'))
-    dossie = d[(d['gap_enc_ultimo'] > 300) | (d['primeiro_voto_local_h'] >= 10)].sort_values('gap_enc_ultimo', ascending=False)
+    arqs.append(grava_csv(tardio_local.sort_values('primeiro_voto_local_h', ascending=False), 'C3-08_primeiro_voto_apos_9h_local.csv'))
+    arqs.append(grava_csv(tardio.sort_values('primeiro_voto_bsb_h', ascending=False), 'C3-08_primeiro_voto_apos_9h_brasilia.csv'))
+    dossie = d[(d['gap_enc_ultimo'] > 300) | (d['primeiro_voto_bsb_h'] >= 10)].sort_values('gap_enc_ultimo', ascending=False)
     arqs.append(grava_csv(dossie, 'C3-08_caudas_para_dossie.csv'))
     # controle: vizinhas do mesmo prédio das seções com gap > 120 (resultado)
     pr = d.groupby(['uf', 'municipality', 'zone', 'local'])
@@ -1434,9 +1501,16 @@ def c3_08() -> dict:
                               'gap_gt120_cenario_B': int(longo['cenario'].eq('B').sum()), 'gap_gt120_contingencia': int(longo['contingencia'].fillna(False).sum()),
                               'gap_gt120_votos_log_mediana': float(longo['votos_log'].median()), 'gap_gt120_nos_grupos': int(longo['nos_grupos'].sum()),
                               'gap_gt120_cancelou_encerramento_nos_grupos': int((longo['ev_cancelou_o_encerramento'].fillna(0) > 0).sum()),
-                              'primeiro_voto_ge9h_local': int(len(tardio)), 'primeiro_voto_ge9h_por_uf': tardio['uf'].value_counts().head(10).to_dict(),
+                              'primeiro_voto_ge9h_local': int(len(tardio_local)),
+                              'primeiro_voto_ge9h_local_por_uf': tardio_local['uf'].value_counts().head(10).to_dict(),
+                              'primeiro_voto_ge9h_brasilia': int(len(tardio)), 'primeiro_voto_ge9h_por_uf': tardio['uf'].value_counts().head(10).to_dict(),
+                              'primeiro_voto_ge9h_sem_fuso': int((d['primeiro_voto'].notna() & d['desloc_h'].isna()).sum()),
                               'primeiro_voto_ge9h_contingencia': int(tardio['contingencia'].fillna(False).sum()),
-                              'primeiro_voto_ge9h_abertura_apos_9h': int((pd.to_datetime(tardio['abertura']).dt.hour >= 9).sum()),
+                              'primeiro_voto_ge9h_abertura_apos_9h': int(tardio['abertura_ge9h'].sum()),
+                              'primeiro_voto_ge9h_classes': tardio['classe_c3_08'].value_counts().to_dict(),
+                              'primeiro_voto_ge9h_nenhuma_espera_gt60': int(((tardio['classe_c3_08'] == 'nenhuma das duas')
+                                                                             & (tardio['min_primeiro_apos_abertura'] > 60)).sum()),
+                              'primeiro_voto_ge9h_comparecimento': int(tardio['votos_log'].fillna(0).sum()),
                               'controle_predio_gap_gt120': ctrl, 'dossie': int(len(dossie)),
                               'gap_gt120_por_faixa_encerramento': longo['faixa_encerramento'].value_counts().to_dict(),
                               'encerramento_ge19h_por_uf': d.loc[d['faixa_encerramento'].eq('≥19h'), 'uf'].value_counts().to_dict()},

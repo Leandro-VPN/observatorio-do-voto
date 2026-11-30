@@ -49,6 +49,11 @@ from export_logs_exemplo import pasta_logs  # noqa: E402
 from auditabr.logs import SECTION_LINE, VOTE_LINE, read_log_members, state_machine  # noqa: E402
 
 PARSER_VERSION = 'varredura-logs-1.0.2'
+# Regra de papel dos logs de um pacote (membros_da_secao). 2 = 30/11/2026: a seção do nome do arquivo vale sempre que algum
+# log do pacote a declara, e "0000" deixa de contar como declaração. Só muda o resultado de pacotes com mais de um
+# logd.dat; por isso a versão do parser não muda (os blocos de pacotes com um log só continuam válidos) e a fase
+# `repasse` relê só os pacotes com mais de um log.
+REGRA_PAPEL = 2
 WORK = ROOT / 'research' / 'varredura_forense' / 'logs'
 QUAR = ROOT / 'research' / 'varredura_forense' / 'quarentena'
 EXEMPLOS = ROOT / 'relatorios' / 'logs_exemplo'
@@ -646,14 +651,23 @@ def membros_da_secao(data, dia, section_hint=None):
     # "0000" é a seção da urna de contingência antes de assumir uma seção: não informa nada. Quando o log externo só
     # declara 0000 (contingência que recuperou a MV da urna original), vale a seção do nome do arquivo; auditabr.logs
     # tomava 0 como a seção e descartava o log aninhado da urna original (caso SP 71072/418/73, 2026 T1: 265 votos).
-    declared = {int(s) for d, raw in members if d == 0 for s in SECTION_LINE.findall(raw)} - {0}
-    section = next(iter(declared)) if len(declared) == 1 else section_hint
+    # Regra 2 (30/11/2026, caso ES 57932/9/85 de 2026 T2): o log externo declarava {0, 112}, tirado o 0 sobrava 112 e a
+    # seção do pacote virava 112; o log da própria seção 85 (308 votos = BU) ficava como 'outra_secao' e o da 112 (304
+    # votos) como 'secao'. Agora (a) se algum log do pacote declara a seção do nome do arquivo, é ela que vale; (b) um
+    # log é de outra seção quando declara alguma seção diferente de 0000 e nenhuma delas é a do pacote — declarar
+    # também 0000 não o traz de volta.
+    secoes = [{int(s) for s in SECTION_LINE.findall(raw)} for _, raw in members]
+    declared = set().union(*(s for (d, _), s in zip(members, secoes) if d == 0)) - {0}
+    if section_hint is not None and any(section_hint in s for s in secoes):
+        section = section_hint
+    else:
+        section = next(iter(declared)) if len(declared) == 1 else section_hint
     dia_b = dia.encode()
     best, score = {}, {}
     papel = []
     for idx, (d, raw) in enumerate(members):
-        secs = {int(s) for s in SECTION_LINE.findall(raw)}
-        if section is not None and secs and section not in secs and 0 not in secs:
+        secs = secoes[idx]
+        if section is not None and (secs - {0}) and section not in secs:
             papel.append('outra_secao')
             continue
         papel.append('copia')
@@ -743,27 +757,38 @@ def ufs_do_pleito(pleito):
 
 
 def lista_pacotes(pleito, uf):
-    """Pacotes de log de uma UF: cache em research/varredura_forense/logs/<pleito>/listas/<UF>.csv; sem cache, 2026-t2
-    usa os caminhos de ultimo_voto_por_secao.csv (todas as UFs menos ZZ) e os demais casos leem a pasta da UF uma vez
-    (os.scandir, sem recursão)."""
+    """Pacotes de log de uma UF: cache em research/varredura_forense/logs/<pleito>/listas/<UF>.csv; sem cache, lê a
+    pasta da UF uma vez (os.scandir, sem recursão). Só quando a pasta não existe, 2026-t2 usa os caminhos de
+    ultimo_voto_por_secao.csv. Até 30/11/2026 a lista de 2026-t2 vinha sempre desse CSV, que não tem as seções em que
+    nenhum voto foi lido: RJ 58696/27/139 e SP 64777/393/312 ficaram 'sem pacote de log no HD' com o pacote no HD. As
+    listas em cache feitas assim são completadas por fora_da_lista (fase `repasse`)."""
     cache = WORK / pleito / 'listas' / f'{uf}.csv'
     if cache.exists():
         return pd.read_csv(cache, sep=';', encoding='utf-8-sig')
     rows = []
-    if pleito == '2026-t2' and uf != 'ZZ' and ULTIMO_VOTO.exists():
+    pasta = pasta_logs(pleito, uf)
+    if pasta.is_dir():
+        with os.scandir(pasta) as it:
+            rows = [{'uf': uf, 'path': str(Path(pasta) / e.name), 'bytes': e.stat().st_size} for e in it
+                    if e.is_file() and NOME.match(e.name)]
+    if not rows and pleito == '2026-t2' and uf != 'ZZ' and ULTIMO_VOTO.exists():
         u = pd.read_csv(ULTIMO_VOTO, sep=';', decimal=',', encoding='utf-8-sig', usecols=['uf', 'path'], low_memory=False)
         rows = [{'uf': uf, 'path': p, 'bytes': None} for p in u[u.uf == uf].path.dropna()]
         del u
-    if not rows:
-        pasta = pasta_logs(pleito, uf)
-        if pasta.is_dir():
-            with os.scandir(pasta) as it:
-                rows = [{'uf': uf, 'path': str(Path(pasta) / e.name), 'bytes': e.stat().st_size} for e in it
-                        if e.is_file() and NOME.match(e.name)]
     d = pd.DataFrame(rows, columns=['uf', 'path', 'bytes']).sort_values('path').reset_index(drop=True)
     cache.parent.mkdir(parents=True, exist_ok=True)
     d.to_csv(cache, sep=';', index=False, encoding='utf-8-sig')
     return d
+
+
+def fora_da_lista(pleito, uf):
+    """Pacotes que estão na pasta da UF e não na lista em cache (ver lista_pacotes). Devolve os caminhos, em ordem."""
+    pasta = pasta_logs(pleito, uf)
+    if not pasta.is_dir():
+        return []
+    tem = {Path(str(p)).name.lower() for p in lista_pacotes(pleito, uf).path}
+    with os.scandir(pasta) as it:
+        return sorted(str(Path(pasta) / e.name) for e in it if e.is_file() and NOME.match(e.name) and e.name.lower() not in tem)
 
 
 def chave_bloco(itens):
@@ -892,6 +917,51 @@ def passada(pleito, ufs=None, limite=None, procs=2, min_mb=700):
         resumo['total_pacotes_mapa'] = TOTAL_MAPA[pleito]
     (pasta / f'passada_{"_".join(ufs)[:40]}_{int(time.time())}.json').write_text(json.dumps(resumo, ensure_ascii=False, indent=1), encoding='utf-8')
     print(json.dumps(resumo, ensure_ascii=False), flush=True)
+    return resumo
+
+
+def repasse(pleito, ufs=None, procs=2, min_mb=700):
+    """Relê só o que a correção de 30/11/2026 pode mudar, sem refazer a passada inteira: (a) os pacotes com mais de um
+    logd.dat em logs_<pleito>.parquet, únicos em que a regra de papel (REGRA_PAPEL) altera o resultado; (b) os pacotes
+    da pasta que ficaram fora da lista em cache (fora_da_lista). Grava blocos novos na pasta do pleito; une_blocos fica
+    com a leitura mais nova de cada pacote. Os blocos de (a) não gravam contagem de mensagens: as mensagens desses
+    pacotes já estão contadas nos blocos da passada. Retomável (a chave do bloco inclui a regra). Depois: consolida."""
+    pasta = WORK / pleito
+    logs_pq = WORK / f'logs_{pleito}.parquet'
+    if not logs_pq.exists():
+        raise SystemExit(f'sem {logs_pq}: rode passada e consolida antes')
+    con = _duckdb()
+    filtro = (' AND uf IN (' + ','.join(f"'{u}'" for u in ufs) + ')') if ufs else ''
+    multi = con.execute(f"""SELECT caminho, any_value(uf) FROM read_parquet('{_posix(logs_pq)}') WHERE depth IS NOT NULL{filtro}
+                            GROUP BY 1 HAVING count(*) > 1 ORDER BY 1""").fetchall()
+    fora = []
+    for uf in ufs or ufs_do_pleito(pleito):
+        fl = fora_da_lista(pleito, uf)
+        fora += [(p, uf) for p in fl]
+        if fl:
+            pd.DataFrame({'uf': uf, 'path': fl}).to_csv(pasta / 'listas' / f'{uf}_fora_da_lista.csv', sep=';', index=False, encoding='utf-8-sig')
+    print(pleito, 'pacotes com mais de um log:', len(multi), '| fora da lista:', len(fora), flush=True)
+    blocos = []
+    for itens, com_msgs in ((multi, False), (sorted(fora), True)):
+        for i in range(0, len(itens), BLOCO):
+            b = [(str(p_), u) for p_, u in itens[i:i + BLOCO]]
+            ch = hashlib.sha1((f'regra{REGRA_PAPEL}\n' + '\n'.join(p_ for p_, _ in b)).encode()).hexdigest()[:16]
+            blocos.append((ch, pleito, b, com_msgs))
+    feitos = _blocos_em_cache(pasta)
+    pend = [b for b in blocos if b[0] not in feitos]
+    com_msgs = {b[0]: b[3] for b in blocos}
+    t0, n_pac = time.monotonic(), 0
+    with ProcessPoolExecutor(procs, initializer=prioridade_baixa) as ex:
+        for k, (ch, rows, msgs, seg) in enumerate(_janela(ex, _bloco, [b[:3] for b in pend], procs, min_mb), 1):
+            grava_bloco(pasta, ch, rows, msgs if com_msgs[ch] else [], seg, pleito)
+            n_pac += len({r['caminho'] for r in rows})
+            if k % 5 == 0 or k == len(pend):
+                print(f'{k}/{len(pend)} blocos | {n_pac} pacotes | {(time.monotonic() - t0) / 60:.1f} min', flush=True)
+    resumo = {'pleito': pleito, 'ufs': ufs, 'regra_papel': REGRA_PAPEL, 'pacotes_com_mais_de_um_log': len(multi), 'pacotes_fora_da_lista': len(fora),
+              'fora_da_lista': [p_ for p_, _ in fora][:200], 'blocos': len(blocos), 'blocos_lidos_agora': len(pend), 'pacotes_lidos_agora': n_pac,
+              'segundos_parede': round(time.monotonic() - t0, 1), 'at': datetime.now().isoformat(timespec='seconds')}
+    (pasta / f'repasse_regra{REGRA_PAPEL}_{int(time.time())}.json').write_text(json.dumps(resumo, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(json.dumps({k: v for k, v in resumo.items() if k != 'fora_da_lista'}, ensure_ascii=False), flush=True)
     return resumo
 
 
@@ -1141,7 +1211,7 @@ def catalogo_exemplos(pleito, grava=True):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('fase', choices=['passada', 'consolida', 'catalogo'])
+    ap.add_argument('fase', choices=['passada', 'repasse', 'consolida', 'catalogo'])
     ap.add_argument('pleito', choices=PLEITOS)
     ap.add_argument('--ufs', default=None, help='lista separada por vírgula, ex. AC,AL')
     ap.add_argument('--limite', type=int, default=None, help='só os N primeiros pacotes (teste)')
@@ -1152,6 +1222,8 @@ def main():
     ufs = [u.strip().upper() for u in a.ufs.split(',')] if a.ufs else None
     if a.fase == 'passada':
         passada(a.pleito, ufs, a.limite, a.procs, a.min_livre_mb)
+    elif a.fase == 'repasse':
+        repasse(a.pleito, ufs, a.procs, a.min_livre_mb)
     elif a.fase == 'consolida':
         consolida(a.pleito, ufs)
     else:

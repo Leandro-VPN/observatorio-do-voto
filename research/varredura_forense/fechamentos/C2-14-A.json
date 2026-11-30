@@ -1,0 +1,59 @@
+{
+ "id_sugerido": "C2-14-A",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refeito por caminho independente: assinado_em do manifesto (research/integridade/resultado, resultado_t2_demais_ufs e resultado_local_demais_ufs) junto pelo nome do pacote (stem) a data_hora_emissao e data_hora_encerramento do BU decodificado (research/varredura_forense/bu/secoes_<pleito>.parquet). O script usa relatorios/verificacoes/relogio_por_secao.parquet. Os dois carimbos vêm do relógio da urna, em hora local, e a comparação não mistura fuso. Nas mesmas UFs do script: 1.520.308 urnas comparáveis (o script tem 1.485.885 porque deixa fora a BA de 2022-t2), 0 assinaturas antes da emissão do BU, 1 antes do encerramento. Bateu. Mediana da assinatura após a emissão: 2,42 min (2022-t1), 1,72 (2022-t2) e 1,20 (2026-t1), iguais ao script. No país, seis pleitos, 2.517.662 urnas comparáveis, também 0 antes da emissão e 1 antes do encerramento. Com o BU decodificado também dá para medir 2024-t1, 2024-t2 e 2026-t2 contra a emissão, que o script não tinha (mediana 0,95, 0,67 e 0,80 min; 0 inversões). A única assinatura antes do encerramento é de CE, São Benedito (15474), zona 22, seção 231, 2022-t2, urna UE2009. O relógio da urna voltou de 30/10/2022 para 01/01/2009 entre o encerramento (17:00:41) e a emissão do BU (01/01/2009 00:16:19). A assinatura (00:18:19) ficou 2,0 min depois da emissão no mesmo relógio. Não é inversão de ordem. As assinaturas tardias (> 60 min) seguem sem causa confirmada, por isso o status não muda.",
+ "reproducao": {
+  "numero_principal": "1.485.885 urnas comparáveis (2022-t1, 2022-t2, 2026-t1, 2026-t2), 0 assinaturas antes da emissão, 1 antes do encerramento; mediana 1,2 a 2,4 min após a emissão",
+  "refeito": "Mesmas UFs do script (11; 14 em 2026-t2): 366.726 + 366.728 + 384.985 + 401.869 = 1.520.308 comparáveis; 0 antes da emissão; 1 antes do encerramento. País, seis pleitos: 471.908 (2022-t1), 471.984 (2022-t2), 478.025 (2024-t1), 97.391 (2024-t2), 499.176 (2026-t1), 499.178 (2026-t2) = 2.517.662; 0 antes da emissão; 1 antes do encerramento (a mesma urna). Medianas após a emissão (país): 2,37; 1,70; 0,95; 0,67; 1,18; 0,80 min; p99 de 2,7 a 6,6 min. A diferença 1.520.308 − 1.485.885 = 34.423 vem de 2022-t2: o script não tinha relógio do BU para a BA (34.431 não comparáveis) e eu uso o BU decodificado.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2). Integridade: urna, assinado_em (AAAAMMDDTHHMMSS), cert_emissor; uma linha por urna (drop_duplicates por urna). BU: stem, uf, municipality, zone, section, data_hora_emissao, data_hora_encerramento. LEFT JOIN integridade → BU por urna = stem; minutos = assinado_em − data_hora_emissao e assinado_em − data_hora_encerramento (TRY_STRPTIME '%Y%m%dT%H%M%S'). A urna de exceção foi conferida em logs_2022-t2.parquet (retrocessos, maior_retrocesso_s, primeira_linha, ultima_linha, dias, encerramento_confirmado, votos_dia, modelo_urna, serial), em secoes_2022-t2.parquet (data_hora_carga, cronologia_dif, comp_cargos_max), na integridade (log/bu/rdv_assinatura_ok) e em relogio_por_secao.parquet. Scripts em %TEMP%\\fech_c2c\\c214_a.py e c214_b.py."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Fuso misturado entre a assinatura e o BU",
+   "teste": "Conferir a origem dos carimbos",
+   "resultado": "assinado_em e as datas do BU são do relógio da urna, em hora local: a comparação com a emissão e com o encerramento não mistura fuso. A comparação 'assinou depois de recebido' do script mistura: recebido_tse é a hora do servidor do TSE, de outro relógio. Por isso Fernando de Noronha (UTC−2) aparece como assinado depois do recebimento. Não refiz essa parte."
+  },
+  {
+   "hipotese": "A 1 assinatura antes do encerramento é inversão real de ordem",
+   "teste": "Ver o log, o BU e a integridade da urna CE 15474/22/231 (o00407-1547400220231), 2022-t2",
+   "resultado": "Não é inversão. data_hora_emissao do BU = 01/01/2009 00:16:19 e assinado_em = 01/01/2009 00:18:19: 2,0 min depois da emissão, no mesmo relógio. O encerramento (30/10/2022 17:00:41) é igual no BU e no log (encerramento_confirmado). O log (UE2009, serial 67305985, 9.568 linhas) tem 1 retrocesso de 436.381.209 s, cerca de 13,8 anos. A última linha é de 01/01/2009 00:17:16 e os dias incluem 2009-01-01. Não há retrocesso dentro do dia do pleito (retrocessos_dia = 0) nem marca de geração do BU no dia 30/10 (bu_arquivo nulo), porque o BU foi gerado com o relógio em 2009. Votos do log = 255 = comparecimento do BU. Assinaturas do log, do RDV e do BU verificadas (cadeia AC URNA ok). O BU decodificado já marca a cronologia como 'encerramento>emissao'. No 1º turno a mesma urna não tem retrocesso. O relógio da urna foi reiniciado depois do encerramento."
+  },
+  {
+   "hipotese": "Seções sem campo escondem inversões",
+   "teste": "Contar urnas sem BU casado, sem assinado_em ou sem data do BU",
+   "resultado": "No país, 21 urnas da integridade ficam fora por não terem assinado_em nem BU casado (10, 8, 0, 1, 2 e 0 por pleito). Entre as urnas casadas, emissão e encerramento do BU nunca faltam. No script ficam fora 34.443 urnas (34.431 da BA de 2022-t2) e todo o ano de 2024, por falta de relógio do BU em relogio_por_secao."
+  },
+  {
+   "hipotese": "Referência diferente em 2026-t2 (o script mede contra o encerramento porque relogio_por_secao não tem emissão)",
+   "teste": "Medir 2026-t2 contra a emissão do BU decodificado",
+   "resultado": "0 antes da emissão em 499.178 urnas, mediana 0,80 min. Acima de 60 min após a emissão: 177 urnas nas 14 UFs do script (184 no país); o script conta 590 acima de 60 min após o encerramento. A maior parte das 590 vem de emissão do BU mais de 60 min depois do encerramento, não de assinatura demorada."
+  },
+  {
+   "hipotese": "Assinatura fora do dia do pleito",
+   "teste": "Contar assinado_em com data diferente do pleito em todas as fontes da integridade",
+   "resultado": "15 urnas assinadas em 03/10/2022 (2022-t1, encerramentos de madrugada; o script conta 12 nas 11 UFs), 1 em 2009 (2022-t2, a urna acima), 1 em 07/10/2024 (2024-t1). 0 em 2024-t2, 2026-t1 e 2026-t2."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "A urna assina o manifesto depois de emitir o BU, sempre",
+   "previsao": "0 assinaturas antes da emissão em todos os pleitos e UFs, inclusive nos que o script não mediu (2024, BA 2022-t2, 2026-t2 contra a emissão)",
+   "o_que_os_dados_mostram": "0 em 2.517.662 urnas; a única exceção contra o encerramento é um relógio reiniciado entre o encerramento e a emissão, e nela a assinatura vem 2 min depois da emissão.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Assinaturas > 60 min após a emissão: mídia de resultado regenerada ou assinada depois de falha de transmissão",
+   "previsao": "As urnas tardias teriam registro de transmissão/recuperação tardia ou BU gerado por RED",
+   "o_que_os_dados_mostram": "Não refiz o cruzamento com CEFT/RED do script (RED em 65/25/22 urnas tardias nas 11 UFs). Contagem refeita contra a emissão: 221 (2022-t1, 11 UFs), 122 (2022-t2, com BA), 66 (2024-t1), 8 (2024-t2), 111 (2026-t1), 177 (2026-t2, 14 UFs). Compatível, mas sem confirmação: falta o registro de transmissão por urna.",
+   "sustenta": true
+  }
+ ],
+ "controles": "Seis pleitos, país inteiro (o script mede 4 pleitos em 11/14 UFs): 0 assinaturas antes da emissão; medianas de 0,67 a 2,37 min após a emissão; a única exceção contra o encerramento é a mesma urna nas duas escalas.",
+ "materialidade": "Nenhum voto envolvido: é ordem de carimbos de tempo. Na urna de exceção, votos do log = BU = 255 e as assinaturas verificam. Não se compara com margem.",
+ "o_que_falta": "Registro de transmissão/recuperação por urna (TSE) para as assinaturas tardias. Para a urna CE 15474/22/231 de 2022-t2, a ata da seção ou o registro de ocorrência explicaria por que o relógio foi reiniciado (substituição de bateria ou desligamento depois do encerramento).",
+ "nao_conferido": "Não abri o pacote da urna CE 15474/22/231: o instante e a causa do reinício do relógio (religamento em 01/01/2009, bateria) não foram lidos linha a linha; o fechamento se apoia nas colunas da passada. Não refiz as 58 'assinadas depois de recebidas' (comparação que mistura o relógio da urna com o do TSE) nem o cruzamento das tardias com CEFT/RED/troca de urna. A diferença para o script fica toda em 2022-t2 (366.728 × 332.305 = 34.423 = 34.431 não comparáveis do script − 8 urnas sem BU casado); não conferi urna a urna que as 34.423 são as da BA.",
+ "altera_publicado": false,
+ "errata": "Sugestão de nota no registro: (1) a '1 assinatura antes do encerramento' é a urna CE 15474/22/231 (2022-t2, UE2009), com o relógio reiniciado para 01/01/2009 entre o encerramento e a emissão do BU; contra a emissão a assinatura vem 2 min depois e não há inversão. (2) Em 2026-t2 o script mede contra o encerramento, não contra a emissão: '0 antes da emissão' só foi testado ali por este fechamento (0 em 499.178), e as 590 tardias contra o encerramento são 177 contra a emissão. (3) Com o BU decodificado, 2024-t1 e 2024-t2 deixam de ser NOT_COMPARABLE: 0 inversões em 575.416 urnas."
+}

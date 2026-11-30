@@ -177,13 +177,18 @@ def _str(v):
 
 
 def parse_manifest(raw):
-    """dict: blocks=[{user, when, entries:{nome:(hash, sig)}}], cert_der."""
+    """dict: blocks=[{user, when, entries:{nome:(hash, sig)}, entradas_ilegiveis}], cert_der.
+    Corrigido em 30/11/2026 (fechamento do C1-A06): cada entrada da lista e lida por si. Antes um unico try/except
+    envolvia a lista inteira e a primeira entrada fora do formato fazia as seguintes sumirem sem aviso (um manifesto
+    normal tem o log na 11a posicao; a leitura parava com 5 entradas). As que nao puderem ser lidas ficam contadas
+    em entradas_ilegiveis."""
     top = tree(raw)[0][2]
     blocks = []
     for c, n, v in top:
         if not isinstance(v, list):
             continue
         user = None; when = None; entries = {}
+        ruins = 0
         for c2, n2, v2 in v:
             if n2 == 27 and isinstance(v2, (bytes, bytearray)) and when is None and len(v2) == 15:
                 when = _str(v2)
@@ -195,17 +200,22 @@ def parse_manifest(raw):
             if c2 == 0 and n2 == 4 and isinstance(v2, list):
                 try:
                     lst = v2[0][2][0][2]
-                    for e in lst:
+                except Exception:
+                    continue
+                for e in lst if isinstance(lst, list) else []:
+                    try:
                         name = _str(e[2][0][2]); trip = e[2][1][2]
                         h = trip[1][2]; s = trip[2][2]
                         if isinstance(s, list):  # ECDSA DER decodificado pelo tree: SEQ{r,s}
                             seq = s[0][2]
                             s = (int.from_bytes(seq[0][2], 'big'), int.from_bytes(seq[1][2], 'big'))
+                        if name is None:
+                            raise ValueError('entrada sem nome')
                         entries[name] = (bytes(h), s)
-                except Exception:
-                    pass
+                    except Exception:
+                        ruins += 1
         if user is not None:
-            blocks.append({'user': user, 'when': when, 'entries': entries})
+            blocks.append({'user': user, 'when': when, 'entries': entries, 'entradas_ilegiveis': ruins})
     return {'blocks': blocks, 'cert_der': _find_cert_der(raw)}
 
 
@@ -261,6 +271,8 @@ def check_urn(manifest_raw, files):
             if suffix_of(k):
                 sw_by_type[suffix_of(k)] = v[0]
     r['n_arquivos_manifesto'] = len(hw['entries'])
+    if hw.get('entradas_ilegiveis'):          # so aparece quando ha entrada fora do formato (nao muda as saidas normais)
+        r['entradas_ilegiveis_manifesto'] = hw['entradas_ilegiveis']
     for t, data in files.items():
         if data is None:
             continue

@@ -277,17 +277,47 @@ def efeito_dentro_predio(df, desfecho, atributo, predio='voting_place', zona='zo
     rng = np.random.default_rng(seed)
     real = {'bruto': estat_entre_grupos(y, a_code), 'ef_zona': estat_entre_grupos(y_z, a_code), 'ef_predio': estat_entre_grupos(y_p, a_code)}
     perms = {k: np.empty(n_perm) for k in real}
+    # segundo nulo, so para o efeito fixo de predio: permuta o atributo entre secoes do MESMO predio (teste condicional sob
+    # efeito fixo de predio; preserva quantas secoes de cada nivel ha em cada predio). Nesta estatistica (soma de quadrados
+    # entre niveis do desfecho centrado no predio) o nulo da zona e CONSERVADOR: ao espalhar o atributo, todas as secoes
+    # passam a somar ruido por nivel, enquanto no dado real so os predios com mais de um nivel contribuem. Medido em
+    # 27/11/2026: 52 testes acima do limiar com o nulo da zona, 77 com o do predio. (No coeficiente de regressao de
+    # c8_03_turno_controle e o contrario: la o nulo da zona e otimista.) Gerador separado: nao altera a sequencia da zona.
+    rng_p = np.random.default_rng(seed + 1)
+    perms_predio = np.empty(n_perm)
     for i in range(n_perm):
         ap = permuta_dentro(a_code, z_code, rng)
         perms['bruto'][i] = estat_entre_grupos(y, ap)
         perms['ef_zona'][i] = estat_entre_grupos(y_z, ap)
         perms['ef_predio'][i] = estat_entre_grupos(y_p, ap)
+        perms_predio[i] = estat_entre_grupos(y_p, permuta_dentro(a_code, p_code, rng_p))
     res = {'n': int(len(d)), 'niveis': int(len(a_idx)), 'graus': int(len(a_idx)) - 1, 'predios': int(len(pa)), 'predios_mistos': predios_mistos,
            'secoes_em_predios_mistos': secoes_mistas, 'status': 'feita'}
     for k in real:
         res[f'estat_{k}'] = real[k]
         res[f'p_perm_{k}'] = float((np.sum(perms[k] >= real[k]) + 1) / (n_perm + 1))
         res[f'perm_p95_{k}'] = float(np.quantile(perms[k], 0.95))
+    res['p_perm_no_predio_ef_predio'] = float((np.sum(perms_predio >= real['ef_predio']) + 1) / (n_perm + 1))
+    res['perm_no_predio_p95_ef_predio'] = float(np.quantile(perms_predio, 0.95))
+    # terceira estatistica (30/11/2026), para o defeito de potencia apontado nos fechamentos de C8-02 e C8-03: a soma de
+    # quadrados acima inclui as secoes dos predios com um unico nivel do atributo, que nao informam nada sobre o efeito
+    # dentro do predio e so somam ruido as medias por nivel (um efeito real em poucos predios mistos fica diluido). Aqui a
+    # mesma soma de quadrados e calculada so nas secoes dos predios mistos, contra a permutacao do atributo dentro do
+    # predio. As duas estatisticas anteriores ficam como estavam, para comparacao.
+    mist = pa.reindex(p_code).to_numpy() > 1
+    res.update({'niveis_em_predios_mistos': 0, 'estat_ef_predio_mistos': np.nan, 'p_perm_mistos': np.nan, 'perm_p95_mistos': np.nan})
+    if mist.sum() >= 10:
+        a_m, a_m_idx = pd.factorize(a_code[mist])
+        p_m = pd.factorize(p_code[mist])[0]
+        y_m = y_p[mist]
+        res['niveis_em_predios_mistos'] = int(len(a_m_idx))
+        if len(a_m_idx) >= 2 and y_m.var() > 0:
+            rng_m = np.random.default_rng(seed + 2)
+            real_m = estat_entre_grupos(y_m, a_m)
+            perms_m = np.array([estat_entre_grupos(y_m, permuta_dentro(a_m, p_m, rng_m)) for _ in range(n_perm)])
+            res['estat_ef_predio_mistos'] = real_m
+            res['p_perm_mistos'] = float((np.sum(perms_m >= real_m) + 1) / (n_perm + 1))
+            res['perm_p95_mistos'] = float(np.quantile(perms_m, 0.95))
     # tabela por nivel: media do desfecho demeaned por predio, erro-padrao, t
     n = np.bincount(a_code, minlength=len(a_idx))
     m_p = np.bincount(a_code, weights=y_p, minlength=len(a_idx)) / np.where(n > 0, n, 1)
@@ -303,24 +333,28 @@ def efeito_dentro_predio(df, desfecho, atributo, predio='voting_place', zona='zo
 def autocorrelacao_serie(df, desfecho, serie, zona='zona_id', predio='voting_place', n_perm=N_PERM, seed=SEED, janela=JANELA_SERIE):
     """Dentro de cada zona, ordena as secoes pelo numero de serie e mede (a) correlacao de 1a ordem do desfecho
     (demeaned por predio) entre vizinhas de serie em predios DIFERENTES e (b) variancia das medias de janelas de
-    `janela` series consecutivas; nulo = embaralhar a ordem das series dentro da zona."""
+    `janela` series consecutivas; nulo = embaralhar a ordem das series dentro da zona.
+    Corrigido em 30/11/2026 (fechamento do C8-09-A1): a permutacao leva a secao inteira (desfecho E predio) e a mascara de
+    "predios diferentes" e refeita na ordem permutada. Antes so o desfecho era permutado e a mascara ficava presa as
+    posicoes reais; como o desfecho e centrado no predio (secoes do mesmo predio tem residuos negativamente correlacionados),
+    pares do mesmo predio caiam em posicoes marcadas como "predios diferentes" e o nulo ficava centrado abaixo de zero."""
     d = df.dropna(subset=[desfecho, serie, zona, predio]).copy()
     d = d.sort_values([zona, serie]).reset_index(drop=True)
     p_code, _ = pd.factorize(d[predio])
     z_code, _ = pd.factorize(d[zona])
     y = demean_por(d[desfecho].to_numpy(float), p_code)
     rng = np.random.default_rng(seed)
+    pos = np.arange(len(y))
 
-    def estat(yy):
+    def estat(yy, pp):
         a, b = yy[:-1], yy[1:]
         mesma_zona = z_code[:-1] == z_code[1:]
-        outro_predio = p_code[:-1] != p_code[1:]
+        outro_predio = pp[:-1] != pp[1:]
         m = mesma_zona & outro_predio
         if m.sum() < 10:
             return np.nan, np.nan
         rho = float(np.corrcoef(a[m], b[m])[0, 1])
         # janelas de `janela` series consecutivas dentro da zona
-        pos = np.arange(len(yy))
         inicio = np.r_[0, np.flatnonzero(np.diff(z_code)) + 1]
         rel = pos - np.repeat(inicio, np.diff(np.r_[inicio, len(yy)]))
         jan = z_code * 100000 + rel // janela
@@ -331,15 +365,17 @@ def autocorrelacao_serie(df, desfecho, serie, zona='zona_id', predio='voting_pla
         var_jan = float(np.var(s[cheia] / janela)) if cheia.sum() > 5 else np.nan
         return rho, var_jan
 
-    rho, vj = estat(y)
+    rho, vj = estat(y, p_code)
     rhos, vjs = np.empty(n_perm), np.empty(n_perm)
     for i in range(n_perm):
-        yp = permuta_dentro(y, z_code, rng)
-        rhos[i], vjs[i] = estat(yp)
-    return {'n': int(len(d)), 'rho_lag1_outro_predio': rho, 'rho_perm_media': float(np.nanmean(rhos)),
+        ordem = permuta_dentro(pos, z_code, rng)      # as secoes da zona em outra ordem: desfecho e predio andam juntos
+        rhos[i], vjs[i] = estat(y[ordem], p_code[ordem])
+    centro = float(np.nanmean(rhos))
+    return {'n': int(len(d)), 'rho_lag1_outro_predio': rho, 'rho_perm_media': centro,
             'rho_perm_p975': float(np.nanquantile(rhos, 0.975)), 'rho_perm_p025': float(np.nanquantile(rhos, 0.025)),
-            'p_perm_rho': float((np.sum(np.abs(rhos) >= abs(rho)) + 1) / (n_perm + 1)) if np.isfinite(rho) else np.nan,
-            'var_janelas': vj, 'var_janelas_perm_p95': float(np.nanquantile(vjs, 0.95)),
+            # bilateral em torno do centro do nulo (com o nulo corrigido o centro fica em ~0)
+            'p_perm_rho': float((np.nansum(np.abs(rhos - centro) >= abs(rho - centro)) + 1) / (n_perm + 1)) if np.isfinite(rho) else np.nan,
+            'var_janelas': vj, 'var_janelas_perm_p95': float(np.nanquantile(vjs, 0.95)) if np.isfinite(vjs).any() else np.nan,
             'p_perm_var_janelas': float((np.sum(vjs >= vj) + 1) / (n_perm + 1)) if np.isfinite(vj) else np.nan,
             'janela': janela, 'n_perm': n_perm}
 
@@ -718,9 +754,16 @@ def roda_c8_02(resumo, achados, cache):
     arqs.append(csv_out('C8-02_tecnico_vs_geografia_resumo.csv', rr))
     arqs.append(csv_out('C8-02_geracao_por_nivel.csv', pd.concat(niveis, ignore_index=True)))
     rr['bh_5pct'] = bh(rr['p_perm_ef_predio'].to_numpy(float))
+    rr['bh_mistos_5pct'] = bh(rr['p_perm_mistos'].to_numpy(float))
     rr.to_csv(arqs[0], **CSV)
     nums['testes'] = int((rr.status == 'feita').sum())
     nums['bh_5pct_rejeicoes_ef_predio'] = int(rr['bh_5pct'].sum())
+    # estatistica so com os predios mistos (30/11/2026): a que tem potencia para o efeito dentro do predio
+    nums['testes_predios_mistos'] = int(rr['p_perm_mistos'].notna().sum())
+    nums['bh_mistos_5pct_rejeicoes'] = int(rr['bh_mistos_5pct'].sum())
+    nums['bh_mistos_5pct_lista'] = [f'{x.pleito} {x.desfecho}/{x.atributo} p {x.p_perm_mistos:.4f}' for x in rr[rr['bh_mistos_5pct']].itertuples()]
+    nums['resultado_predios_mistos'] = {f'{x.pleito} {x.desfecho}/{x.atributo}': round(float(x.p_perm_mistos), 4) for x in rr.itertuples()
+                                        if x.desfecho in ('res_pp_M1', 'share_a') and np.isfinite(x.p_perm_mistos)}
     nums['p_perm_ef_predio_lt_005'] = int((rr['p_perm_ef_predio'] < 0.05).sum())
     _rec(resumo, 'C8-02', 'feita', nums, arqs)
     t_all = pd.concat(niveis, ignore_index=True)
@@ -753,7 +796,9 @@ def roda_c8_02(resumo, achados, cache):
         + ' | ef. zona: ' + '; '.join(f'{x.pleito} {x.desfecho} estat {x.estat_ef_zona:.0f} ({x.graus} gl, p {x.p_perm_ef_zona:.3f}); ef. predio p {x.p_perm_ef_predio:.3f}'
                                       for x in zz.itertuples()),
         float(zz['estat_ef_zona'].max()) if len(zz) else 0.0, 0, 0, 'desfecho de processo: sem materialidade direta em votos',
-        'mesmo desenho nos tres pleitos; dentro do predio (poucos predios mistos) a diferenca desaparece, ou seja, segue o predio',
+        # corrigido em 30/11/2026 (fechamento do C8-02-A2): o texto dizia que dentro do predio a diferenca desaparecia
+        'mesmo desenho nos tres pleitos; com efeito fixo de predio a diferenca na habilitacao manual continua (+4,6 p.p. em 2022-t2 e '
+        '+2,9 p.p. em 2026-t1, medida no fechamento): segue a urna, nao o predio',
         '2022 T2 e 2026 T1 com o mesmo sinal; persistencia por zona ja documentada (multiano)',
         ['urnas antigas (leitor biometrico antigo) falham mais e pedem mais liberacao manual', 'urnas antigas alocadas a predios com outro perfil de eleitor (rural, idoso)',
          'contingencia: a urna registrada na secao e a substituta (reserva), o que liga geracao e contingencia mecanicamente'],
@@ -919,6 +964,8 @@ def roda_c8_03(resumo, achados, cache):
         gc.collect()
     rr = pd.concat(resumos, ignore_index=True)
     rr['bh_predio_5pct'] = bh(rr['p_perm_ef_predio'].to_numpy(float))
+    rr['bh_no_predio_5pct'] = bh(rr['p_perm_no_predio_ef_predio'].to_numpy(float))
+    rr['bh_mistos_5pct'] = bh(rr['p_perm_mistos'].to_numpy(float))
     arqs.append(csv_out('C8-03_ceft_maquina_carga_resumo.csv', rr))
     nv = pd.concat([t for t in niveis if len(t)], ignore_index=True) if any(len(t) for t in niveis) else pd.DataFrame()
     if len(nv):
@@ -926,6 +973,15 @@ def roda_c8_03(resumo, achados, cache):
         arqs.append(csv_out('C8-03_maquinas_t_dentro_predio.csv', nv[nv['secoes'] >= 20].head(500)))
         nums['maquinas_abs_t_ge_4'] = int(((nv['t_ef_predio'].abs() >= 4) & (nv['secoes'] >= 20)).sum())
     nums['bh_predio_5pct_rejeicoes'] = int(rr['bh_predio_5pct'].sum())
+    nums['bh_nulo_no_predio_5pct_rejeicoes'] = int(rr['bh_no_predio_5pct'].sum())
+    nums['bh_nulo_no_predio_por_familia'] = {f'{a} x {d_}': int(n_) for (a, d_), n_ in
+                                             rr[rr['bh_no_predio_5pct']].groupby(['atributo', 'desfecho']).size().items()}
+    # estatistica so com os predios mistos (30/11/2026)
+    nums['testes_predios_mistos'] = int(rr['p_perm_mistos'].notna().sum())
+    nums['bh_mistos_5pct_rejeicoes'] = int(rr['bh_mistos_5pct'].sum())
+    nums['bh_mistos_por_familia'] = {f'{a} x {d_}': int(n_) for (a, d_), n_ in
+                                     rr[rr['bh_mistos_5pct']].groupby(['atributo', 'desfecho']).size().items()}
+    nums['bh_mistos_e_no_predio_em_comum'] = int((rr['bh_mistos_5pct'] & rr['bh_no_predio_5pct']).sum())
     _rec(resumo, 'C8-03', 'feita', nums, arqs)
     roda_c8_03c(resumo, achados, cache)
     del con
@@ -934,7 +990,10 @@ def roda_c8_03(resumo, achados, cache):
 def c8_03_turno_controle(d, n_perm=N_PERM, seed=SEED):
     """Turno da carga (manha/tarde, urna esperada) x desfecho `y` dentro do predio, com e sem controle da ordem da secao no
     predio (rank percentual) e do tamanho (log aptos). Coeficiente parcial de 'manha' por MQO sobre variaveis demeaned por
-    predio; p por permutacao de 'manha' dentro da zona (o controle e refeito em cada permutacao)."""
+    predio; p por permutacao de 'manha' dentro da zona (o controle e refeito em cada permutacao) e, em p_perm_no_predio_*,
+    por permutacao dentro do predio. Para este coeficiente o nulo da zona e otimista: a carga e agrupada por predio e a
+    permutacao na zona cria predios com os dois turnos que nao existem nos dados; isso aumenta a variacao de 'manha' dentro
+    do predio e estreita o nulo do coeficiente. O achado usa o nulo do predio."""
     x = d.dropna(subset=['y', 'manha', 'predio_id', 'zona_id']).reset_index(drop=True)
     p_code = pd.factorize(x['predio_id'])[0]
     z_code = pd.factorize(x['zona_id'])[0]
@@ -953,10 +1012,18 @@ def c8_03_turno_controle(d, n_perm=N_PERM, seed=SEED):
     so, parc, b_rank = coefs(m0)
     rng = np.random.default_rng(seed)
     perm = np.array([coefs(permuta_dentro(m0, z_code, rng))[:2] for _ in range(n_perm)])
+    # nulo que preserva o agrupamento da carga por predio: permuta 'manha' so entre secoes do mesmo predio (gerador separado)
+    rng_p = np.random.default_rng(seed + 1)
+    perm_p = np.array([coefs(permuta_dentro(m0, p_code, rng_p))[:2] for _ in range(n_perm)])
+    pa = pd.DataFrame({'p': p_code, 'm': m0}).groupby('p')['m'].agg(['min', 'max', 'size'])
+    misto = pa['min'] != pa['max']
     return {'n': int(len(x)), 'coef_manha_pp': so, 'coef_manha_controle_ordem_tamanho_pp': parc, 'coef_rank_ordem_pp': b_rank,
             'corr_manha_rank': float(np.corrcoef(demean_por(m0, p_code), ctrl[:, 0])[0, 1]),
+            'predios_com_os_dois_turnos': int(misto.sum()), 'secoes_nesses_predios': int(pa.loc[misto, 'size'].sum()),
             'p_perm_so': float((np.sum(np.abs(perm[:, 0]) >= abs(so)) + 1) / (n_perm + 1)),
-            'p_perm_controle': float((np.sum(np.abs(perm[:, 1]) >= abs(parc)) + 1) / (n_perm + 1)), 'n_perm': n_perm}
+            'p_perm_controle': float((np.sum(np.abs(perm[:, 1]) >= abs(parc)) + 1) / (n_perm + 1)),
+            'p_perm_no_predio_so': float((np.sum(np.abs(perm_p[:, 0]) >= abs(so)) + 1) / (n_perm + 1)),
+            'p_perm_no_predio_controle': float((np.sum(np.abs(perm_p[:, 1]) >= abs(parc)) + 1) / (n_perm + 1)), 'n_perm': n_perm}
 
 
 def roda_c8_03c(resumo, achados, cache):
@@ -994,11 +1061,14 @@ def roda_c8_03c(resumo, achados, cache):
         gc.collect()
     tc = pd.DataFrame(linhas).sort_values(['desfecho', 'uf', 'pleito'])
     tc['bh_controle'] = bh(tc['p_perm_controle'].to_numpy(float))
+    tc['bh_controle_no_predio'] = bh(tc['p_perm_no_predio_controle'].to_numpy(float))
     p_tc = csv_out('C8-03_turno_carga_controle_ordem_secao.csv', tc)
     rec = resumo.get('C8-03', {'status': 'feita', 'motivo': '', 'numeros_chave': {}, 'arquivos': []})
     rec['numeros_chave']['turno_controle_ordem'] = {f'{r.pleito} {r.uf} {r.desfecho}': {
         'coef_pp': round(r.coef_manha_pp, 3), 'coef_controle_pp': round(r.coef_manha_controle_ordem_tamanho_pp, 3),
-        'p_controle': round(r.p_perm_controle, 4), 'bh_original': bool(r.bh_original), 'bh_controle': bool(r.bh_controle)} for r in tc.itertuples()}
+        'p_controle': round(r.p_perm_controle, 4), 'p_controle_no_predio': round(r.p_perm_no_predio_controle, 4),
+        'bh_original': bool(r.bh_original), 'bh_controle': bool(r.bh_controle), 'bh_controle_no_predio': bool(r.bh_controle_no_predio)}
+        for r in tc.itertuples()}
     if p_tc not in rec['arquivos']:
         rec['arquivos'].append(p_tc)
     resumo['C8-03'] = rec
@@ -1039,24 +1109,28 @@ def roda_c8_03c(resumo, achados, cache):
          'cartorios que carregam tarde tambem trocam mais urnas'], 'PLAUSIVEL-EXPLICAVEL', 'registro de recarga por urna (atas de carga) dos TREs', fonte, 2))
     # (3) turno x fatia A
     t3 = tc[tc.desfecho == 'share_a']
-    r3 = t3[t3.bh_controle]
+    r3z = t3[t3.bh_controle]                 # nulo da zona (otimista; mantido para comparacao com a rodada anterior)
+    r3 = t3[t3.bh_controle_no_predio]        # nulo do predio: o que define o achado
     # 2026 so conta como sem controle se a mesma UF em 2022 nao tiver o mesmo sinal acima do limiar
     c22 = {r.uf: r for r in t3[t3.pleito == '2022-t2'].itertuples()}
     so26 = [r.uf for r in r3[r3.pleito == '2026-t1'].itertuples()
-            if not (r.uf in c22 and c22[r.uf].bh_controle and np.sign(c22[r.uf].coef_manha_controle_ordem_tamanho_pp) == np.sign(r.coef_manha_controle_ordem_tamanho_pp))]
+            if not (r.uf in c22 and c22[r.uf].bh_controle_no_predio and np.sign(c22[r.uf].coef_manha_controle_ordem_tamanho_pp) == np.sign(r.coef_manha_controle_ordem_tamanho_pp))]
     status3 = 'INEXPLICADO' if so26 else 'PLAUSIVEL-EXPLICAVEL'
     rec['numeros_chave']['turno_share_a_2026_sem_par_2022'] = so26
     achados.append(_achado(
         'C8-03', f'Turno da carga x fatia de A dentro do predio: {int(t3.bh_original.sum())} de {len(t3)} UF-pleitos acima do limiar no teste bruto e '
-                 f'{len(r3)} de {len(t3)} depois de controlar a ordem da secao e o tamanho',
+                 f'{len(r3)} de {len(t3)} depois de controlar a ordem da secao e o tamanho, com o nulo por permutacao dentro do predio '
+                 f'({len(r3z)} com o nulo da zona, que e otimista)',
         '2026-t1 / 2022-t2', 'PRESIDENTE', ', '.join(sorted(t3.uf.unique())),
         '; '.join(f'{r.pleito} {r.uf}: {r.n} secoes' for r in t3.itertuples()), 'cluster tecnico (carga) x resultado',
         '; '.join(f'{r.pleito} {r.uf}: manha - tarde {r.coef_manha_pp:+.2f} pp -> {r.coef_manha_controle_ordem_tamanho_pp:+.2f} pp com controle '
-                  f'(p {r.p_perm_controle:.3f}; corr turno x ordem {r.corr_manha_rank:+.2f})' for r in t3.itertuples()),
+                  f'(p no predio {r.p_perm_no_predio_controle:.3f}, p na zona {r.p_perm_controle:.3f}; corr turno x ordem '
+                  f'{r.corr_manha_rank:+.2f}; {r.predios_com_os_dois_turnos} predios com os dois turnos)' for r in t3.itertuples()),
         float(t3['coef_manha_controle_ordem_tamanho_pp'].abs().max()) if len(t3) else 0.0, 0,
         int((t3['coef_manha_controle_ordem_tamanho_pp'].abs() / 100 * t3['n'] * 150).max()) if len(t3) else 0,
         'margem da UF no 1o turno 2026 / 2o turno 2022; teto = |coef| x secoes x 150 votos (metade das secoes da UF num turno)',
-        'urna esperada sem troca; efeito fixo de predio; permutacao do turno dentro da zona; controle da ordem da secao no predio e do numero de aptos',
+        'urna esperada sem troca; efeito fixo de predio; permutacao do turno dentro do predio (a da zona fica no CSV para comparacao); controle da '
+        'ordem da secao no predio e do numero de aptos',
         f'2026 T1 e 2022 T2 lado a lado na mesma UF (CSV de controle); acima do limiar em 2026 sem par de mesmo sinal em 2022: {", ".join(so26) or "nenhuma"}',
         ['a carga segue a ordem das secoes e a ordem acompanha a idade do eleitorado (secoes novas = eleitores novos)',
          'composicao residual nao capturada pela ordem', 'acaso (11 UFs x 3 atributos x 6 desfechos x 2 pleitos)'],
@@ -1110,10 +1184,9 @@ def roda_c8_10(resumo, achados, cache):
     z26 = cache.get('zonas_2026t2')
     p04 = OUT / 'C8-04_scan_processo_zonas_2026.csv'
     if z26 is None and p04.exists():
-        # 2T 2026 nacional (C8-04, secoes >= 50 aptos, sem ZZ): t por zona; tardio_19h faz o papel de close_min
+        # 2T 2026 nacional (C8-04, secoes >= 50 aptos, sem ZZ): t por zona de contingencia e habilitacao manual
         x = pd.read_csv(p04, sep=';', decimal=',', encoding='utf-8-sig', usecols=['variavel', 'uf', 'grupo', 'unidades', 't_2026'])
-        x['variavel'] = x['variavel'].replace({'tardio_19h': 'close_min'})
-        x = x[x['variavel'].isin(['contingencia', 'manual_share', 'close_min'])]
+        x = x[x['variavel'].isin(['contingencia', 'manual_share'])]
         z26 = None
         for v, g in x.groupby('variavel'):
             g = g.rename(columns={'grupo': 'zone', 't_2026': f't_{v}', 'unidades': f'n_{v}'})[['uf', 'zone', f'n_{v}', f't_{v}']]
@@ -1122,6 +1195,21 @@ def roda_c8_10(resumo, achados, cache):
             z26['zone'] = z26['zone'].astype(int)
             z26['pleito'] = 'P2026b_nacional'
     if z26 is not None:
+        # Corrigido em 30/11/2026 (fechamento do C8-10-A3): o encerramento do 2T 2026 entrava com o t de tardio_19h, o
+        # indicador 0/1 de "encerrou as 19h ou depois" de C8-04, no lugar de close_min, que nos outros pleitos e em minutos.
+        # Agora vem dos minutos de encerramento da base de 2026 (hora local da secao), com a mesma estatistica por zona.
+        z26 = z26[[c for c in z26.columns if not c.endswith(('_close_min', '_tardio_19h'))]]
+        b26 = carrega_base(2026, KEY + ['t2_enc_min'])
+        b26 = b26[b26['uf'].isin(UFS11) & b26['t2_enc_min'].notna()].copy()
+        b26['close_min'] = b26['t2_enc_min'] - 17 * 60
+        zc = c8_10_excesso_por_zona(b26, ['close_min'])
+        zc['zone'] = zc['zone'].astype(int)
+        z26 = z26.merge(zc, on=['uf', 'zone'], how='outer')
+        z26['pleito'] = 'P2026b_nacional'
+        nums['close_min_2026t2'] = {'secoes': int(len(b26)), 'mediana_min': round(float(b26['close_min'].median()), 1),
+                                    'p95_min': round(float(b26['close_min'].quantile(0.95)), 1),
+                                    'secoes_19h_ou_depois': int((b26['t2_enc_min'] >= 19 * 60).sum())}
+        del b26
         zonas['P2026b_nacional'] = z26[z26['uf'].isin(UFS11)].copy()
     # 2024 T1: maquina de carga x processo (mesma estatistica de C8-03)
     d24 = _ceft_com_desfechos('2024-t1', 'M2024', con)
@@ -1135,10 +1223,13 @@ def roda_c8_10(resumo, achados, cache):
     r24 = pd.concat(por_uf, ignore_index=True)
     r24['bh_predio_5pct'] = bh(r24['p_perm_ef_predio'].to_numpy(float))
     r24['bh_zona_5pct'] = bh(r24['p_perm_ef_zona'].to_numpy(float))
+    r24['bh_mistos_5pct'] = bh(r24['p_perm_mistos'].to_numpy(float))
     arqs.append(csv_out('C8-10_ceft_maquina_2024t1_resumo.csv', r24))
     nums['2024-t1_maquina'] = {'secoes': int(len(d24)), 'testes_p_perm_predio_lt_005': int(((r24.status == 'feita') & (r24.p_perm_ef_predio < 0.05)).sum()),
                                'testes': int((r24.status == 'feita').sum()), 'bh_predio_5pct': int(r24['bh_predio_5pct'].sum()),
                                'bh_zona_5pct': int(r24['bh_zona_5pct'].sum()),
+                               'testes_predios_mistos': int(r24['p_perm_mistos'].notna().sum()), 'bh_mistos_5pct': int(r24['bh_mistos_5pct'].sum()),
+                               'rejeicoes_mistos': [f'{x.uf} {x.atributo}/{x.desfecho} p {x.p_perm_mistos:.4f}' for x in r24[r24['bh_mistos_5pct']].itertuples()],
                                'rejeicoes_predio': [f'{x.uf} {x.atributo}/{x.desfecho} p {x.p_perm_ef_predio:.4f}' for x in r24[r24['bh_predio_5pct']].itertuples()]}
     del d24
     gc.collect()
@@ -1192,6 +1283,8 @@ def roda_c8_10(resumo, achados, cache):
             'controle estrutural de C8-04: excesso que tambem aparece em 2022 e 2024 e logistico/estrutural; 2024 T1 maquina de carga x processo: '
             f'{nums["2024-t1_maquina"]["bh_predio_5pct"]} rejeicoes BH dentro do predio em {nums["2024-t1_maquina"]["testes"]} testes',
             (['perfil do eleitorado (idade, biometria) e pratica do cartorio estaveis por zona'] if v == 'manual_share' else
+             ['fila no encerramento ligada ao tamanho da secao e ao perfil do eleitorado, estaveis por zona',
+              'pratica dos mesarios e do cartorio da zona no encerramento'] if v == 'close_min' else
              ['urnas e cartorios do mesmo ano (mesma carga para os dois turnos) repetem a troca; entre anos o parque de urnas muda (UE2022)',
               'evento local do ano (falha de lote, energia)']),
             'EXPLICADO' if (v == 'manual_share' and entre.spearman.median() > 0.3) else 'PLAUSIVEL-EXPLICAVEL',
@@ -1759,9 +1852,12 @@ def main(ids=None):
             resumo = json.loads(p_res.read_text(encoding='utf-8')).get('checagens', {})
         except ValueError:
             resumo = {}
+    ordem = []      # ordem dos achados no arquivo: o registro numera por ordem de chegada; refazer uma checagem não pode renumerar os demais
     if p_ach.exists():
         try:
-            achados = [a for a in json.loads(p_ach.read_text(encoding='utf-8')) if '-'.join(a['id_sugerido'].split('-')[:2]) not in ids]
+            todos = json.loads(p_ach.read_text(encoding='utf-8'))
+            ordem = [a['id_sugerido'] for a in todos]
+            achados = [a for a in todos if '-'.join(a['id_sugerido'].split('-')[:2]) not in ids]
         except (ValueError, KeyError):
             achados = []
     for cid in ids:
@@ -1780,6 +1876,7 @@ def main(ids=None):
         gc.collect()
         _grava_estado(resumo, achados)
     roda_pendentes(resumo)
+    achados.sort(key=lambda a: ordem.index(a['id_sugerido']) if a['id_sugerido'] in ordem else len(ordem))   # estável: os novos ficam no fim
     _grava_estado(resumo, achados)
     if _QUARENTENA:
         q = pd.DataFrame(_QUARENTENA)

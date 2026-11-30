@@ -1,0 +1,62 @@
+{
+ "id_sugerido": "C8-01-A1",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Os sete grupos-nível do registro foram refeitos e batem (2026: meso SP 3515 +0,0156 p.p., t 3,972; imediata 350001 +0,0175, t 4,017; intermediária 3501 +0,0154, t 3,975; 2022: micro 35061 +0,0189, t 3,704; meso +0,0105, t 3,674; imediata +0,0128, t 3,788; intermediária +0,0101, t 3,650). São um sinal só, contado três ou quatro vezes: os grupos são aninhados (micro 32.974 seções ⊂ imediata 47.520 ⊂ meso 51.257 ⊂ intermediária 51.876 em 2026) e todos são a Grande São Paulo. O sinal é o valor esperado do próprio estimador, não desvio de seções: o resíduo M1 (fatia da seção menos a previsão pelo 1º turno da seção mais a mudança das OUTRAS seções do prédio) não tem média zero, e essa média depende da composição dentro do prédio. Simulando 200 vezes dados SEM nenhum desvio de seção (cada seção de SP = o próprio 1º turno + a mudança comum do prédio, com sorteio binomial) e recalculando o M1, a média esperada na região intermediária de São Paulo é +0,0148 p.p. (dp 0,0002) contra +0,0154 observados em 2026, e +0,0096 contra +0,0101 em 2022; o contraste com o resto de SP é 0,072 simulado contra 0,078 observado (2022: 0,065 contra 0,069). De 93% a 96% do sinal é reproduzido sem anomalia alguma. O teste por permutação de seções dentro da UF supõe resíduos de mesma média em todas as regiões, o que o estimador não garante; daí os t de 3,7 a 4,0 para médias de um centésimo de ponto. O mesmo aparece em 2022 e em 2026. O que sobra depois de descontar o esperado é +0,0006 p.p. (cerca de 80 votos em 13,5 milhões). Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026: imediata SP 350001 t +4,02 (+0,017 p.p.; 47.520 seções), intermediária 3501 t +3,98 (+0,015; 51.876), meso 3515 t +3,97 (+0,016; 51.257); 2022: imediata t +3,79, intermediária +3,65, meso +3,67, micro 35061 +3,70 (C8-01_m1_scan_grupos_acima.csv); 3 grupos acima do limite em 2026 e 4 em 2022",
+  "refeito": "2026: imediata +0,017451 p.p., t 4,0165, 47.520 seções, +2.166 votos; intermediária +0,015373, t 3,9751, 51.876, +2.075; meso +0,015571, t 3,9723, 51.257, +2.078; micro +0,022947, t 3,8093. 2022: micro +0,018917, t 3,7043, 32.461 seções; meso +0,010523, t 3,6737; imediata +0,012839, t 3,7884; intermediária +0,010110, t 3,6495. Limites com 300 permutações próprias: 2026 micro 3,83, meso 3,31, imediata 3,73, intermediária 3,21 (3 grupos acima, como no script); 2022 micro 3,81, meso 3,33, imediata 3,81, intermediária 3,27 (2 acima, contra 4 no script: micro e imediata ficam a menos de 0,11 do limite e mudam de lado com a semente).",
+  "bateu": true,
+  "como": "pandas/numpy, sem importar o script. res_pp e n2 de research/anomalias_2t/secoes_<ano>.parquet; geografia de research/ibge/municipios.json ligada por ibge em relatorios/verificacoes/eleitorado_populacao/municipios.csv; t = soma(n2·resíduo padronizado na UF)/raiz(soma n2²); permutação de seções dentro da UF com código próprio. O p_loo foi recalculado pela fórmula (logit do 1º turno da seção + logit das outras seções do prédio no 2º − no 1º, com 0,5 de suavização; prédio = uf, município, zona, local) e coincide com a coluna em 99,996% das seções (19 diferem pelo corte em 0,005). Simulação: p verdadeiro = expit(logit do 1º turno da seção + mudança do prédio inteiro), sorteio binomial de t2_X com o n2 observado, recálculo do resíduo, 200 repetições só com as seções de SP; variante beta-binomial com a dispersão estimada (igual a 1) dá o mesmo."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o resíduo M1 tem média esperada diferente de zero que varia por região (viés do estimador)",
+   "teste": "simulação sob o nulo sem desvio de seção, mantendo os prédios, o 1º turno e os tamanhos observados",
+   "resultado": "região intermediária de São Paulo: esperado +0,01479 (dp 0,00018) e observado +0,01537 em 2026; esperado +0,00956 (dp 0,00021) e observado +0,01011 em 2022. Contraste com o resto de SP: 0,0721 contra 0,0779 (2026) e 0,0650 contra 0,0686 (2022)"
+  },
+  {
+   "hipotese": "os grupos são o mesmo conjunto contado várias vezes",
+   "teste": "interseção das seções dos quatro níveis",
+   "resultado": "a união dos quatro grupos tem 51.876 seções, que é a própria região intermediária; imediata e micro estão inteiras dentro da meso"
+  },
+  {
+   "hipotese": "a contagem de grupos acima do limite depende da semente",
+   "teste": "limites com outra semente e 300 permutações",
+   "resultado": "2026: os mesmos 3; 2022: 2 em vez de 4"
+  },
+  {
+   "hipotese": "erro na coluna res_pp",
+   "teste": "recálculo do p_loo pela fórmula",
+   "resultado": "idêntico em 99,996% das seções; média ponderada de SP igual até a 15ª casa (−0,0221 p.p. em 2026)"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "valor esperado do estimador: a previsão pela mudança agregada das outras seções do prédio, em logit e com pesos de turnos diferentes, erra de forma sistemática conforme a composição do prédio",
+   "previsao": "dados simulados sem anomalia reproduzem a média regional; o padrão aparece igual em 2022; o resto da UF tem média de sinal contrário",
+   "o_que_os_dados_mostram": "simulação reproduz 96% (2026) e 95% (2022) da média e 93% e 95% do contraste; capital +0,024 p.p. (26.627 seções), resto da região intermediária +0,006, resto de SP −0,063 (50.514 seções; −7.823 votos), SP inteiro −0,022; em 2022: +0,021, −0,002, −0,058, −0,023",
+   "sustenta": true
+  },
+  {
+   "hipotese": "desvio real de seções da Grande São Paulo no 2º turno de 2026",
+   "previsao": "média observada bem acima da esperada sob o nulo e ausente em 2022",
+   "o_que_os_dados_mostram": "observado menos esperado: +0,0006 p.p. em 2026 e +0,0005 em 2022 (cerca de 80 e 73 votos em 13,5 e 13,3 milhões)",
+   "sustenta": false
+  },
+  {
+   "hipotese": "acaso de família (6 níveis × 2 anos)",
+   "previsao": "não se repetiria nos dois anos na mesma região",
+   "o_que_os_dados_mostram": "repete-se na mesma região e com o mesmo sinal nos dois anos: não é acaso, é sistemático (do estimador)",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022 com a mesma especificação: mesma região, mesmo sinal, mesma ordem de grandeza (+0,010 a +0,019 p.p.). Nos níveis zona e município nenhum grupo passa do limite com o nulo de seções (lido de C8-01_m1_scan_limites.csv: máximo de |t| 1,45 e 3,53 contra limites 4,15 e 4,25 em 2026).",
+ "materialidade": "O máximo do registro é 2.166 votos (+0,0175 p.p. sobre 12,4 milhões de votos da região imediata de São Paulo), 0,05% da margem de 4.430.099. Descontado o valor esperado do estimador sobram cerca de 80 votos na média da região (0,002% da margem) ou, no contraste com o resto de SP, 0,006 p.p. sobre 13,5 milhões (cerca de 780 votos; 0,02% da margem).",
+ "o_que_falta": "Nada externo. Internamente: centrar o resíduo M1 pelo valor esperado simulado (ou usar o resíduo contra p_full) antes de qualquer scan regional.",
+ "nao_conferido": "A simulação foi feita só para SP (não para as outras UFs) e com 200 repetições; o nulo usa sorteio binomial (a dispersão robusta estimada em SP ficou em 1). Não derivei analiticamente o viés; mostrei por simulação que ele existe e tem o tamanho do sinal. Os limites do script (200 permutações, semente 20261105) não foram refeitos com a mesma semente. Não refiz o scan com bloco de prédio (o registro já o trata como artefato do nulo). Não abri logs nem BUs brutos; não reli zips nem recibos de hash.",
+ "altera_publicado": false,
+ "errata": "Reclassificar no registro: a média regional do M1 na Grande São Paulo é o valor esperado do estimador (reproduzida em 93% a 96% por simulação sem anomalia), não um agrupamento territorial; os 7 grupos-nível são um único conjunto de 51.876 seções. A frase 'M1 médio do prédio ~0 por construção', usada em outros dossiês, vale só aproximadamente: a média por região vai de −0,06 a +0,02 p.p. em SP.",
+ "titulo_corrigido": "Resíduo M1 (relativo ao prédio) agregado por região: 3 grupos acima do limite em 2026 e 4 em 2022, todos o mesmo conjunto de seções da Grande São Paulo; a média regional é o valor esperado do estimador",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

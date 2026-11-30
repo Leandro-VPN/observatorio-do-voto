@@ -36,7 +36,29 @@ ALTERACOES = ['05/11/2026 — Protocolo v1.0 travado antes das checagens; mapa d
               'independente; hipóteses testadas por previsão); verificação dos títulos de mesário acrescentada depois do protocolo (PP-MES-01).',
               '27/11/2026 — Conferência offline de manifesto assinado × log × BU (C1-08) concluída nas UFs que não tinham entrado na '
               'integridade por zip, de 2022-t1 a 2026-t1: 446.262 urnas, nenhuma exceção; 55 urnas de 2022-t1 (54 do exterior, 1 do RN) não '
-              'têm log no zip oficial e por isso só tiveram manifesto e BU conferidos.']
+              'têm log no zip oficial e por isso só tiveram manifesto e BU conferidos.',
+              '27 a 29/11/2026 — Os 115 dossiês existentes fechados com verificação adversarial, em grupos por tema; em cada grupo um número '
+              'decisivo foi conferido por consulta independente antes de aceitar o fechamento. Onde o fechamento propôs status mais '
+              'conclusivo que a evidência, ficou o mais conservador. Correções de método: C3-06 com teste ajustado por tamanho de cédula e '
+              'geração da urna; C8-03 com permutação dentro do prédio. As correções de texto apontadas nos fechamentos estão no campo errata '
+              'de cada um (research/varredura_forense/fechamentos).',
+              '28/11/2026 — Análise à parte da boca de urna de 25/10/2026 contra o resultado por horário de encerramento, com todas as seções '
+              'do país (relatorios/verificacoes/boca_de_urna_gerp/NOTA.md; scripts/boca_de_urna_x_encerramento.py).',
+              '29 e 30/11/2026 — Camada C6 completada (C6-03 e C6-06 a C6-13, país inteiro: scripts/varredura_forense_c6b.py) e quatro achados '
+              'novos fechados do mesmo modo (C2-01-F, C6-07-A, C6-09-A e C6-11-A): o registro passa a 119 achados.',
+              '30/11/2026 — Defeitos de código apontados nos fechamentos corrigidos: (1) papel dos logs num pacote com mais de um log (a seção '
+              'do nome do arquivo vale quando algum log a declara) e lista de pacotes lida da pasta; relidos os 75 mil pacotes com mais de um '
+              'log nos seis pleitos — os votos mudam em 3 seções de 2026-t2, que passam a bater com o BU (499.172 iguais, 6 diferentes, nenhuma '
+              'sem pacote); (2) nulo da autocorrelação por número de série (C8-09) centrado; (3) teste dentro do prédio (C8-02, C8-03, C8-10) com '
+              'estatística só dos prédios mistos, mantidas as anteriores; (4) encerramento do 2º turno de 2026 em minutos na C8-10; (5) regra do '
+              'primeiro voto às 9h em hora de Brasília (C3-08); (6) leitor de manifesto lê cada entrada por si. Onde a errata do fechamento '
+              'mostrou que o título do achado afirmava algo que não se sustenta, o registro traz o título corrigido e guarda o original '
+              '(26 achados).',
+              '30/11/2026 — Títulos de mesário (PP-MES-01): confronto com o levantamento externo divulgado em 23/11/2026 (7.092 e 4.774 números '
+              'repetidos nos dois turnos de 2026). Com o mesmo recorte a varredura conta 7.099 e 4.777; 281 repetidos nos dois turnos e 43 pares '
+              'de seções de municípios diferentes nos dois levantamentos. Acrescentados: alcance pelo local de votação, origem da digital nas '
+              'habilitações feitas pelo número repetido e comparação das seções com número repetido com as outras do mesmo prédio '
+              '(scripts/mesarios_levantamento.py). O status do achado não muda.']
 RODAPE = 'Varredura forense · análise independente e apartidária de dados públicos do TSE · exploratório e descritivo — não indica irregularidade por si só'
 
 

@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C4-04-2018-t2-ES-56227",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a soma de Vila Valério (ES) em 2018-t2 direto do BWEB bruto (38 seções, zona 37): aptos 11625, comparecimento 9528, abstenções 2097; a referência tem 11959, 9528 e 2431. Bateu com o script: aptos -334, comparecimento 0, abstenções -334. Conferi a anotação deixada no fechamento do caso do PR: a diferença é exatamente uma seção, a 37/87, que no 1º turno está no BWEB com 334 aptos, 264 comparecimentos e 70 abstenções (local de votação 1120, urna 1050122, 109 votos para o 13 e 109 para o 17) e não tem nenhuma linha no BWEB do 2º turno, sob nenhum município da zona. No 1º turno o município fecha com a referência (39 seções, 11959/9823/2136) e nenhuma das outras 38 seções muda de aptos entre os turnos. A referência conta os 334 eleitores como aptos e como abstenções no 2º turno e o comparecimento oficial é a soma das outras 38 seções: nas duas publicações a seção não tem voto totalizado, portanto nenhum voto difere entre BWEB e referência. A leitura de seção sem comparecimento não se sustenta: as outras três seções do mesmo local votaram normalmente (269, 287 e 274 no 2º turno, contra 270, 278 e 281 no 1º) e o perfil de comparecimento derivado do cadastro registra, no 2º turno, 268 comparecimentos e 71 abstenções a mais que o BWEB, quando no 1º turno a diferença entre as mesmas fontes é +4 e +1. Descontada essa linha de base, o cadastro tem cerca de 264 comparecimentos e 70 abstenções para os 334 eleitores da seção, sem voto correspondente na totalização. O desenho é o mesmo de Santo Antônio do Sudoeste/PR 83/15, que a CEFT do PR registra com origem Totalização e sem urna efetivada; para o ES não há CEFT em disco. A localização está confirmada; o motivo de a seção não ter resultado no 2º turno não está nos dados.",
+ "reproducao": {
+  "numero_principal": "BWEB - referência: aptos -334, comparecimento 0, abstenções -334",
+  "refeito": "BWEB 11625/9528/2097 x referência 11959/9528/2431 = -334/0/-334; seção 37/87 com 334 aptos, 264 comparecimentos e 70 abstenções no 1º turno e ausente no 2º",
+  "bateu": true,
+  "como": "DuckDB sobre research/bu/2018-t1/ES_PRESIDENTE.parquet e research/bu/2018-t2/ES_PRESIDENTE.parquet, filtro cast(NR_ZONA as int) = 37 (Vila Valério 56227 e São Gabriel da Palha 56936), group by CD_MUNICIPIO, NR_ZONA, NR_SECAO (max e min de QT_APTOS e QT_COMPARECIMENTO, max de QT_ABSTENCOES, soma de QT_VOTOS, NR_LOCAL_VOTACAO, NR_URNA_EFETIVADA, DS_TIPO_URNA, DS_AGREGADAS, DT_ENCERRAMENTO); junção externa das seções do 1º com as do 2º turno; referência em research/segundo_turno_2026/ref/munzona_2018_presidente_zonas.parquet. Cadastro: research/eleitorado/perfil_comparecimento/perfil_comparecimento_abstencao_2018.zip, membro do ES, soma de QT_APTOS, QT_COMPARECIMENTO e QT_ABSTENCAO por NR_TURNO e CD_MUNICIPIO."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção, de tipo ou de duplicata no script",
+   "teste": "Soma refeita com chaves inteiras; contagem de seções com QT_* variando entre linhas, de aptos diferente de comparecimento + abstenções e de votos diferente de comparecimento, nos dois municípios da zona.",
+   "resultado": "Não é artefato: nenhuma variação nem quebra de invariante; somas idênticas às do CSV do script."
+  },
+  {
+   "hipotese": "Seção gravada sob outro município ou agregada a outra no 2º turno",
+   "teste": "Busca de qualquer linha com zona 37 e seção 87 no BWEB do 2º turno do ES; busca do número 87 em DS_AGREGADAS das 38 seções do município.",
+   "resultado": "Nenhuma linha e nenhuma menção. As 5 seções com agregadas (111, 114, 115, 126 e 146) são as mesmas nos dois turnos e agregam outras seções (112, 113, 164, 168 e 163)."
+  },
+  {
+   "hipotese": "Seção listada como anulada",
+   "teste": "DS_TIPO_URNA no município e contagem nacional de seções não apuradas em 2018-t2.",
+   "resultado": "As 38 seções são apuradas. Em 2018-t2 o BWEB lista uma única seção anulada no país (Ladainha/MG 270/185), com linha própria e todos os votos nulos; a 37/87 não está listada em nenhuma condição."
+  },
+  {
+   "hipotese": "Diferença do perfil de comparecimento ser ruído habitual",
+   "teste": "Mesma comparação no 1º turno e no outro município da mesma zona.",
+   "resultado": "Vila Valério, perfil menos BWEB: 1º turno +5 aptos, +4 comparecimentos, +1 abstenção; 2º turno +339, +268, +71. São Gabriel da Palha (mesma zona): 1º turno +23, +19, +4; 2º turno +21, +17, +4. O salto só existe no município e no turno da seção ausente."
+  },
+  {
+   "hipotese": "BWEB do 2º turno gerado antes de a seção ser totalizada",
+   "teste": "Data de geração e comparação do comparecimento com a referência republicada em 2025.",
+   "resultado": "Arquivo gerado em 30/10/2018 17:48:04. Uma totalização posterior apareceria como comparecimento a mais na referência; o comparecimento é 9528 nas duas fontes."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Seção presente na referência e sem boletim no BWEB do 2º turno (localização da diferença)",
+   "previsao": "Diferença de aptos igual aos aptos de uma seção inteira presente no 1º turno e ausente no 2º; comparecimento igual; nenhuma outra seção muda de aptos.",
+   "o_que_os_dados_mostram": "Confirmado: 37/87 com 334 aptos; as outras 38 seções têm aptos idênticos nos dois turnos; em todo o país só duas seções do 1º turno de 2018 faltam no 2º (esta e a 83/15 do PR) e nenhuma existe só no 2º.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) A seção não foi instalada ou ninguém compareceu",
+   "previsao": "Cadastro sem comparecimento para os eleitores da seção; seção de comparecimento habitualmente muito baixo.",
+   "o_que_os_dados_mostram": "Não: 264 de 334 compareceram no 1º turno; no 2º o cadastro registra cerca de 264 comparecimentos e 70 abstenções para esses eleitores; as vizinhas do mesmo local votaram normalmente; no BWEB de 2018-t2 nenhuma seção do Brasil tem comparecimento zero (mínimo 3 em 453.704).",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) A seção funcionou no 2º turno e o resultado não entrou na totalização (dados da urna não aproveitados), com comparecimento registrado no cadastro",
+   "previsao": "Seção ausente do BWEB e sem comparecimento na referência, com comparecimento de tamanho habitual no cadastro; vizinhas normais.",
+   "o_que_os_dados_mostram": "Compatível com tudo o que há em disco. O comparecimento do cadastro (cerca de 264) é do tamanho do comparecimento da seção no 1º turno (264) e a abstenção também (70), o que se parece com presença real e difere do caso do PR, em que o cadastro registra comparecimento para praticamente todos os eleitores. Os números do cadastro para a seção são aproximados (dependem da linha de base). A causa não está documentada.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(4) Seção agregada contada uma vez num lado e duas no outro",
+   "previsao": "Diferença também no 1º turno ou seção do 2º turno com aptos e comparecimento acrescidos.",
+   "o_que_os_dados_mostram": "1º turno fecha em zero; nenhuma seção ganha aptos; o comparecimento das outras 38 seções passa de 9559 para 9528 (razão 0,997), sem os cerca de 260 eleitores a mais que uma agregação traria.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Antijunção nacional das seções do BWEB entre 1º e 2º turno de 2018 (cache research/varredura_forense/C4/secoes_bweb_2018-t1 e t2_PRESIDENTE.parquet): duas seções só no 1º turno (ES 56227 37/87, 334 aptos; PR 78573 83/15, 335 aptos) e nenhuma só no 2º; em 2022, nenhuma em nenhum sentido. Na CEFT de 2018-t2 do PR a seção 83/15 tem origem Totalização, divergência com um asterisco e todos os campos da urna efetivada em #NULO#, o mesmo registro dado às seções anuladas; é o único caso de origem Totalização nas 11 UFs sem linha no BWEB. Para o ES não há CEFT em disco, de modo que o registro equivalente da 37/87 não pôde ser lido.",
+ "materialidade": "Nenhum voto difere entre BWEB e referência. O que o padrão envolve é a ausência de resultado da seção 37/87 no 2º turno nas duas publicações: no máximo 334 eleitores aptos, dos quais cerca de 264 constam com comparecimento no cadastro. No 1º turno a seção teve 109 votos para o 13 e 109 para o 17. No 2º turno o município teve 4985 votos para o 13 e 3953 para o 17 nas 38 seções presentes. Margem de 2018-t2 no BWEB: 528.843 votos no ES (1.276.611 x 747.768) e 10.756.941 no país.",
+ "o_que_falta": "Ata da junta eleitoral da 37ª zona do ES e registro do TRE-ES sobre a seção 87 no 2º turno de 2018; CEFT de 2018-t2 do ES; votação por seção oficial de 2018 (2º turno); critério do cadastro para lançar comparecimento em seção sem resultado.",
+ "nao_conferido": "O motivo de a seção não ter boletim nem comparecimento oficial no 2º turno; se houve votação efetiva; a atribuição dos números do cadastro à seção (o perfil só tem município e zona; a atribuição vem do valor e da linha de base do 1º turno e do município vizinho). Não há logs nem arquivos de urna de 2018 no disco.",
+ "altera_publicado": false,
+ "errata": ""
+}

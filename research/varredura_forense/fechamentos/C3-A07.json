@@ -1,0 +1,61 @@
+{
+ "id_sugerido": "C3-A07",
+ "status_final": "NAO_TESTAVEL",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "O número original (149 seções do PA e do PE com hash_time anterior ao encerramento, 148 com status 'Recebida' e hash_time entre 09h e 10h) vem de uma captura do sistema de resultados feita em 26/10 que não existe mais em disco; não pode ser refeito nem conferido. Na captura em disco (research/segundo_turno_2026/bu_todos_decodificados.parquet, coletada em novembro: 401.869 seções de 14 UFs) refiz a conta por caminho próprio e bateu com o texto atualizado: 1 seção com hash_time anterior ao encerramento do BU da urna, PA 4057/16/19 (Afuá), hash_time 17:05:42 contra encerramento 17:06:10 (-28 s, -0,47 min). Nenhum hash_time está antes das 16h (0 entre 09h e 10h); nas 591 seções das 7 zonas citadas o status é 'Totalizada', n_hashes = 1, o hash_time vai de 17:05:11 a 21:24:35 e o menor intervalo encerramento→hash_time é +3,1 min (PA 4618/26). O caso remanescente se explica pelo relógio da urna: o log registra na carga de 22/09/2026 a hora digitada 09:32:00 quando o relógio marcava 09:25:47 (+373 s, mais que os 28 s), último voto às 16:44:24 e 239 votos = comparecimento do BU no sistema de resultados (239). O que não se pode verificar é a captura de 26/10: o coletor guarda só a hora (campo hr) do último hash, sem data, e o script C3-15 lhe atribui a data do recebimento (25/10); um hash registrado na manhã de 26/10 apareceria como 25/10 entre 09h e 10h, e o status 'Recebida' é compatível com uma captura feita no meio da totalização (13.292 seções 'Recebida' na época, 1 hoje), mas nada disso pode ser testado. Os votos não dependem desse carimbo: nas 591 seções das 7 zonas, os votos do log são iguais ao comparecimento do BU do sistema de resultados e ao do arquivo do BU (591 de 591).",
+ "reproducao": {
+  "numero_principal": "149 seções (PA 52, PE 97) com hash_time anterior ao encerramento na captura de 26/10; na captura de novembro, 1 seção (PA 4057/16/19, -0,47 min)",
+  "refeito": "Captura de 26/10: não refeito (arquivo inexistente). Captura de novembro: 1 seção, PA 4057/16/19, hash_time 17:05:42 x encerramento 17:06:10 (-28 s); o mesmo resultado com o encerramento do BU da urna e com o da base de fechamento. 0 seções com hash_time antes das 16h em 401.869.",
+  "bateu": true,
+  "como": "hash_dt = receipt_date + hash_time de research/segundo_turno_2026/bu_todos_decodificados.parquet (colunas receipt_date, receipt_time, hash_time, aux_status, hash_status, n_hashes); encerramento = data_hora_encerramento (formato aaaammddThhmmss) de research/varredura_forense/bu/secoes_2026-t2.parquet somado ao desloc_h de relatorios/verificacoes/fechamento_2026t2/secoes_fechamento_recebimento.parquet (0 nas 7 zonas); conferência com a coluna encerramento da base de fechamento. Recebimento lido direto dos arquivos research/segundo_turno_2026/config/<UF>-cs.json (campos da e ha; arquivo com dg 25/10/2026 23:22:31), igual ao receipt_time em 401.869 de 401.869. Votos: votos_dia e dif_log_bu de research/varredura_forense/logs/secoes_2026-t2.parquet, e6258_comparecimento do sistema de resultados e comparecimento_bu do arquivo do BU. Log de PA 4057/16/19: research/segundo_turno_2026/logs/PA/o03221pa0405700160019-log.jez (linhas SCUE de data e hora digitada). Origem do campo: scripts/t2_2026_collect.py, linha 220 (hash_time = hashes[-1]['hr'])."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Data do hash_time atribuída errado (o campo é só hora)",
+   "teste": "Origem do campo no coletor e no script C3-15.",
+   "resultado": "O coletor guarda só hr do último elemento de aux['hashes'] e o C3-15 monta a data com receipt_date (25/10). Um hash registrado em 26/10 entre 09h e 10h viraria 25/10 09h-10h, isto é, 'antes do encerramento'. Não testável para a captura de 26/10; na de novembro não há hash_time antes das 16h, então o problema não aparece."
+  },
+  {
+   "hipotese": "Fuso",
+   "teste": "desloc_h das 7 zonas na base de fechamento.",
+   "resultado": "0 em todas as seções das 7 zonas (PA 4618/26, 4774/105, 4057/16; PE 23850/76, 25798/76, 25950/89, 26050/36)."
+  },
+  {
+   "hipotese": "Capturas de momentos diferentes misturadas (recebimento e hash_time)",
+   "teste": "Comparar o recebimento do cs.json com o receipt_time do parquet; data de geração do cs.json.",
+   "resultado": "O cs.json em disco foi gerado em 25/10/2026 23:22:31 (dg/hg) e o receipt_time do parquet é igual a ele em todas as 401.869 seções; o hash_time vem do aux.json baixado em novembro. Na captura de 26/10 as duas fontes podiam estar em momentos diferentes; isso não pode ser conferido."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Caso remanescente (PA 4057/16/19): relógio da urna adiantado na carga",
+   "previsao": "O log registra hora digitada à frente do relógio anterior em mais que 28 s; votos do log iguais ao BU; último voto antes do hash_time.",
+   "o_que_os_dados_mostram": "Hora digitada 22/09/2026 09:32:00 com o relógio em 09:25:47 (+373 s), sem outro ajuste no log; último voto 16:44:24; 239 votos = 239 de comparecimento. No 1º turno a mesma urna (mesma carga) teve recebimento 527 s depois da emissão no BWEB de 2026-t1. Outras urnas de Afuá zona 16 também têm salto de +252 a +413 s (fechamento C3-A02).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "hash_time de outro evento (hash registrado em 26/10, reenvio ou teste) com data omitida",
+   "previsao": "Na captura de 26/10, hashes com data de 26/10; hoje outro hash por seção.",
+   "o_que_os_dados_mostram": "Não testável: a captura e os aux.json de 26/10 não estão em disco e a data do hash nunca foi guardada. Hoje n_hashes = 1 em todas as 401.869 seções.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Captura feita antes da totalização dessas seções",
+   "previsao": "Status 'Recebida' em outubro e 'Totalizada' depois.",
+   "o_que_os_dados_mostram": "Hoje 591 de 591 seções das 7 zonas estão 'Totalizada' (no país, 401.868 'Totalizada' e 1 'Recebida', em SP). O registro antigo descreve 148 'Recebida' entre as 149 e 13.292 'Recebida' no total. Compatível, mas sem a captura antiga não há como confirmar nem ligar o status ao horário.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Boletim recebido antes de a votação terminar",
+   "previsao": "Votos no log depois do carimbo do servidor e comparecimento do BU menor que os votos do log.",
+   "o_que_os_dados_mostram": "Nas 591 seções das 7 zonas, votos do log = comparecimento do BU do sistema de resultados = comparecimento do arquivo do BU (591 de 591, 142.431 comparecimentos). No caso remanescente o último voto (16:44:24) é 21 min anterior ao hash_time.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Captura de novembro, mesma regra nas 14 UFs: hash_time antes do encerramento só em PA (1); 0 em BA, CE, MG, PB, PE, PI, PR, RJ, RN, RS, SC, SE e SP. Não há sistema de resultados de 2022 em disco para controle.",
+ "materialidade": "No máximo os 33.464 votos válidos das 149 seções citadas na captura de 26/10 (registro); hoje as 591 seções das 7 zonas somam 142.431 comparecimentos, todos iguais nos votos do log e nos dois BUs. Caso remanescente: 239 comparecimentos, 236 válidos. Referência: diferença entre os dois candidatos no PA de 490.509 votos (C3-A02) e margem nacional de 4.401.534 (registro).",
+ "o_que_falta": "A captura de 26/10 (ou os arquivos aux.json da época) com a lista completa de hashes por seção, incluindo eventual campo de data; documentação oficial dos campos hr e st do aux.json e do histórico de estados (Recebida → Totalizada).",
+ "nao_conferido": "Tudo o que dependia da captura de 26/10: os valores de hash, status e hora das 149 seções, se o hash de então é o mesmo de hoje, e se o aux.json tem campo de data do hash. Abri 1 log (PA 4057/16/19); nas outras 590 seções das 7 zonas não olhei o relógio da urna, porque nenhuma tem hash_time antes do encerramento na captura atual.",
+ "altera_publicado": false,
+ "errata": ""
+}

@@ -1,0 +1,31 @@
+{
+ "id_sugerido": "C1-A12",
+ "status_final": "EXPLICADO",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Em 05/11 a integridade do 2º turno de 2026 cobria uma amostra de 28.823 urnas (5,8%). Nesta rodada a conferência original foi refeita completa nas 14 UFs do sistema de resultados (401.869 urnas) e estendida às outras 13 UFs e ao exterior só com arquivos do HD (97.309 urnas). Nas 499.178 urnas o manifesto assinado foi lido, o certificado da urna encadeia até uma das autoridades certificadoras do TSE, e o log e o BU conferem com o manifesto em hash e em assinatura. Nenhuma falha.",
+ "reproducao": {
+  "numero_principal": "integridade de 2026-t2 em 5,8% das urnas",
+  "refeito": "401.869 (14 UFs, conferência original) + 97.309 (13 UFs e exterior, extensão) = 499.178 urnas, todas com manifesto, cadeia, log e BU ok",
+  "bateu": true,
+  "como": "scripts/integridade_check.py t2 (research/integridade/resultado/segundo_turno_2026_<UF>.parquet) e build/integridade_t2_local.py (research/integridade/resultado_t2_demais_ufs/); cadeia de certificados por build/cadeia_ac_local.py; contagem em build/referencias_anteriores.txt"
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "urna contada duas vezes ou faltando",
+   "teste": "soma por UF contra o número de BUs do HD",
+   "resultado": "499.178 = BUs de 2026-t2 no HD = arquivos de assinatura no HD"
+  },
+  {
+   "hipotese": "arquivo de assinatura diferente entre o sistema de resultados e o zip",
+   "teste": "amostra de 84 comparada byte a byte em 13/11",
+   "resultado": "iguais"
+  }
+ ],
+ "hipoteses": [],
+ "controles": "Mesma função de conferência (check_urn) usada nos outros cinco pleitos, com 0 falhas em 1.572.243 urnas.",
+ "materialidade": "Não se aplica (cobertura de verificação).",
+ "o_que_falta": "RDV do 2º turno de 2026 (não está no HD) e comparação do log do HD com o do zip publicado, que exige rede (~124 GB).",
+ "nao_conferido": "RDV de 2026-t2; igualdade byte a byte entre o log do HD e o do zip oficial.",
+ "altera_publicado": false,
+ "errata": ""
+}

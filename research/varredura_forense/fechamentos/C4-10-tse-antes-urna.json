@@ -1,0 +1,66 @@
+{
+ "id_sugerido": "C4-10-tse-antes-urna",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz as duas contagens por caminho próprio e bateram: 3 seções de 2026-t2 com recebimento anterior ao encerramento registrado no BU (Jacareacanga-PA, 4200/102, seções 15, 31 e 57; -50, -23 e -7 s) e 11 seções com recebimento anterior à emissão do BU no BWEB bruto (7 em 2022-t2 e 4 em 2026-t1), 14 seções distintas; o '17' do registro conta as 3 de 2026-t2 duas vezes. Com o BWEB de 2024, que a fonte original não cobria, a mesma regra dá mais 3 seções em 2024-t1 e 2 em 2024-t2. As 3 de 2026-t2 ficam explicadas: o log de cada urna registra que o operador digitou na carga uma hora 232, 239 e 236 s à frente do relógio que a urna trazia, mais que o intervalo negativo, o último voto é de 13:39:42, 13:14:55 e 15:44:26 (horas antes do recebimento) e os votos do log são iguais ao comparecimento do BU. Das outras 11, 5 têm salto para a frente maior que o intervalo (MG 53414/262/90, +1 h digitada na carga; PA 4235/35/87; PR 75850/6/39, com dois ajustes de hora no log; MA 7404/69/295; PA 4057/16/10), 1 tem o padrão de relógio 1 h adiantado sem que a hora digitada possa ser aferida (RS 88994/131/8) e 5 não têm salto que explique o intervalo (Curitiba 75353/2/95, 4/319, 176/484 e 174/427; Guaraqueçaba 75850/6/58). Por causa dessas 5, o conjunto fica em PLAUSIVEL-EXPLICAVEL. Em nenhuma das 14 há voto em disputa.",
+ "reproducao": {
+  "numero_principal": "3 seções de 2026-t2 com recebimento antes do encerramento (mínimo -0,83 min) e 14 linhas no dossiê de relógio (2022-t2, 2026-t1 e 2026-t2; mínimo -25,5 min); 17 com repetição",
+  "refeito": "2026-t2: 3 (recebimento < encerramento do BU; -0,83, -0,38 e -0,12 min). BWEB bruto, recebimento < emissão: 2022-t2 7, 2026-t1 4, 2022-t1 0 (país inteiro em 2022), mínimo -25,47 min. Total distinto: 14. Fora da fonte original: 2024-t1 3 e 2024-t2 2.",
+  "bateu": true,
+  "como": "2026-t2: recebimento de relatorios/verificacoes/fechamento_2026t2/secoes_fechamento_recebimento.parquet contra data_hora_encerramento de research/varredura_forense/bu/secoes_2026-t2.parquet somado ao desloc_h (497.897 seções do Brasil). Demais pleitos: research/bu/<pleito>/<UF>_<CARGO>.parquet, uma linha por seção, DT_BU_RECEBIDO < DT_EMISSAO_BU + desloc_h (28 UFs em 2022, 11 em 2026-t1 e 2024-t1, 10 em 2024-t2). Votos e horários de voto: research/varredura_forense/logs/logs_<pleito>.parquet (depth 0). Hora digitada na carga: linhas SCUE e ADH de 26 logs abertos e, nos demais, hora de carga do BU menos a primeira linha do log."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Fuso do oeste do PA",
+   "teste": "desloc_h das seções do PA e efeito de um deslocamento de 1 h.",
+   "resultado": "desloc_h = 0 em todas as 20.827 seções do PA, inclusive Jacareacanga (4200/102). As 14 seções estão em municípios com desloc_h = 0. Com 1 h de deslocamento, as 22 seções da zona 102 recebidas entre 16:59:34 e 17:08:53 ficariam todas cerca de 1 h antes do encerramento, o que não é o desenho observado (3 de 22)."
+  },
+  {
+   "hipotese": "Encerramento lido de fontes diferentes",
+   "teste": "Encerramento do BU contra o encerramento_local da base de fechamento em 2026-t2.",
+   "resultado": "Iguais em todas as seções (0 diferenças em 497.897). Nas 3 seções: encerramento 17:00:24, 17:00:26 e 17:01:46; recebimento 16:59:34, 17:00:03 e 17:01:39."
+  },
+  {
+   "hipotese": "Retransmissão: o carimbo seria de uma primeira transmissão",
+   "teste": "Número de carimbos por seção no BWEB e de hashes por seção no sistema de resultados.",
+   "resultado": "Um único carimbo de recebimento por seção no BWEB e n_hashes = 1 nas 401.869 seções de 2026-t2 com esse campo. Os dados não guardam histórico de transmissões; a hipótese não é testável além disso."
+  },
+  {
+   "hipotese": "Seções de 2022 fora das 11 UFs do estudo anterior",
+   "teste": "Mesma regra nas 28 UFs do BWEB de 2022.",
+   "resultado": "Nenhum caso a mais em 2022-t2 (7: PR 5, MG 1, PA 1) nem em 2022-t1 (0). 1.018 seções do exterior não têm deslocamento de fuso e ficaram fora."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Relógio da urna adiantado em minutos por ajuste manual na carga",
+   "previsao": "O log registra a hora digitada pelo operador à frente do relógio anterior, em valor maior que o intervalo negativo.",
+   "o_que_os_dados_mostram": "Jacareacanga 15, 31 e 57: relógio em 13:26:08, 10:50:01 e 14:36:04 e hora digitada 13:30:00, 10:54:00 e 14:40:00 (+232, +239, +236 s); recebimento 92, 164 e 181 s antes da assinatura. PR 75850/6/39 (2022-t2): +2 s na carga, -607 s num ajuste em 22/09 e +1.195 s em outro em 20/10. PA 4235/35/87: indicador aproximado de +1.148 s; MA 7404/69/295: +525 s; PA 4057/16/10: +309 s. Sem salto suficiente: PR 75353/4/319 (+158 s no log para -169 s até a assinatura) e, pelo indicador aproximado, 75353/2/95 (-138 s), 75353/176/484 (-55 s), 75850/6/58 (-66 s) e 75353/174/427 (hora digitada quase 2 h atrás do relógio anterior). Nas zonas de Curitiba citadas o indicador mediano de 2022-t2 é de 33 a 66 s, isto é, a hora digitada coincidia com o relógio que as urnas traziam.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Relógio 1 h adiantado",
+   "previsao": "Hora digitada 1 h à frente; primeiro voto perto das 09:01 e encerramento perto das 18:00 no relógio da urna.",
+   "o_que_os_dados_mostram": "MG 53414/262/90: o log registra relógio em 13:50:07 e hora digitada 14:50:00 em 27/10/2022; abertura 08:39:10, primeiro voto 09:01:31, encerramento 18:00:30, recebimento 17:52:30. RS 88994/131/8: o log mostra a data corrigida de 12/09 para 22/09/2026 com a mesma hora, o que não permite aferir a hora; abertura 08:33:29, primeiro voto 09:01:20, encerramento 18:03:46, recebimento 17:39:37.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Boletim transmitido antes de a votação terminar",
+   "previsao": "Votos no log depois do recebimento e BU recebido com comparecimento menor que o final.",
+   "o_que_os_dados_mostram": "Em 13 das 14 o último voto é anterior ao recebimento (nas 3 de 2026-t2, de 1 h 17 min a 3 h 45 min antes). Na RS 88994/131/8 o último voto no relógio da urna (17:57:41) é posterior ao recebimento (17:39:37), mas o BWEB traz os 279 comparecimentos do log e o BU tem assinatura e hash conferidos: o boletim recebido é o final, o que só é coerente com relógio adiantado. Nas 14, votos do log = comparecimento recebido. Em 2026-t2 nenhuma das 497.897 seções do Brasil tem último voto depois do recebimento.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Desvio comum a todas as urnas da zona (mesmo cartório, mesmo dia de carga)",
+   "previsao": "As 55 urnas da zona 102 teriam o mesmo adiantamento.",
+   "o_que_os_dados_mostram": "Não: nas 19 urnas da zona 102 cujo log abri o salto vai de -143 a +358 s (14 delas entre +160 e +358). O ajuste é por urna, com tendência da zona (indicador mediano 326 s contra 104 s no PA e 91 s no país). Das 55 seções, 22 foram recebidas entre 16:59:34 e 17:08:53 (encerramento->recebimento de -50 a +374 s) e 33 entre 19:09:21 e 21:10:44.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra (recebimento < emissão) no BWEB bruto: 2022-t1 0 em 471 mil seções; 2022-t2 7; 2024-t1 3 (PA); 2024-t2 2 (BA 34134/170/129 e SP 64254/291/358, as duas com primeiro voto depois das 09:01 e indicador de +1 h); 2026-t1 4. Recebimento < encerramento: 2022-t2 2, 2024-t1 1, 2024-t2 2, 2026-t1 2, 2026-t2 3. Em 2026-t2 o segundo carimbo do servidor (hash_time) é anterior ao encerramento em 1 seção (PA 4057/16/19, -28 s), de urna com salto aproximado de +384 s na carga.",
+ "materialidade": "Nenhum voto em disputa. Comparecimento das 14 seções: 2.645 (498 nas 3 de 2026-t2, 1.223 nas 7 de 2022-t2, 924 nas 4 de 2026-t1). Referência: diferença de 490.509 votos no PA em 2026-t2 (v13 e v22 da base de fechamento) e margens nacionais do registro (4.401.534 em 2026-t2; 2.139.645 em 2022-t2).",
+ "o_que_falta": "Histórico de recebimentos do TSE por seção e definição do carimbo; aferição do relógio usado nas cargas de Curitiba e Guaraqueçaba em 2022 e 2026; atas das seções RS 88994/131/8 e MG 53414/262/90.",
+ "nao_conferido": "Não abri os logs de PR 75353/2/95, 75353/176/484, 75850/6/58 e 75353/174/427 nem os de PA 4235/35/87, MA 7404/69/295 e PA 4057/16/10 (limite de 30 pacotes): para eles o salto é o indicador aproximado, que não vê ajustes de hora posteriores à carga como os que existem na urna vizinha PR 75850/6/39. O relógio anterior da urna serve de referência sem aferição externa. Não conferi o CEFT nem a tabela de desloc_h município a município.",
+ "altera_publicado": false,
+ "errata": ""
+}

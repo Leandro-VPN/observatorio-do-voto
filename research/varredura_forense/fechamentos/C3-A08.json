@@ -1,0 +1,66 @@
+{
+ "id_sugerido": "C3-A08",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz os números lendo o recebimento direto dos arquivos cs.json e bateram: 921 seções do Brasil (17 UFs: PA 349, PB 117, SC 116, RO 85, MG 81, MA 57...) e 775 do exterior recebidas antes das 19h; nenhuma entre 17:08:53 e 19:09:11; 8 UFs com o primeiro recebimento às 21:23:34 ou depois (PR, RN, AC, DF, ES, TO, MT, AM); hash_time antes do recebimento em mediana 89,3 min no PR e 72,2 min no RN. A 'chegada tardia' das 8 UFs não é chegada: em cada uma delas todas as seções têm o carimbo de recebimento dentro de poucos segundos (PR, 27.142 seções entre 21:23:34 e 21:24:01; RN 8.115 em 10 s; AC 4 s; DF 5 s; ES 11 s; TO 7 s; MT 10 s; AM 11 s), enquanto nas outras 19 UFs o recebimento se espalha por 67 a 245 min (p01-p99). No PR e no RN o segundo carimbo do servidor (hash_time) mostra a distribuição de chegada que falta ao recebimento: começa às 17:05:11 e 17:06:41, tem o mesmo intervalo vazio das demais UFs e fica a 173 e 190 min do encerramento (mediana), contra 155 a 233 min nas outras 12 UFs; o recebimento dessas duas UFs segue a ordem do hash_time (correlação 0,83 e 0,92). Daí a diferença 'hash muito anterior' no PR e no RN: é o carimbo de recebimento que é um lote tardio. As 921 seções são as recebidas antes de uma parada do registro que aparece nos dois carimbos do servidor: o último hash_time antes dela é 17:07:27 e o primeiro depois é 19:03:38, com 3.484 seções nesse mesmo minuto, todas encerradas entre 17:00:12 e 17:09:46 (uma fila acumulada); o recebimento para às 17:08:53 e volta às 19:09:11. Nenhuma das 921 tem voto no log depois do recebimento (folga mínima de 4,2 min) e os votos do log são iguais ao comparecimento do BU em 921 de 921. O motivo da parada e do processamento em lote às 21h-22h não está nos dados; por isso o conjunto fica em PLAUSIVEL-EXPLICAVEL, com a parte das 8 UFs e do PR/RN explicada como carimbo de lote.",
+ "reproducao": {
+  "numero_principal": "921 BUs do Brasil recebidos antes das 19h (mais 775 do exterior); 8 UFs com primeiro recebimento às 21h23 ou depois; hash_time antes do recebimento em mediana 89 min (PR) e 72 min (RN); 3 recebidos antes do encerramento (Jacareacanga)",
+  "refeito": "921 (Brasil) e 775 (ZZ) antes das 19h; 0 entre 17:08:53 e 19:09:11; primeiros recebimentos PR 21:23:34, RN 21:24:41, AC 21:26:42, DF 21:28:43, ES 21:33:03, TO 21:45:31, MT 22:00:04, AM 22:10:54; mediana hash_time - recebimento PR -89,27 min e RN -72,23 min; nas outras 12 UFs de -0,48 (PB) a -2,78 min (RJ); 3 recebidos antes do encerramento (PA 4200/102, seções 15, 31 e 57).",
+  "bateu": true,
+  "como": "Recebimento: campos da e ha de cada seção em research/segundo_turno_2026/config/<UF>-cs.json (28 arquivos, 499.207 seções com carimbo), sem usar o C3-15; conferido contra a coluna recebimento de relatorios/verificacoes/fechamento_2026t2/secoes_fechamento_recebimento.parquet (499.178 de 499.178 iguais). hash_time: research/segundo_turno_2026/bu_todos_decodificados.parquet (14 UFs, 401.869 seções), data = receipt_date. Encerramento: data_hora_encerramento de research/varredura_forense/bu/secoes_2026-t2.parquet + desloc_h (0 no PR e no RN). Largura do lote: quantis p01 e p99 e mínimo/máximo do recebimento por UF. Votos: votos_dia, ultimo_voto e dif_log_bu de research/varredura_forense/logs/secoes_2026-t2.parquet e logs_2026-t2.parquet (depth 0) contra e6258_comparecimento da base de fechamento."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "O recebimento das 8 UFs é um carimbo de processamento em lote, não de chegada",
+   "teste": "Espalhamento dos carimbos de recebimento dentro de cada UF.",
+   "resultado": "Confirmado: mínimo a máximo de 27 s no PR (27.142 seções), 10 s no RN (8.115), 4 s no AC (2.270), 5 s no DF (6.969), 11 s no ES (9.844), 7 s no TO (4.384), 10 s no MT (8.287) e 11 s no AM (8.157). Nas outras 19 UFs, p01-p99 de 67 min (RJ) a 245 min (PA). Transmissão de milhares de urnas não chega em segundos."
+  },
+  {
+   "hipotese": "Data do hash_time (o campo é só hora)",
+   "teste": "Horários do hash_time por UF.",
+   "resultado": "Todos a partir de 17:05:10 e antes das 23h30 do mesmo dia; nenhum antes das 16h. A data atribuída (25/10) não muda o resultado."
+  },
+  {
+   "hipotese": "Fuso",
+   "teste": "desloc_h no PR e no RN; ZZ separado.",
+   "resultado": "desloc_h = 0 em todas as seções do PR e do RN. As 775 do exterior estão fora das 921 (sem fuso, carimbo em hora de Brasília)."
+  },
+  {
+   "hipotese": "O intervalo vazio é só do carimbo de recebimento",
+   "teste": "Histograma do hash_time nas 14 UFs.",
+   "resultado": "Não: o hash_time também não tem nenhum valor entre 17:07:27 e 19:03:38. Às 19:03 há 3.484 seções no mesmo minuto (PR 1.054, PA 1.037, PB 488, MG 359...), todas com encerramento entre 17:00:12 e 17:09:46; 360 delas já tinham recebimento entre 17:07:50 e 17:08:53, e por isso o hash_time fica 115-116 min depois do recebimento em 360 seções (o máximo de cerca de +116 min em 10 UFs no CSV C3-15)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "No PR e no RN o hash_time registra a chegada e o recebimento é um lote tardio",
+   "previsao": "hash_time do PR e do RN com a distribuição de chegada das outras UFs (começo por volta das 17h05, mesmo intervalo vazio, mesma distância do encerramento); recebimento concentrado em segundos e na ordem do hash_time.",
+   "o_que_os_dados_mostram": "hash_time do PR de 17:05:11 a 21:21:07 (205 seções antes das 17:15, nenhuma entre 17:15 e 19:00, 1.433 entre 19:00 e 19:15); hash_time - encerramento: mediana 173 min no PR e 190 min no RN, contra 197 (SC), 210 (MG), 216 (SP) e 233 (RJ) medidos pelo recebimento. Recebimento do PR em 27 s, correlação com o hash_time 0,83 (PR) e 0,92 (RN).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "As 921 seções são as que chegaram antes de uma parada do registro, e a fila foi processada depois",
+   "previsao": "Parada nos dois carimbos; pico de carimbos na volta, com seções encerradas logo depois das 17h; as 921 com encerramento e recebimento minutos depois das 17h.",
+   "o_que_os_dados_mostram": "Recebimento parado de 17:08:53 a 19:09:11; hash_time parado de 17:07:27 a 19:03:38, com 3.484 seções no minuto 19:03, encerradas entre 17:00:12 e 17:09:46. As 921 têm mediana de 6,4 min do encerramento ao recebimento. Compatível; o motivo da parada (prorrogação de seções até as 19h, indisponibilidade, decisão operacional) não está nos dados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Boletins transmitidos antes do fim da votação",
+   "previsao": "Votos no log depois do recebimento e comparecimento do BU menor que os votos.",
+   "o_que_os_dados_mostram": "Nas 921: 0 com último voto depois do recebimento (folga mínima 4,2 min); votos do log = comparecimento do BU em 921 de 921 (217.454 comparecimentos). Os 3 recebidos antes do encerramento (Jacareacanga) têm relógio da urna adiantado na carga em +232, +239 e +236 s (fechamentos C3-A02 e C4-10-tse-antes-urna).",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Retenção da divulgação até depois das 21h nas 8 UFs",
+   "previsao": "Recebimento em lote por UF, em horários diferentes por UF.",
+   "o_que_os_dados_mostram": "Os lotes são por UF e em horários distintos (de 21:23:34 a 22:10:54), mas os dados não distinguem retenção de divulgação de atraso de processamento. Não testável além disso.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Nas outras 19 UFs o primeiro recebimento vai de 16:59:34 (PA) a 19:34:32 (SE) e o espalhamento p01-p99 de 67 a 245 min. Diferença hash_time - recebimento: mediana entre -0,48 e -2,78 min em 12 UFs, -89,27 no PR e -72,23 no RN. Em 2022-t2, 2024 e 2026-t1 (BWEB) não há meia hora sem recebimentos entre 17h e 19h (fechamento C4-13). Não há sistema de resultados de 2022 em disco.",
+ "materialidade": "Nenhum voto envolvido: são carimbos do servidor. As 921 seções somam 217.454 comparecimentos, todos iguais aos votos do log; as 8 UFs do lote tardio somam 75.168 seções. Referência: margem nacional de 2026-t2 de 4.401.534 votos (registro).",
+ "o_que_falta": "Definição oficial dos campos da/ha do cs.json e hr/st do aux.json (chegada, processamento ou totalização); registro do TSE sobre a parada entre cerca de 17h08 e 19h03 e sobre o processamento em lote de PR, RN, AC, DF, ES, TO, MT e AM; BWEB de 2026-t2 com DT_BU_RECEBIDO.",
+ "nao_conferido": "A chegada real nas 6 UFs sem hash_time (AC, DF, ES, TO, MT, AM): para elas só se mostra que o carimbo é de lote, não quando os BUs chegaram. O motivo da parada e dos lotes. Não abri logs para este achado (o relógio das urnas de Jacareacanga está nos fechamentos C3-A02 e C4-10-tse-antes-urna).",
+ "altera_publicado": false,
+ "errata": "No campo controles do registro, as UFs com primeiro recebimento entre 16:59 e 19:34 são 19, não 18 (27 UFs menos as 8 do lote tardio)."
+}

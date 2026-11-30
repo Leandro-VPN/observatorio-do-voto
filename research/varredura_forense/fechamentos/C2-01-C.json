@@ -1,0 +1,63 @@
+{
+ "id_sugerido": "C2-01-C",
+ "status_final": "NAO_TESTAVEL",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Status mantido em NAO_TESTAVEL na revisão: o mecanismo está visível nos logs e no BU (carga listada sem log), mas os 49 votos continuam sem log publicado, e sem ele não há como testar. Abri os dois pacotes e refiz a conta: MA 8893/47/609 tem 188 linhas 'computado' em 25/10 (todas na contingência 01664037, a partir de 10:58:52) contra 224 no BU (−36), e BA 35653/173/235 tem 204 (contingência 01656557, a partir de 10:12:42) contra 217 (−13). Os logs explicam por que falta um log, não os votos em si. Nos dois casos a mídia de votação da seção foi inserida em uma terceira urna, que a recusou (GAP erro 72, 'dados contidos na mídia de votação não correspondem aos dados contidos na urna') e gravou o próprio log nela; minutos depois a contingência final arquivou o 'log da ME' que encontrou, e esse é o log aninhado publicado. No MA a terceira urna é a 01813459, carregada para a seção 0445 (erro 72 às 10:29:43 e 10:35:21, com a MV 83CFDA16, a do BU da 609); o log que falta é o da urna original da seção no 2º turno, a 01663580, cuja carga é a primeira do trailer do BU. Na BA é a própria urna original 01833178, recarregada às 09:04 para a seção 0083 e ligada às 09:51 com a MV 5C1E51E3 (erro 72 às 09:54:07); o log que falta é o de uma urna intermediária (série 01681986 no nome de um .jez das 08:41:39), cuja carga é a do meio no trailer do BU e que explica a abertura do BU às 08:48:54. Os 49 votos caem em janelas sem linha de log de urna da seção (MA 08:00:01 a ~10:25; BA 08:48:54 a ~09:50) e, no país, só estas duas seções combinam carga sem log com log ≠ BU. O conteúdo desses 49 votos, voto a voto, só o log ausente mostraria.",
+ "reproducao": {
+  "numero_principal": "49 votos sem log publicado (MA −36, BA −13)",
+  "refeito": "MA: 188 'computado' em 25/10 × comparecimento 224 no BU = −36; BA: 204 × 217 = −13; total 49",
+  "bateu": true,
+  "como": "Leitura direta de research/segundo_turno_2026/logs/<UF>/<stem>-log.jez (é onde os pacotes de 2026-t2 estão no disco; a coluna caminho de logs_2026-t2.parquet aponta para lá) (o03221ma0889300470609 e o03221ba3565301730235): linhas 'computado' e 'Voto confirmado' por dia, série, seções declaradas, linhas 'Código de carga', 'Serial da MV', 'GAP erro 72' e 'Arquivo … referente ao log da ME'. BU: research/varredura_forense/bu/secoes_2026-t2.parquet (comparecimento_bu, trailer_cargas, data_hora_abertura, numero_serie_fv, hab_0/1/2). Identificação das cargas: codigo_carga e serial em logs_2026-t1.parquet e logs_2026-t2.parquet."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o leitor teria deixado de contar votos presentes no pacote",
+   "teste": "todos os logd.dat dos dois pacotes lidos; 'Voto confirmado' × 'computado' em 25/10",
+   "resultado": "MA 188 × 188 e BA 204 × 204 na contingência; os aninhados não têm voto em 25/10 (MA: log da urna 01813459, 306 votos só em 04/10; BA: log da 01833178 até 07:48:11, 209 votos só em 04/10, e log de 170 linhas sem votos)"
+  },
+  {
+   "hipotese": "o BU comparado seria de outra seção ou de outro turno",
+   "teste": "stem, seção e MV do BU contra os logs; BU bruto contra o manifesto",
+   "resultado": "BU da 609 com MV 83cfda16 e da 235 com MV 5c1e51e3, as mesmas lidas pelas urnas nos logs; SHA-512 do BU (daed12a4d2074220… e c696323346e2cd28…) e do pacote de log (47d41c81e14d3fc2… e 7a8fa031bbb4bcf0…) iguais às entradas do manifesto"
+  },
+  {
+   "hipotese": "o log ausente estaria em outro pacote publicado",
+   "teste": "busca das séries 01663580 e 01681986 e das cargas 561061092366246663906020 e 454736459810107701505572 em logs_2026-t2.parquet e logs_2026-t1.parquet",
+   "resultado": "a 01663580 só aparece no 1º turno (pacote da seção 609, 237 votos, mesma carga e mesma MV 83CFDA16); a série 01681986 e a carga 4547… não aparecem em nenhum logd.dat dos dois turnos"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "os votos foram dados em uma urna cujo log foi substituído na mídia quando esta passou por uma terceira urna; a contingência final embalou o log que encontrou",
+   "previsao": "o aninhado 'referente ao log da ME' é de uma urna que recusou a mídia logo antes; o BU lista uma carga sem log; a abertura do BU é anterior ao início da contingência final; os votos que faltam cabem numa janela sem linhas de log de urna da seção; o déficit por tipo de habilitação não é negativo em nenhum tipo",
+   "o_que_os_dados_mostram": "MA: urna 01813459 (seção 0445, MV original A60A2742) lê a MV 83CFDA16, erro 72 às 10:29:43 e 10:35:21; contingência arquiva o log da ME às 10:51:22; trailer do BU = [carga da 01663580, carga da contingência]; abertura do BU 08:00:01, primeiro voto no log 10:58:52; déficit −32 biométrica e −4 manual. BA: urna 01833178 recarregada (09:04–09:08, seção 0083, nova carga) lê a MV 5C1E51E3, erro 72 às 09:54:07; contingência arquiva o log da ME às 10:05:07; trailer do BU com 3 cargas, a do meio sem log; abertura do BU 08:48:54, primeiro voto no log 10:12:42; déficit −1 biométrica e −12 manual",
+   "sustenta": true
+  },
+  {
+   "hipotese": "log da urna intermediária exportado só para a mídia da zona (hipótese do registro)",
+   "previsao": "nenhuma que os dados locais permitam testar",
+   "o_que_os_dados_mostram": "os logs mostram outra sequência: o que a contingência embalou foi o log de uma terceira urna, gravado por cima na mídia",
+   "sustenta": false
+  },
+  {
+   "hipotese": "diferença de contagem do leitor",
+   "previsao": "'Voto confirmado' diferente de 'computado', ou membro não lido",
+   "o_que_os_dados_mostram": "contagens iguais e todos os membros lidos",
+   "sustenta": false
+  },
+  {
+   "hipotese": "votos no BU sem urna correspondente",
+   "previsao": "o BU não listaria carga além das urnas com log, e a diferença não teria relação com carga sem log",
+   "o_que_os_dados_mostram": "o BU lista a carga adicional; das 5.712 seções do país com 2 ou mais cargas no BU, 20 têm carga sem log e só estas duas têm log ≠ BU. Não há como excluir pelos logs, porque o log dessa urna não existe no pacote",
+   "sustenta": false
+  }
+ ],
+ "controles": "Cruzamento nacional de trailer_cargas (BU) com codigo_carga (logs), 2026-t2: 5.712 seções com 2 ou mais cargas; 20 com alguma carga sem log no pacote; em 18 os logs publicados somam o BU (a urna sem log não recebeu votos; exemplo: BA 39870/133/184) e em 2 não, exatamente MA 8893/47/609 e BA 35653/173/235. Log × BU na base: 499.169 seções iguais.",
+ "materialidade": "49 votos (36 + 13). Seção MA: v13 104 × v22 115, diferença 11, menor que 36; seção BA: v13 140 × v22 76, diferença 64. Margem do MA no 2º turno: 1.578.260; da BA: 3.876.497; margem nacional do 2º turno de 2026: 4.430.099 votos (64.255.787 × 59.825.688; soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_2026-t2_<UF>.csv, 499.178 seções). Na BA, pelo BU, 12 dos 13 votos sem log tiveram habilitação manual (hab_2 33 no BU contra 21 no log); fica como prioridade de observação para a ata.",
+ "o_que_falta": "Só o log ausente resolveria: o da urna 01663580 em 25/10 (MA, das 08:00 até por volta de 10:25) e o da urna intermediária da BA (série 01681986, das 08:41 até por volta de 09:50). Eles dariam o horário de cada um dos 36 e 13 votos, o tipo de habilitação voto a voto, os alertas e o motivo da troca. As atas das seções e o registro de contingência (TRE-MA, TRE-BA) confirmariam a sequência de urnas.",
+ "nao_conferido": "O conteúdo dos 49 votos não foi conferido contra log, porque o log não existe no pacote. A série 01681986 vem só do nome do arquivo aninhado. Que a gravação do log da terceira urna na mídia substitui o log anterior é leitura das linhas 'Iniciando registro do log na MI e na ME' e 'referente ao log da ME'; não há documentação do formato no disco. RDV = BU lido de C2-01_dossie_secoes.csv, não refeito. Assinatura e cadeia lidas de tabelas de integridade research/integridade/resultado/segundo_turno_2026_<UF>.parquet e resultado_t2_demais_ufs/segundo_turno_2026_<UF>.parquet, não refeitas.",
+ "altera_publicado": true,
+ "errata": "Três reparos de texto. (1) No MA o log que falta é o da urna original da seção no 2º turno (01663580), não o de uma urna intermediária; a urna 01813459, cujo log está no pacote, é da seção 445 e só recusou a mídia. (2) O aninhado do MA não é só 'log de T1': tem linhas de 25/10 (10:27 a 10:35) com o erro 72. (3) A hipótese 'exportado só para a mídia da zona' não tem apoio nos logs. O status passa de NAO_TESTAVEL a PLAUSIVEL-EXPLICAVEL porque a causa da ausência do log ficou documentada; a conferência dos 49 votos contra log continua impossível com os dados publicados.",
+ "titulo_corrigido": "MA 8893/47/609 (−36) e BA 35653/173/235 (−13): pacote publicado sem o log de uma das urnas do 2º turno (no MA, a urna original da seção; na BA, uma urna intermediária)",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

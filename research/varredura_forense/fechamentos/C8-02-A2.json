@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C8-02-A2",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "As médias por geração do registro foram refeitas por consulta própria e batem até a 6ª casa (2022-t2: habilitação manual 10,96% em AC URNA contra 4,49% em AC UE2020; contingência 6,63% contra 1,75%; 2026-t1: manual 9,89% contra 6,10% e 6,08%; contingência 1,39% contra 0,31% e 0,53%). O que não se sustenta é a frase do registro 'dentro do prédio a diferença desaparece, ou seja, segue o prédio': ela vem da estatística do script (média do desfecho centrado no prédio sobre TODAS as seções de cada geração, diluída porque quase todo prédio tem uma geração só) e do nulo por permutação na zona, que é conservador. Com o contraste correto (efeito fixo de prédio, erro-padrão por cluster de prédio), a seção com urna antiga tem, no MESMO prédio, +4,6 p.p. de habilitação manual em 2022-t2 (t 14,3; 157 prédios mistos) e +2,9 p.p. em 2026-t1 (t 10,5); dentro da zona, +4,4 e +3,3 p.p. O teste pedido separa as duas hipóteses a favor da urna: nas 322.758 seções presentes nos dois pleitos (mesmo prédio, sem troca nem contingência), o manual acompanha a geração da urna e não a seção — antiga→nova cai de 10,8% para 6,2% e de 11,2% para 6,5%; nova→antiga sobe de 4,4% para 9,5%; antiga→antiga 9,9% → 10,1%; nova→nova 4,6% → 5,9% — e o placebo é quase nulo (a geração de 2026 'explica' o manual de 2022 em +0,3 p.p. na zona e −0,5 no prédio, contra +4,2 e +4,5 da geração do próprio ano). Há dose por modelo (UE2009 +7,6; UE2010 +7,3; UE2011 +2,6; UE2013 +2,8; UE2015 +1,3 p.p. sobre a UE2020 no mesmo prédio; em 2026-t1 UE2013 +4,0, UE2015 +2,7, UE2022 −0,02) e o mecanismo aparece no log: a fração de atendimentos que chega a 4 tentativas de digital sobe na mesma proporção (+9,1 a +1,6 p.p.), enquanto a fração de eleitores sem biometria cadastrada, que é atributo do eleitor, não muda com o modelo. A contingência também acompanha a urna: a troca no CEFT medida pelo modelo da urna ESPERADA (antes da troca) é de 3,5% a 6,3% nas UE2009 a UE2013, 1,4% na UE2015 e 0,7% na UE2020 (2022-t1), e na mesma seção segue a geração do ano (placebo −0,03 p.p.). Urna de modelo mais antigo falha mais na leitura da digital e é substituída mais vezes; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "média bruta por geração: 2022-t2 manual AC URNA 0,1096 e AC UE2020 0,0449 (ef. zona +0,0049 e −0,0073); contingência 0,0663 e 0,0175; 2026-t1 manual AC URNA 0,0989, AC UE2022 0,0610, AC UE2020 0,0608; contingência 0,0139, 0,0031, 0,0053 (C8-02_geracao_por_nivel.csv, media_bruta e media_ef_zona)",
+  "refeito": "2022-t2 manual 0,109562 e 0,044858 (ef. zona +0,004881 e −0,007292); contingência 0,066337 e 0,017546; 2026-t1 manual 0,098899, 0,061032, 0,060754; contingência 0,013915, 0,003091, 0,005306; n por geração igual (219.687 e 147.041; 78.760, 153.357, 152.854). Prédios mistos de geração: 157 (1.687 seções) em 2022-t2 e 3.186 (30.758) em 2026-t1, iguais ao CSV. Contraste dentro da zona (efeito fixo de zona, EP por zona), que a 'média ef. zona' dilui: manual +4,44 p.p. (t 74,5) e contingência +4,50 p.p. (t 26,3) em 2022-t2; manual +3,26 p.p. (t 53,9) e contingência +0,74 p.p. (t 9,4) em 2026-t1.",
+  "bateu": true,
+  "como": "DuckDB + pandas/numpy, sem importar o script. Geração = cert_emissor e número da urna = dígitos de cert_cn em relatorios/integridade/integridade_todas_urnas.parquet (chave pelos 13 dígitos finais do stem); 2022-t2: manual = t2_manual/t2_comp de research/padroes_2t/base_2022.parquet, contingência = contingencia de research/janelas_horario/bins_2022.parquet; 2026-t1: manual_share e contingency de relatorios/fiscalizacao/secoes_indicadores_P2026.parquet; prédio e troca de research/ceft/<pleito>/<UF>.parquet. Modelo da urna pelo número (faixas sem sobreposição conferidas contra modelo_urna do log em 99,999% das seções com um log e sem troca). Regressões com efeito fixo de prédio ou de zona e erro-padrão por cluster do mesmo nível."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "a estatística do script não vê o efeito dentro do prédio (o 'desaparece' é do método)",
+   "teste": "coeficiente de geração antiga com efeito fixo de prédio e EP por cluster, comparado ao p do script (0,030 em 2022-t2; 0,264 em 2026-t1)",
+   "resultado": "manual: +4,60 p.p. (EP 0,32; t 14,3) em 2022-t2 e +2,86 p.p. (EP 0,27; t 10,5) em 2026-t1 (AC URNA contra AC UE2020; AC UE2022 −0,03, t −0,8). A 'média ef. prédio' do CSV (+0,00006) é a média sobre as 219.687 seções da geração, das quais 99% estão em prédios de uma geração só e valem zero"
+  },
+  {
+   "hipotese": "o vínculo é mecânico: a urna registrada na seção com contingência é a substituta",
+   "teste": "taxa de troca no CEFT pelo modelo da urna ESPERADA (anterior à troca), em três pleitos; composição da marca de contingência de 2022-t2",
+   "resultado": "pela esperada: 2022-t1 UE2009 3,65%, UE2010 3,46%, UE2011 6,32%, UE2013 4,05%, UE2015 1,41%, UE2020 0,69%; 2022-t2 2,78%, 2,72%, 3,55%, 3,70%, 1,28%, 0,60%; 2026-t1 UE2013 4,50%, UE2015 1,04%, UE2020 0,55%, UE2022 0,29%. Por geração da esperada e da efetivada a taxa é a mesma (2022-t2: 2,448% e 2,447% em AC URNA; 0,603% em AC UE2020), porque a substituta é quase sempre da mesma geração: a associação não nasce do vínculo. A marca de 2022-t2 (6,63% contra 1,75%) soma a troca do 2º turno (5.364 e 884 seções), a substituta do 1º turno que ficou (6.423 e 958), a urna posta entre os turnos (1.845 e 507) e as demais (941 e 231)"
+  },
+  {
+   "hipotese": "seções com troca ou contingência contaminam o manual",
+   "teste": "repetição só com seções de um log, sem troca e sem marca de contingência (94,7% em 2022-t2; 98,6% em 2026-t1)",
+   "resultado": "mesmos coeficientes por modelo; manual medido pelo BU e pelo log dão o mesmo (correlação 0,995)"
+  },
+  {
+   "hipotese": "ordem da seção no prédio, tamanho e idade do eleitorado",
+   "teste": "controle do posto percentual da seção no prédio, log de aptos e % de eleitores com 60+ (perfil 2022)",
+   "resultado": "os coeficientes de modelo não caem: UE2009 +8,3; UE2010 +7,9; UE2011 +3,1; UE2013 +3,4; UE2015 +1,8 (2022-t2); UE2013 +4,0; UE2015 +2,7; UE2022 −0,02 (2026-t1)"
+  },
+  {
+   "hipotese": "junção ou chave",
+   "teste": "contagens, duplicatas e nulos",
+   "resultado": "366.736 e 384.987 seções nas 11 UFs, 0 chaves duplicadas; urna efetivada do CEFT = número do certificado em 99,996% e 99,998%; 8 e 2 urnas sem certificado"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "a urna antiga (modelos 2009 a 2015) falha mais na leitura da digital e leva a mais habilitação manual",
+   "previsao": "o efeito aparece dentro do mesmo prédio; some ou aparece na mesma seção quando ela troca de geração entre pleitos; cresce com a idade do modelo; aparece nas tentativas de digital e não na fração de eleitores sem biometria",
+   "o_que_os_dados_mostram": "dentro do prédio +4,6 (2022-t2) e +2,9 p.p. (2026-t1). Mesma seção, variação do manual 2022-t2 → 2026-t1: urna antiga em 2022 −4,5 p.p. (t −94, na zona) e −4,8 (t −14, no prédio); urna antiga em 2026 +3,0 (t 31) e +3,3 (t 10). Dose por modelo de +7,6 a +1,3 p.p. 4 tentativas de digital por 100 atendimentos, dentro do prédio: UE2009 +9,1; UE2010 +8,6; UE2011 +2,9; UE2013 +3,1; UE2015 +1,6 (2022-t2); UE2013 +4,6; UE2015 +3,6; UE2022 −0,06 (2026-t1). Eleitores sem biometria cadastrada por 100 atendimentos: +0,6 a +1,2 (t ≤ 1,4) em 2022-t2; −0,2, −0,3 e +0,05 em 2026-t1",
+   "sustenta": true
+  },
+  {
+   "hipotese": "a urna antiga vai para lugares com eleitorado mais idoso (o efeito é do lugar)",
+   "previsao": "o manual alto persiste na mesma seção depois que ela recebe urna nova; a geração de um pleito 'explica' o manual do outro com a mesma força",
+   "o_que_os_dados_mostram": "não persiste: antiga→nova cai de 10,8% para 6,2% (73.351 seções) e de 11,2% para 6,5% (74.167); nova→antiga sobe de 4,4% para 9,5% (25.596). Placebo: geração de 2026 sobre o manual de 2022 +0,31 p.p. (t 2,7) na zona e −0,48 (t −1,3) no prédio; geração de 2022 sobre o manual de 2026 −0,29 (t −6,7) e −0,28 (t −1,5). O lugar responde por no máximo 0,3 p.p. dos 4,2",
+   "sustenta": false
+  },
+  {
+   "hipotese": "a urna antiga é substituída mais vezes (contingência)",
+   "previsao": "a troca no CEFT cresce com a idade do modelo da urna esperada e, na mesma seção, segue a geração do ano e não a do outro pleito",
+   "o_que_os_dados_mostram": "taxas por modelo da esperada acima; com efeito fixo de zona, geração antiga esperada +2,28 p.p. (2022-t1), +1,35 (2022-t2), +0,79 (2026-t1). Mesma seção: troca em 2026-t1 +0,77 p.p. (t 10,0) pela geração de 2026 e −0,03 (t −0,6) pela de 2022; troca em 2022-t2 +1,36 (t 18,1) pela de 2022 e +0,04 (t 0,4) pela de 2026; nova→antiga 0,57% → 1,48%; antiga→nova 2,54% → 0,43%",
+   "sustenta": true
+  },
+  {
+   "hipotese": "contingência: vínculo mecânico com a urna substituta",
+   "previsao": "a taxa pela urna esperada seria igual entre gerações e só a taxa pela urna registrada diferiria",
+   "o_que_os_dados_mostram": "a taxa pela esperada difere tanto quanto a pela registrada",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesmo desenho em 2022-t2 e 2026-t1 (11 UFs) e, para a troca, também em 2022-t1; sinal igual nos três. A geração nova mais recente (UE2022) não difere da UE2020 em nenhum desfecho de processo dentro do prédio (manual −0,02 p.p.; 4 tentativas −0,06). Dentro do prédio, só nos 157 prédios mistos de 2022-t2, a contingência sai com sinal contrário (−6,9 p.p., t −2,4): nesses poucos prédios a seção de geração diferente é muitas vezes a UE2020 que entrou como substituta; em 2026-t1 +0,35 (t 0,7).",
+ "materialidade": "Desfecho de processo: a habilitação manual muda a forma de identificar o eleitor, não a contagem. Ordem de grandeza: 4,4 p.p. sobre os 53,5 milhões de votos válidos das urnas AC URNA em 2022-t2 nas 11 UFs dá cerca de 2,4 milhões de habilitações manuais a mais; em 2026-t1, 3,3 p.p. sobre 18,8 milhões dá cerca de 0,6 milhão (conta aproximada, feita sobre votos válidos). Efeito sobre votos: nenhum medido. Dentro do prédio a fatia de A não difere por modelo em 2022-t2 (+0,23 a +0,31 p.p., t ≤ 1,0; resíduo M1 −0,16, t −1,3); o único contraste nominal é o de 2026-t1 (+0,61 p.p., t 1,99, em 450 seções com 104.469 votos válidos), que as mesmas seções já mostravam em 2022 com urna UE2020 (ver C8-02-A1).",
+ "o_que_falta": "Especificação do leitor biométrico por modelo de urna e o critério de distribuição das urnas por local nos TREs; perfil do eleitorado de 2026 por seção.",
+ "nao_conferido": "Não refiz 2026-t2 (amostra): os números desse pleito no registro foram só relidos do CSV. Não recalculei a estatística de soma de quadrados nem o p por permutação do script para geração (refiz médias, n e prédios mistos). O modelo da urna vem das faixas do número da urna observadas nos logs, não de cadastro oficial. O perfil de idade usado como controle é o de 2022. Não abri pacotes de log (usei os consolidados por seção e por log). Não reli os zips originais nem os recibos de hash. A comparação 2022-t2 × 2026-t1 mistura 2º e 1º turno. Não verifiquei se algum relatório já divulgado cita a frase corrigida abaixo.",
+ "altera_publicado": false,
+ "errata": "Correção sugerida no registro e no dossiê (campo artefato_excluido), que alimentam o relatório da varredura: retirar 'dentro do prédio (poucos prédios mistos) a diferença desaparece, ou seja, segue o prédio'. Com efeito fixo de prédio a diferença é de +4,6 p.p. (2022-t2) e +2,9 p.p. (2026-t1) na habilitação manual e segue a urna, não o prédio. A hipótese 'urnas antigas alocadas a prédios com outro perfil de eleitor' fica refutada como causa principal."
+}

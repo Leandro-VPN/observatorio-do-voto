@@ -1,0 +1,506 @@
+{
+ "camada": "C7",
+ "checagens": [
+  {
+   "id": "C7-01",
+   "status": "feita",
+   "resultado_resumo": "Calibramos as coincidências exatas do vetor completo do 2º turno (aptos, comparecimento, A, B, branco, nulo) nas 4 presidenciais com três nulos: (1) paramétrico local (beta-binomial com taxa do prédio sem a própria seção e phi global, 100 repetições); (2) permutação por componente dentro do estrato nacional (comparecimento, válidos), 200 repetições; (3) sensibilidade com phi = 1, ou seja, sem sobredispersão (C7-01s, 30 repetições). Em todos os anos o observado fica entre os nulos: o nulo local fica 14-26% abaixo e o de phi = 1 entre 2% acima e 10% abaixo do observado. O salto de 550 pares em 2022 para 1.178 em 2026 é reproduzido pelos próprios nulos (nulo local 466 → 1.028; phi = 1 547 → 1.200), porque o comparecimento de 2026 se concentra mais (319.779 seções com 200-299 votantes, contra 275.408 em 2022). A fração de pares na mesma UF é igual em 2022 e 2026 (0,178) e o nulo dá 0,171. Pares no mesmo prédio em 2026: 9, contra 3,2 no nulo local (p 0,02) e 6,2 com phi = 1 (p 0,23). Nenhuma seção falhou o invariante comp = A+B+branco+nulo (quarentena com 0 linhas).",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_calibracao.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_sensibilidade_phi1.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_geografia_dos_pares.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_por_faixa_comp.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_parametros.csv"
+   ],
+   "numeros_chave": "Pares idênticos, observado / nulo local / permutação / phi=1: 2014 259/228/243/286; 2018 194/154/168/191; 2022 550/466/515/547; 2026 1178/1028/1137/1200 (p permutação 2026 = 0,13; p phi=1 = 0,84). Pares A/B trocados 2026: 999 observados, 903 no nulo local, 1037 na permutação. Seções elegíveis: 426.472 / 452.069 / 470.314 / 497.215. phi_A: 3,19 / 2,56 / 2,37 / 2,35.",
+   "motivo": "Calibração feita antes de classificar, como pede o protocolo. Nulos paramétricos e de permutação foram implementados em scripts/varredura_forense_c7.py (c7_01_calibracao, c7_01_sensibilidade_phi)."
+  },
+  {
+   "id": "C7-02",
+   "status": "feita",
+   "resultado_resumo": "Contamos os pares de seções distintas com o vetor do 2º turno idêntico, sem ZZ, com comparecimento ≥ 50 e A e B > 0. Em 2014 são 259 pares (518 seções); em 2018, 194 (388); em 2022, 550 (1.100); em 2026, 1.178 (2.344, ou 0,47% das seções). Divisão de 2026: 9 no mesmo local, 23 no mesmo município, 178 na mesma UF e 968 em outra UF. Comparamos os 1.728 pares de 2022 e 2026 com o histograma de 15 min do log e nenhum é idêntico (L1 mínimo 50, mediana 112-114). Os 9 pares do mesmo prédio em 2026 têm 1 log por seção, nenhuma contingência, histogramas diferentes (L1 78-122) e encerramentos e hab_2 diferentes. Lido contra C7-01, o resultado é compatível com o acaso.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_resumo_por_eleicao.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_pares_vetor_identico.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_pares_mesmo_local_ou_municipio.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_pares_2022_2026_logs.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_pares_por_uf.csv"
+   ],
+   "numeros_chave": "Pares no mesmo local: 3 / 1 / 1 / 9 (2014 / 2018 / 2022 / 2026). Fração na mesma UF ou mais perto: 0,259 / 0,314 / 0,178 / 0,178. Histogramas de log idênticos: 0 de 1.728."
+  },
+  {
+   "id": "C7-04",
+   "status": "feita",
+   "resultado_resumo": "Comparamos a mesma seção entre pleitos (aptos ±25%) em 2014→2018, 2018→2022 e 2022→2026, com dois nulos: o local de C7-01 e um nulo de persistência (fatia da própria seção no pleito anterior mais a mudança do prédio, em logito). Em 2022→2026, A e B iguais nos dois pleitos aparecem em 367 seções, contra 197 no nulo local, que fica abaixo do observado, e 347 no nulo de persistência (p 0,15). O vetor inteiro igual aparece em 8 seções, contra 5,6 esperadas; A/B trocados, em 26, contra 36,8. Os controles mostram o mesmo padrão: 2018→2022 108 contra 104 (persistência) e 2014→2018 56 contra 62. Listamos uma a uma as 9 seções 'espelho_forte' de 2022→2026 (inversão de fatia; 421 em 2018→2022, 4.285 em 2014→2018). Em 6 delas a seção é a única do prédio em 2026, e o 1º turno de cada ano acompanha o 2º turno do mesmo ano. T1 = T2 no mesmo ano (vetor inteiro): 0 / 2 / 1 / 1.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_entre_pleitos_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_secoes_iguais_ou_trocadas_entre_pleitos.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_espelho_forte_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_espelho_forte_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_espelho_forte_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_t1_igual_t2_mesmo_ano.csv"
+   ],
+   "numeros_chave": "2022→2026: 436.922 seções pareadas. (A,B) iguais 367, contra 197 (nulo local) e 347 (persistência, p 0,15). Proporção igual com n diferente: 147, contra 132 (persistência, p 0,12). Espelho forte: 9 de 218.279 seções visíveis."
+  },
+  {
+   "id": "C7-05",
+   "status": "feita",
+   "resultado_resumo": "Contamos as seções consecutivas da mesma zona (em ordem numérica) com o mesmo comparecimento e comparamos com dois nulos: comparecimento permutado dentro da zona (nulo A) e dentro de (zona, aptos) (nulo B), 200 repetições cada. As quatro eleições mostram o mesmo excesso de 12-16% sobre o nulo B; 2026 fica no meio (1,131). A razão sobre o nulo A, perto de 2, só reflete a semelhança de tamanho entre seções vizinhas. Prédios com 3 ou mais seções, todas com o mesmo comparecimento: 3 / 7 / 5 / 5.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-05_comparecimento_consecutivo_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-05_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-05_por_faixa_aptos.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-05_pares_consecutivos_iguais.csv"
+   ],
+   "numeros_chave": "Pares consecutivos iguais (trios), observado contra nulo B: 2014 7.280 (163) vs 6.503 (razão 1,119); 2018 7.707 (188) vs 6.742 (1,143); 2022 8.645 (249) vs 7.484 (1,155); 2026 9.546 (277) vs 8.444 (1,131). Maior sequência: 4 / 5 / 4 / 4."
+  },
+  {
+   "id": "C7-09",
+   "status": "feita",
+   "resultado_resumo": "Fizemos a tabela nacional de séries de urna efetivada no BWEB de 15 pleitos (2012-t1 a 2026-t1), cruzada com relogio_por_secao e com o CEFT (11 UFs). Há 75 séries repetidas em 400 seções, 286 delas no exterior. Todas as 400 têm DS_TIPO_URNA APURADA/Apurada; nenhuma série aparece em mais de uma UF; nenhuma série repete o mesmo vetor em duas seções. Não há série repetida em 2020, 2024 nem 2026-t1 (governador, 10 UFs). O CEFT explica as seções que cobre: na seção da qual a série vem, a origem é 'Urna Eletrônica'; nas outras, 'Sistema de apuração'. SP 71072/389/524 e 529 (2022-t1, série 1095313) aparecem nas duas como 'BU gerado por RED em urna de contingência', com urnas esperadas diferentes (1003632 e 1087092). Corrigimos o mapeamento do CEFT 2012-2016 sem cabeçalho: c10/c18 são os números de urna; c9/c17 são SQ_CORRESPONDENCIA. Tratamos '#NULO#' como série ausente (72 seções em 2018-t1). Urna efetivada diferente da esperada no CEFT: entre 0,36% (2024-t2) e 2,55% (2012-t2); 2026-t1 0,62%; 2022-t2 1,71%.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_resumo_por_pleito.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_series_repetidas_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_series_repetidas_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_relogio_series_repetidas.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_relogio_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_series_em_mais_de_uma_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_ceft_por_pleito_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_ceft_series_efetivadas_repetidas.csv"
+   ],
+   "numeros_chave": "Séries repetidas (seções) por pleito: 2012-t1 1 (2); 2012-t2 5 (10); 2014-t1 6 (26); 2014-t2 11 (30); 2016-t1 2 (4); 2016-t2 1 (2); 2018-t1 12 (77); 2018-t2 16 (94); 2022-t1 15 (113); 2022-t2 6 (42); 2020, 2024 e 2026-t1: 0. relogio_por_secao 2022-t1: 4 séries / 8 seções; 2022-t2: 2 séries / 7 seções. 2026-t2: NOT_COMPARABLE (não há série por seção em tabela).",
+   "motivo": "2026-t2 fica NOT_COMPARABLE: sem BWEB, sem CEFT e sem série em relogio_por_secao."
+  },
+  {
+   "id": "C7-13",
+   "status": "feita",
+   "resultado_resumo": "Procuramos linhas BWEB duplicadas por (município, zona, seção, cargo, votável) em 15 pleitos. Zero duplicatas em 14 deles. Em 2012-t2 (prefeito, 10 UFs), todas as 278.560 chaves aparecem duas vezes com os mesmos votos (linhas inteiras idênticas: BA tem 40.880 linhas e 20.440 distintas); o CEFT de 2012-t2 tem o mesmo padrão. Nenhuma duplicata tem votos diferentes. bu_urna: 0 stems repetidos em 6 pleitos. Sistema de resultados 2026-t2: 401.869 linhas, chaves e hashes, todos distintos; 401.867 log_name distintos e 2 nulos; 0 hashes ou log_names repetidos.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-13_bweb_duplicatas_por_pleito_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-13_bweb_duplicatas_casos.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-13_bu_urna_stems_por_pleito_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-13_sistema_resultados_2026t2.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-13_sistema_resultados_2026t2_repetidos.csv"
+   ],
+   "numeros_chave": "2012-t2: 557.120 linhas para 278.560 chaves, 0 com votos diferentes. bu_urna stems: 2022-t1 471.908; 2022-t2 471.984; 2024-t1 478.025; 2024-t2 97.391; 2026-t1 499.176; 2026-t2 499.178; 0 repetidos."
+  },
+  {
+   "id": "C7-03",
+   "status": "feita",
+   "resultado_resumo": "Comparamos o vetor completo do 1º turno (todos os NR_VOTAVEL, incluindo legenda, mais branco, nulo, comparecimento e aptos) via BWEB em 2014-2022 e via secoes_t1_t2 em 2026. Pares idênticos: 0 / 0 / 0 / 1. O par de 2026 é BA 38067/149/203 × PA 5657/14/220, em UFs diferentes. Pares com T1 e T2 ambos idênticos: 0 nas quatro eleições. A contagem do mapa (19 pares em 2022 e 27 em 2026) usava só as colunas da base; com o vetor completo, o número cai para 0 e 1.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-03_t1_resumo_por_eleicao.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-03_pares_t1_identicos.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-03_pares_t1_e_t2_identicos.csv"
+   ],
+   "numeros_chave": "Seções elegíveis no T1: 426.723 / 452.478 / 470.415 / 497.302. Seções 100% para um candidato excluídas: 99 / 53 / 62 / 38. Pares T1 e T2 idênticos: 0 em todas.",
+   "motivo": "Calibração só pelo controle entre eleições: com o vetor completo, as contagens são quase nulas."
+  },
+  {
+   "id": "C7-06",
+   "status": "feita",
+   "resultado_resumo": "Em prédios com 3 ou mais seções, ordenadas pelo número da seção, medimos trios em progressão aritmética, maior sequência monotônica, último dígito de A igual e A−B constante. Comparamos com dois nulos: ordem das seções permutada dentro do prédio e A embaralhado entre prédios do município (200 repetições cada). As progressões ficam acima da permutação nas quatro eleições, e 2026 tem a menor razão (1,64 / 1,39 / 1,39 / 1,34 para A). A maior sequência monotônica fica dentro do nulo em todas. A−B constante em 2026: 4 contra 1,3 (p 0,03); em 2014: 4 contra 0,8. Último dígito de A igual em 2026: 108 contra 91 (p 0,055). Com BH a 5% na família de 2026 (6 medidas), passam só as progressões.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-06_sequencias_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-06_contagens.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-06_predios_sinalizados.csv"
+   ],
+   "numeros_chave": "Trios em progressão de A: 2.032 / 2.421 / 2.381 / 2.415, contra 1.237 / 1.743 / 1.714 / 1.802 no nulo. Prédios com A constante (3 seções): 0 / 11 / 9 / 8."
+  },
+  {
+   "id": "C7-11",
+   "status": "feita",
+   "resultado_resumo": "Gravamos como evidência os fatos apurados nesta sessão (nenhum pacote foi relido aqui), junto com o contexto de BU, bins e último voto e as vizinhas do prédio. ES 57932/9/85: o log de 612 votos contra 308 no BU era um artefato do leitor (log da seção 112 embalado pela urna de contingência que serviu as duas). Após o section_hint, a seção 85 tem 308 = BU e a 112 tem 304 = BU. BA 35653/173/235 tem log 204 e BU 217 (faltam 13); MA 8893/47/609 tem log 188 e BU 224 (faltam 36). Nos dois casos, o log da urna intermediária não está no pacote.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-11_dossie_fatos.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-11_secoes_contexto.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-11_vizinhas_mesmo_predio.csv"
+   ],
+   "numeros_chave": "log_igual_bu: ES 85 sim (308), ES 112 sim (304), BA 235 não (204/217), MA 609 não (188/224). As quatro seções têm contingência em bins_2026. Encerramento da ES 112: 19:43:21 (urna de contingência usada às 19:39)."
+  },
+  {
+   "id": "C7-07",
+   "status": "feita",
+   "resultado_resumo": "Só 2026 T2 tem RDV de todas as seções. Há 73.364 pares com (v13, v22, branco, nulo) iguais; em 2.772 deles a contagem por código nulo digitado também é idêntica. Testamos quatro nulos que sorteiam a seção substituta com o mesmo total de nulos, excluindo as duas seções do par: nacional 2.438; por UF 2.700; por decil da fatia 2.623; por UF × decil 2.723 ± 39 (p 0,19). Só o nulo estratificado por UF e perfil de voto explica o observado; os mais grosseiros ficam abaixo dele. Nenhum dos pares tem histograma de log idêntico.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-07_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-07_pares_votos_identicos_rdv.csv"
+   ],
+   "numeros_chave": "Códigos nulos idênticos em 2.772 pares (827 com nulo ≥ 3); nulo UF × decil 2.723 ± 39. Fração na mesma UF: 0,134 entre os pares com códigos idênticos e 0,146 entre todos. Histogramas idênticos: 0.",
+   "motivo": "Sem controle de 2022: o RDV de 2022 só existe em amostra de 2.030 urnas de 7 UFs. Feita com r = 20; o p mínimo possível é 0,048."
+  },
+  {
+   "id": "C7-08",
+   "status": "nao_feita",
+   "resultado_resumo": "Depende da passada pesada de logs. Já gravamos a lista-alvo da fase A. Em 2026: 5.733 seções com 2 ou mais logs e contingência, e 399 sem marca de contingência (385 com 2 logs, 13 com 3, 1 com 4). Em 2022: 10.284 com contingência e 192 sem marca (183 com 2, 9 com 3). Para cada pacote, a passada deve extrair cada logd.dat com profundidade, membro, bytes, primeira linha, 3º campo (série em 2026), seções declaradas, número de 'O voto do eleitor foi computado' no dia do pleito e no T1, e o SHA-256 de cada logd.dat. Depois, cruzar os SHA-256 entre pacotes.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-08_fase_A_lista_2026.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-08_fase_A_lista_2022.csv"
+   ],
+   "motivo": "nao_feita: depende da passada pesada (releitura de logs crus)."
+  },
+  {
+   "id": "C7-10",
+   "status": "nao_feita",
+   "resultado_resumo": "Depende da passada de BUs. A passada deve calcular o SHA-256 de bu_raw em research/segundo_turno_2026/bu/<UF>.parquet (14 UFs) e em research/bu_urna/2026-t2/<UF>/part-*.parquet, por UF e por parte, e fazer o join por stem/seção. Deve contar BUs iguais, diferentes e presentes em um só canal, agrupar por hash para achar BU idêntico em seções distintas e depois estender integridade_check 'zips' ao rótulo 2026-t2.",
+   "arquivos": [],
+   "motivo": "nao_feita: depende da passada pesada (leitura de bu_raw)."
+  },
+  {
+   "id": "C7-12",
+   "status": "nao_feita",
+   "resultado_resumo": "Depende da passada de logs. A passada deve reler com read_log(merge=True) as seções das 11 UFs com vote_events ≠ attendance (secoes_indicadores_P2022/P2022b/P2026) e refazer log_x_boletim.csv separando iguais, menores e maiores, com a explicação de cada caso.",
+   "arquivos": [],
+   "motivo": "nao_feita: depende da passada pesada."
+  },
+  {
+   "id": "C7-14",
+   "status": "nao_feita",
+   "resultado_resumo": "Exige rede: HEAD e diretório central dos 164 zips. A rede não está permitida nesta fase.",
+   "arquivos": [],
+   "motivo": "nao_feita: rede."
+  }
+ ],
+ "achados": [
+  {
+   "id_sugerido": "C7-02-vetores-identicos",
+   "titulo": "Pares de seções com vetor completo do 2º turno idêntico: em 2026 o dobro de 2022, dentro do esperado ao acaso pelos três nulos",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "BR",
+   "escopo": "1.178 pares / 2.344 seções de 497.215 (2022: 550 / 1.100 de 470.314)",
+   "tipo": "vetores idênticos entre seções distintas",
+   "efeito": "Observado / nulo local / permutação / phi=1: 2014 259/228/243/286; 2018 194/154/168/191; 2022 550/466/515/547; 2026 1178/1028/1137/1200 (p permutação 0,13; p phi=1 0,84). Fração na mesma UF: 0,178 em 2026 e em 2022 (nulo: 0,171). Histograma de log idêntico em 0 de 1.728 pares de 2022/2026.",
+   "efeito_num": 0.982,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica: a coincidência de contagens não move voto",
+   "artefato_excluido": "invariante comp = A+B+branco+nulo (0 em quarentena); ZZ, comp < 50 e A ou B = 0 excluídos; logs de cada par comparados",
+   "controles": "2014, 2018 e 2022 com a mesma regra e os mesmos nulos; o nulo reproduz o salto de 2022 para 2026 (concentração de 319.779 seções com comparecimento 200-299)",
+   "hipoteses": [
+    "coincidência ao acaso entre seções de tamanho parecido",
+    "comparecimento mais concentrado em 2026"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_calibracao.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_sensibilidade_phi1.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_resumo_por_eleicao.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_pares_2022_2026_logs.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-02-mesmo-local-2026",
+   "titulo": "2026 T2: 9 pares de seções do mesmo prédio com vetor idêntico (2022: 1)",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "AM,CE,DF,MG,PB,PE,RJ,SP",
+   "escopo": "9 pares / 18 seções",
+   "tipo": "vetores idênticos no mesmo local de votação",
+   "efeito": "9 observados, contra 3,2 no nulo local (p 0,020) e 6,2 no nulo com phi = 1 (p 0,23). Controles: 2014 3, 2018 1, 2022 1. Nos 9 pares, cada seção tem 1 log, sem contingência; os histogramas de 15 min diferem (L1 78-122), assim como os encerramentos e a hab_2.",
+   "efeito_num": 9,
+   "materialidade_min": 0,
+   "materialidade_max": 4648,
+   "margem_referencia": "local; o máximo é a soma do comparecimento das 18 seções, um teto só formal",
+   "artefato_excluido": "log, horário e habilitação de cada seção conferidos: nada indica cópia entre seções",
+   "controles": "2014, 2018 e 2022; dois nulos que cercam a dispersão dentro do prédio",
+   "hipoteses": [
+    "no prédio as seções variam no piso binomial (dentro_local_sobre_piso 0,16), o que torna o nulo local conservador"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_pares_mesmo_local_ou_municipio.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-02_pares_2022_2026_logs.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-01_sensibilidade_phi1.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-04-mesma-secao-entre-pleitos",
+   "titulo": "Mesma seção em 2022 e 2026 com (A, B) exatamente iguais: acima do nulo local, dentro do nulo de persistência",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "BR",
+   "escopo": "436.922 seções pareadas (aptos ±25%)",
+   "tipo": "coincidência entre pleitos (mesma seção)",
+   "efeito": "2022→2026: (A,B) iguais em 367 seções, contra 197 no nulo local e 347 no de persistência (p 0,15). Vetor inteiro igual em 8 (esperado 5,6); A/B trocados em 26 (esperado 36,8). Controles: 2018→2022 108 contra 104; 2014→2018 56 contra 62.",
+   "efeito_num": 1.058,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica",
+   "artefato_excluido": "mesma chave de seção e aptos ±25%",
+   "controles": "2014→2018 e 2018→2022 com os mesmos dois nulos",
+   "hipoteses": [
+    "persistência da fatia seção a seção (correlação 0,855 / 0,951 / 0,973)"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_entre_pleitos_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_secoes_iguais_ou_trocadas_entre_pleitos.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-04-espelho-forte-2022-2026",
+   "titulo": "As 9 seções 'espelho_forte' de 2022→2026 (inversão de fatia, não cópia de vetor), listadas uma a uma",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "AC,MA,MG,PA,RS",
+   "escopo": "9 seções",
+   "tipo": "inversão de fatia entre pleitos",
+   "efeito": "9 de 218.279 seções visíveis (2018→2022: 421; 2014→2018: 4.285). Em 6 delas a seção é a única do prédio em 2026. O 1º turno acompanha o 2º em cada ano (ex.: RS 85391/54/210 tinha 67% no T1 e 63% no T2 em 2022, e 41% e 37% em 2026).",
+   "efeito_num": 9,
+   "materialidade_min": 0,
+   "materialidade_max": 1333,
+   "margem_referencia": "local (votos válidos das 9 seções em 2026); a margem nacional é de milhões",
+   "artefato_excluido": "1º turno coerente com o 2º em cada ano, o que afasta troca de vetor no 2º turno",
+   "controles": "2014→2018 e 2018→2022 com a mesma regra",
+   "hipoteses": [
+    "mudança na composição do eleitorado de locais pequenos (seção única)",
+    "renumeração ou agregação de seção com aptos parecido"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "histórico de agregação e remanejamento das seções entre 2022 e 2026 (cadastro eleitoral por seção)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_espelho_forte_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-04_espelho_forte_resumo.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-05-comparecimento-em-sequencia",
+   "titulo": "Comparecimento idêntico em seções consecutivas: excesso estável de 12-16% sobre o nulo condicionado a aptos nas quatro eleições",
+   "pleito": "2014-2026 t2",
+   "cargo": "presidente",
+   "uf": "BR",
+   "escopo": "497.306 seções (2026)",
+   "tipo": "comparecimento igual em sequência",
+   "efeito": "2014 7.280 contra 6.503 (1,119); 2018 7.707 contra 6.742 (1,143); 2022 8.645 contra 7.484 (1,155); 2026 9.546 contra 8.444 (1,131)",
+   "efeito_num": 1.131,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica",
+   "artefato_excluido": "ZZ e comp < 50 excluídos; ordem numérica da seção dentro da zona",
+   "controles": "as três presidenciais anteriores com o mesmo nulo; 2026 sem mudança de regime",
+   "hipoteses": [
+    "correlação espacial da taxa de comparecimento entre seções vizinhas, que o nulo por (zona, aptos) não preserva"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-05_comparecimento_consecutivo_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-05_por_faixa_aptos.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-06-sequencias-no-predio",
+   "titulo": "Progressões aritméticas entre seções consecutivas do prédio acima da permutação da ordem nas quatro eleições, com a menor razão em 2026",
+   "pleito": "2014-2026 t2",
+   "cargo": "presidente",
+   "uf": "BR",
+   "escopo": "prédios com 3 ou mais seções (49.318 em 2026)",
+   "tipo": "sequências numéricas",
+   "efeito": "Trios em progressão de A: razão 1,64 / 1,39 / 1,39 / 1,34. A−B constante em 2026: 4 contra 1,3 (p 0,03); em 2014: 4 contra 0,8. Último dígito de A igual em 2026: 108 contra 91 (p 0,055). A maior sequência monotônica fica dentro do nulo em todas.",
+   "efeito_num": 1.34,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica",
+   "artefato_excluido": "mesmo filtro das demais checagens; ordem numérica da seção",
+   "controles": "2014, 2018 e 2022; BH a 5% na família de 2026: passam só as progressões, e elas aparecem nos quatro anos",
+   "hipoteses": [
+    "tamanhos das seções numeradas em sequência variam de forma suave, e a permutação desfaz essa suavidade"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-06_sequencias_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-06_predios_sinalizados.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-07-codigos-nulos-rdv",
+   "titulo": "2026 T2: pares com votos e códigos nulos digitados idênticos no RDV, dentro do nulo estratificado por UF e perfil de voto",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "BR",
+   "escopo": "73.364 pares com (v13, v22, branco, nulo) iguais, entre 497.217 seções",
+   "tipo": "quase-duplicata (RDV)",
+   "efeito": "2.772 pares com códigos nulos idênticos. Nulos: nacional 2.438; por UF 2.700; por decil 2.623; por UF × decil 2.723 ± 39 (p 0,19). Histograma de log idêntico em 0 desses pares.",
+   "efeito_num": 1.018,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica",
+   "artefato_excluido": "ZZ, comp < 50 e v13 ou v22 = 0 excluídos; as duas seções do par ficam fora do sorteio",
+   "controles": "sem controle de 2022 (RDV de 2022 só em amostra); controle interno pelos nulos estratificados",
+   "hipoteses": [
+    "hábito regional de digitação de nulos combinado com o perfil de voto da seção"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "RDV de 2022 T2 de todas as seções",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-07_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-07_pares_votos_identicos_rdv.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-09-series-repetidas",
+   "titulo": "Mesma série de urna efetivada em mais de uma seção: sempre urna APURADA, explicada pela origem do voto no CEFT",
+   "pleito": "2012-2026-t1",
+   "cargo": "presidente/prefeito/governador",
+   "uf": "BR",
+   "escopo": "75 séries em 400 seções de 15 pleitos (286 no exterior); 0 em 2020, 2024 e 2026-t1",
+   "tipo": "duplicidade física (série de urna)",
+   "efeito": "Tipo de urna: APURADA 223 e Apurada 177. Séries com vetor idêntico entre as próprias seções: 0. Séries em mais de uma UF: 0. CEFT das seções cobertas: na seção de origem da série, 'Urna Eletrônica'/U; nas demais, 'Sistema de apuração'/C/SA. SP 71072/389/524 e 529 (2022-t1, série 1095313): 'BU gerado por RED em urna de contingência' nas duas, com urnas esperadas 1003632 e 1087092; os horários de abertura e encerramento (20:10 e 20:24) vêm das urnas originais.",
+   "efeito_num": 400,
+   "materialidade_min": 0,
+   "materialidade_max": 78109,
+   "margem_referencia": "local (seções individuais)",
+   "artefato_excluido": "marcador #NULO# tratado como série ausente; mapeamento do CEFT 2012-2016 corrigido (c10/c18); tipo de urna e vetor conferidos no BWEB",
+   "controles": "os 15 pleitos lado a lado; relogio_por_secao 2022-t1/t2",
+   "hipoteses": [
+    "urna de uma seção usada pela junta para apurar outra",
+    "RED em urna de contingência que atendeu duas seções"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "CEFT das 16 UFs restantes e de 2026-t2; série de urna por seção de 2026-t2",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_series_repetidas_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_series_repetidas_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_resumo_por_pleito.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_relogio_series_repetidas.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C7-13-bweb-2012-t2-duplicado",
+   "titulo": "BWEB prefeito 2012-t2: toda linha aparece duas vezes, com os mesmos votos",
+   "pleito": "2012-t2",
+   "cargo": "prefeito",
+   "uf": "10 UFs",
+   "escopo": "278.560 chaves, 557.120 linhas",
+   "tipo": "duplicidade de linhas (fonte ou aquisição)",
+   "efeito": "278.560 chaves duplicadas, 0 com votos diferentes; os outros 14 pleitos têm 0. As linhas inteiras são idênticas (BA: 40.880 linhas, 20.440 distintas).",
+   "efeito_num": 278560,
+   "materialidade_min": 0,
+   "materialidade_max": 20635100,
+   "margem_referencia": "votos que seriam contados duas vezes por quem somar o arquivo sem deduplicar",
+   "artefato_excluido": "contagem por chave completa; valores comparados",
+   "controles": "os outros 14 pleitos do BWEB em disco",
+   "hipoteses": [
+    "zip de origem com o CSV repetido",
+    "captura que concatenou duas cópias"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "zip original de 2012-t2 (conferir em C1)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-13_bweb_duplicatas_por_pleito_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-13_bweb_duplicatas_casos.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C7-09-ceft-2012-t2-linhas-duplas",
+   "titulo": "CEFT 2012-t2 com linhas inteiras repetidas, no mesmo padrão do BWEB do mesmo pleito",
+   "pleito": "2012-t2",
+   "cargo": "prefeito",
+   "uf": "11 UFs",
+   "escopo": "147.328 linhas para 71.604 seções",
+   "tipo": "duplicidade de linhas (fonte ou aquisição)",
+   "efeito": "75.724 linhas a mais por seção (BA: 10.484 linhas, 5.242 distintas). Os demais pleitos têm 0, exceto 2016-t1 com 13.",
+   "efeito_num": 75724,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (tabela de correspondência, sem votos)",
+   "artefato_excluido": "contagem por chave de seção distinta",
+   "controles": "CEFT de 2012-t1 a 2026-t1",
+   "hipoteses": [
+    "arquivo de origem com o conteúdo repetido",
+    "captura que concatenou duas cópias"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "zip original de 2012-t2 (C1)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-09_ceft_por_pleito_uf.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C7-11-ES-57932-9-85",
+   "titulo": "ES 57932/9/85 (2026 T2): 612 votos no log contra 308 no BU era artefato do leitor",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "ES",
+   "escopo": "1 seção, mais a seção 112 servida pela mesma urna de contingência",
+   "tipo": "log de outra seção embalado no pacote",
+   "efeito": "O pacote tem 3 logd.dat: contingência 01758779 (0 votos; declara 0000 e 0112), urna 01841837 (seção 85: 308 = BU) e urna 01750820 (seção 112: 304 = BU). O leitor antigo somava 308 + 304 = 612; com o section_hint, a seção 85 dá 308.",
+   "efeito_num": 0,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "local",
+   "artefato_excluido": "pacotes abertos membro a membro; ultimo_voto_por_secao.csv relido (308 e 304); RDV = BU",
+   "controles": "seção 112 do mesmo pacote; vizinhas do prédio",
+   "hipoteses": [
+    "urna de contingência que recuperou duas seções exporta o log das duas"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-11_dossie_fatos.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-11_secoes_contexto.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C7-11-urna-intermediaria",
+   "titulo": "BA 35653/173/235 e MA 8893/47/609 (2026 T2): BU maior que o log porque o pacote não traz o log de uma urna intermediária",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "BA,MA",
+   "escopo": "2 seções",
+   "tipo": "reconciliação log × BU",
+   "efeito": "BA: log 204 contra BU 217 (faltam 13). MA: log 188 contra BU 224 (faltam 36).",
+   "efeito_num": 49,
+   "materialidade_min": 49,
+   "materialidade_max": 49,
+   "margem_referencia": "local; 49 votos contra uma margem nacional de milhões",
+   "artefato_excluido": "logs aninhados lidos; RDV = BU",
+   "controles": "vizinhas do prédio (BA 3 seções, MA 9)",
+   "hipoteses": [
+    "troca de urna sem o log da urna intermediária no pacote publicado"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "log da urna intermediária e ata da mesa (TSE/TRE)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C7/C7-11_dossie_fatos.csv",
+    "relatorios/verificacoes/varredura_forense/C7/C7-11_secoes_contexto.csv"
+   ],
+   "prioridade": 2
+  }
+ ],
+ "scripts": [
+  "F:/votos/scripts/varredura_forense_c7.py"
+ ],
+ "testes": [
+  "F:/votos/tests_report/test_varredura_forense_c7.py"
+ ],
+ "testes_passaram": true,
+ "ruff_ok": true,
+ "pendencias_para_passadas": [
+  "C7-08 (passada de logs): reler primeiro as seções de C7-08_fase_A_lista_2026.csv (399 sem marca de contingência, 5.733 com) e de _2022.csv (192 e 10.284). Por logd.dat: profundidade, membro, bytes, primeira linha, 3º campo, seções declaradas, votos no dia e no T1 e SHA-256. Depois, cruzar os SHA-256 entre pacotes.",
+  "C7-10 (passada de BUs): SHA-256 de bu_raw do sistema de resultados (14 UFs) e de bu_urna/2026-t2, join por stem; contar iguais, diferentes e só em um canal; agrupar por hash para achar BU idêntico em seções distintas.",
+  "C7-12 (passada de logs): refazer log_x_boletim.csv com read_log(merge=True) nas seções com vote_events ≠ attendance.",
+  "C7-09: conferir os logs de 2022-t1 de SP 71072/389/524 e 529 (RED na urna de contingência 1095313) para confirmar a origem de abertura e encerramento.",
+  "C7-14: republicação dos 164 zips (exige rede).",
+  "C1: 2012-t2 BWEB e CEFT com linhas inteiras duplicadas (origem ou captura); bu_urna 2022-t1 com 471.908 stems contra 472.028 seções no BWEB (120 de diferença, não investigado aqui); DS_ORIGEM_VOTO do CEFT com acentuação corrompida na fonte.",
+  "C7-07: controle de 2022 exige RDV de 2022 T2 de todas as seções."
+ ],
+ "notas": "Os CSVs estão em F:/votos/relatorios/verificacoes/varredura_forense/C7/, junto com C7_resumo.json, C7_achados.json (12 achados, refeitos a partir dos CSVs pela etapa C7-achados) e quarentena_C7.csv (0 linhas). Logs de execução em F:/votos/build/c7_run_*.log. Mudanças feitas no script herdado da tentativa anterior: (1) o mapeamento do CEFT 2012-2016 sem cabeçalho estava errado; usava SQ_CORRESPONDENCIA (c9/c17) no lugar do número de urna (c10/c18). (2) C7-09 foi reescrito para caber na RAM: DuckDB por pleito, tabela leve e detalhe só das seções repetidas; '#NULO#' passou a contar como série ausente. (3) C7-04 ganhou o nulo de persistência e o contexto de T1 e do prédio para as seções 'espelho_forte'. (4) C7-01 ganhou a sensibilidade com phi = 1. (5) C7-07 ganhou nulos estratificados (UF, decil, UF × decil), com as duas seções do par excluídas do sorteio. (6) Corrigidos bugs de runner (dict.ano, groupby com vetor ausente, apply sem a coluna do grupo). Pico de memória do processo: cerca de 435 MB. Nenhum log ou BU cru foi relido. Nada foi commitado. Leitura geral: nenhuma medida de espelhamento ou duplicidade de 2026 fica acima do limiar depois da calibração, e todas aparecem com o mesmo comportamento nas presidenciais de controle. Os únicos artefatos de dado são as duplicatas de 2012-t2 e o caso ES do leitor (já corrigido). Sinalização não é acusação."
+}

@@ -257,6 +257,42 @@ def test_membros_da_secao_zip_aninhado_contingencia_copia_e_outra_secao():
     assert [p for _, p, _ in V.membros_da_secao(pacote_contingencia(), DIA)].count('secao') == 3
 
 
+def test_membros_da_secao_log_externo_declara_0000_e_outra_secao():
+    """Caso ES 57932/9/85 (2026 T2): o log externo declara 0000 e 0112 e não tem voto; aninhados vêm o log da seção 112
+    (4 votos) e o da própria seção 85 (3 votos). Vale a seção do nome do arquivo: só o log da 85 conta."""
+    da_85 = cabecalho('02001951', '0085') + dia_completo('02001951', votos=(('biometrica', 8, 5), ('biometrica', 8, 7), ('biografica', 8, 9)))
+    da_112 = cabecalho('02001952', '0112') + dia_completo('02001952', votos=(('biometrica', 8, 5),) * 4)
+    externo = (cabecalho('02276282', '0000', modo='Urna de contingência')
+               + linha(f'{DIA} 07:10:00', 'Seção Eleitoral: 0112', 'GAP', serial='02276282')
+               + linha(f'{DIA} 19:57:29', 'Gerando arquivo de resultado [logjez] + [Início]', serial='02276282'))
+    pac = _zip([('a.jez', _zip([('logd.dat', da_112)])), ('b.jez', _zip([('logd.dat', da_85)])), ('logd.dat', externo)])
+    m = V.membros_da_secao(pac, DIA, section_hint=85)
+    papeis = {raw.split(b'\t')[2].decode(): p for _, p, raw in m}
+    assert papeis == {'02001951': 'secao', '02001952': 'outra_secao', '02276282': 'outra_secao'}
+    # o mesmo pacote com o nome da seção 112: aí valem o log da 112 e o externo, e o da 85 é de outra seção
+    papeis = {raw.split(b'\t')[2].decode(): p for _, p, raw in V.membros_da_secao(pac, DIA, section_hint=112)}
+    assert papeis == {'02001951': 'outra_secao', '02001952': 'secao', '02276282': 'secao'}
+    # log único que declara outra seção que não a do nome: continua valendo para o pacote (regra de antes)
+    so = _zip([('logd.dat', da_112)])
+    assert [p for _, p, _ in V.membros_da_secao(so, DIA, section_hint=85)] == ['secao']
+
+
+def test_fora_da_lista_acha_pacote_da_pasta_que_nao_esta_na_lista(tmp_path, monkeypatch):
+    pasta = tmp_path / 'RJ'
+    pasta.mkdir()
+    for n in ('o03221rj5869600270138-log.jez', 'o03221rj5869600270139-log.jez', 'leia-me.txt'):
+        (pasta / n).write_bytes(b'x')
+    monkeypatch.setattr(V, 'WORK', tmp_path / 'work')
+    monkeypatch.setattr(V, 'pasta_logs', lambda pleito, uf: pasta)
+    (tmp_path / 'work' / '2026-t2' / 'listas').mkdir(parents=True)
+    pd.DataFrame({'uf': 'RJ', 'path': [str(pasta / 'o03221rj5869600270138-log.jez')], 'bytes': None}).to_csv(
+        tmp_path / 'work' / '2026-t2' / 'listas' / 'RJ.csv', sep=';', index=False, encoding='utf-8-sig')
+    assert V.fora_da_lista('2026-t2', 'RJ') == [str(pasta / 'o03221rj5869600270139-log.jez')]
+    # sem lista em cache, a lista nasce da pasta e nada fica de fora
+    (tmp_path / 'work' / '2026-t2' / 'listas' / 'RJ.csv').unlink()
+    assert len(V.lista_pacotes('2026-t2', 'RJ')) == 2 and V.fora_da_lista('2026-t2', 'RJ') == []
+
+
 def test_processa_pacote_zip_e_quarentena(tmp_path):
     p = tmp_path / 'o03221es5793200090085-log.jez'
     p.write_bytes(pacote_contingencia())

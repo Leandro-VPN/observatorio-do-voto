@@ -1,0 +1,76 @@
+{
+ "id_sugerido": "C7-01-2018",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "A contagem foi refeita fora do script, direto da BWEB, e bateu: 194 pares de seções com vetor idêntico (aptos, comparecimento, A, B, branco, nulo) em 452.069 seções elegíveis; a base do script confere seção a seção, sem nenhuma diferença. O número está certo; o que não se sustenta é o 'acima do esperado'. O excesso (razão 1,257) existe só contra o nulo 1, e esse nulo gera taxas de branco e de nulo mais dispersas do que as observadas (variância x1,15 e x1,06), de modo que subestima em 14% as coincidências em (branco, nulo), uma quantidade que não depende de haver vetores repetidos. Um nulo empírico sem forma funcional (os pares que diferem por 1 ou 2 votos preveem os pares idênticos) dá 186,4 ± 3,0 contra 194 (razão 1,041); a permutação que preserva comparecimento e UF dá 181,2 (p 0,18) e a que preserva comparecimento e município dá 195,6 (p 0,56). A razão ao nulo 1 tem tamanho parecido nos quatro pleitos (1,136; 1,257; 1,180; 1,146), o que é traço do método e não de 2018. Os pares não se concentram em seções pequenas (comparecimento mediano 254, contra 265 nas elegíveis). Não há BU por urna consolidado para 2018; a comparação de hashes não pôde ser feita neste pleito. Classificado como artefato de método (calibração do nulo paramétrico); as coincidências em si são compatíveis com o acaso entre seções do mesmo tamanho, como no fechamento C7-02-2026.",
+ "reproducao": {
+  "numero_principal": "194 pares com vetor idêntico em 452.069 seções elegíveis; nulo 1 = 154,4 ± 12,9 (razão 1,257; p 0,0099); nulo 2 = 167,8",
+  "refeito": "194 pares (194 grupos, 388 seções) em 452.069 elegíveis; 105 pares A/B trocados. Nulo 1 pelas funções do script: 154,6 (10 sorteios); phi = 1: 192,8 (10 sorteios).",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) sobre research/bu/2018-t2/*_PRESIDENTE.parquet (BWEB; QT_APTOS, QT_COMPARECIMENTO e QT_VOTOS por NR_VOTAVEL: 13, 17, 95 = branco, 96 = nulo): uma linha por (uf, município, zona, seção); filtro uf <> 'ZZ', comparecimento >= 50, A > 0, B > 0, comparecimento = A + B + branco + nulo; GROUP BY do vetor de 6 números e soma de k(k-1)/2 nos grupos com k >= 2. Conferência com research/padroes_2t/base_2018.parquet por junção na chave de seção. Quase-idênticos: autojunção dentro de (aptos, comparecimento) com |dif| <= 3 em A, branco e nulo. Scripts auxiliares na pasta temporária da sessão (fora do repositório)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de leitura ou de junção na base do script (aptos, comparecimento ou votos lidos errado; seção duplicada; dado de outro turno)",
+   "teste": "Montar a tabela por seção direto de research/bu/2018-t2/*_PRESIDENTE.parquet (BWEB; QT_APTOS, QT_COMPARECIMENTO e QT_VOTOS por NR_VOTAVEL: 13, 17, 95 = branco, 96 = nulo) e comparar, seção a seção, com research/padroes_2t/base_2018.parquet (t2_aptos, t2_comp, t2_A, t2_B, t2_branco, t2_nulo, voting_place)",
+   "resultado": "454.448 seções, 0 chaves (uf, município, zona, seção) repetidas, comparecimento = soma dos votos em todas; 454.448 seções em comum com a base, 0 diferenças nos 6 campos e no local. Mesma contagem de pares (194) nos dois caminhos; sem filtro nenhum: 198."
+  },
+  {
+   "hipotese": "O 'excesso' vem do nulo 1 (beta-binomial com taxa local e phi global), que geraria vetores mais dispersos do que os reais",
+   "teste": "Rodar as funções modelo_parametrico e simula_vetores do próprio script (10 sorteios) e medir, além dos pares idênticos, duas quantidades que não dependem de haver vetores repetidos: os pares com mesmo (aptos, comparecimento) que coincidem só em (branco, nulo), e a variância entre seções das taxas de branco e de nulo",
+   "resultado": "Coincidências só em (branco, nulo), simulado/observado: 19.616/22.669 = 0,865; só em A: 1,017. Variância da taxa de branco simulada/observada: 1,15; da taxa de nulo: 1,06. O nulo 1 espalha brancos e nulos mais do que os dados e por isso produz menos coincidências; o produto 0,865 x 1,017 x 194 = 171, contra 154,4 do nulo 1 (os dois desvios marginais respondem por parte da diferença; o resto vem da dependência entre os componentes, que não decompus). O mesmo desvio aparece nos quatro pleitos (2014: 33.458/39.517 = 0,847; 2018: 19.616/22.669 = 0,865; 2022: 63.744/75.085 = 0,849; 2026: 143.892/166.746 = 0,863). Com phi = 1 a razão em (branco, nulo) sobe para 0,982."
+  },
+  {
+   "hipotese": "O p do registro é pequeno por construção",
+   "teste": "Ler C7-01_calibracao.csv (nulo1_p_excesso) e o número de repetições (r_param em C7-01_parametros.csv)",
+   "resultado": "p = 0,0099 com 100 simulações; 0,0099 = 1/101 é o menor valor que 100 simulações podem dar e aparece igual em 2018, 2022 e 2026."
+  },
+  {
+   "hipotese": "Pares concentrados em seções minúsculas, onde coincidir é fácil",
+   "teste": "Distribuição do comparecimento das seções em par contra a das elegíveis (tabela própria); previsão dos quase-idênticos por faixa de comparecimento",
+   "resultado": "Comparecimento mediano das seções em par 254 contra 265 nas elegíveis (5º percentil 99 contra 140). Com menos de 100 votantes: 20 das 388 seções em par (5,2%), faixa que tem 1,9% das elegíveis. Observado contra previsto pelos quase-idênticos, por faixa: 50-99 10 contra 8,2; 100-199 42 contra 30,6; 200-299 97 contra 100,7; 300+ 45 contra 48,1. Seções pequenas aparecem acima da sua fatia, como se espera (com menos votos coincidir é mais fácil), mas são poucos pares; a maior parte dos pares está na faixa de tamanho mais comum."
+  },
+  {
+   "hipotese": "Arquivo de BU copiado ou a mesma urna contada em duas seções",
+   "teste": "Procurar BU por urna consolidado do pleito",
+   "resultado": "Não há BU por urna consolidado para 2018 (research/varredura_forense/bu/ só tem 2022, 2024 e 2026). Teste não feito. O que existe: na BWEB a chave de seção é única e nenhuma seção aparece duas vezes."
+  },
+  {
+   "hipotese": "Pares A/B trocados como placebo (não podem vir de cópia de arquivo nem de repetição de resultado)",
+   "teste": "Contar pares com o vetor de uma seção igual ao da outra com A e B permutados (A diferente de B), pela tabela própria, e comparar a razão ao nulo 1 com a dos pares idênticos (C7-01_calibracao.csv)",
+   "resultado": "105 pares trocados (bate com o script). Razão ao nulo 1 nos trocados: 1,280 (2014), 1,278 (2018), 1,105 (2022), 1,107 (2026); nos idênticos: 1,136; 1,257; 1,180; 1,146. O nulo 1 fica abaixo também numa medida em que não há o que copiar."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Coincidência de contagem: a identidade exata não é mais frequente do que a quase-identidade (nulo empírico, sem forma funcional para os votos)",
+   "previsao": "Dentro do mesmo (aptos, comparecimento), o número de pares com diferença zero em (A, branco, nulo) cai na superfície lisa ajustada aos pares que diferem por 1 ou 2 votos; no eixo de aptos e no de comparecimento, pares idênticos são cerca de metade dos pares que diferem por 1",
+   "o_que_os_dados_mostram": "Ajuste de Poisson log-quadrático nas 62 células com diferença máxima 2 (20.126 pares vizinhos; deviance/gl 1,06): 186,4 ± 3,0 previstos na origem contra 194 observados (razão 1,041; z 0,54). Com raio 3 e termos de 4ª ordem: 187,4. Aptos diferindo de 1 com votos iguais: 354 pares (177,0 por sentido); comparecimento diferindo de 1: 373 (186,5 por sentido). Por nível geográfico (cumulativo), observado contra previsto: mesmo local e zona 1 contra 2,0; mesmo município 8 contra 8,9; mesma UF 61 contra 49,3. Nos quatro pleitos: 2014: 259 observados contra 250,4 ± 3,5 previstos (razão 1,034); 2018: 194 observados contra 186,4 ± 3,0 previstos (razão 1,041); 2022: 550 observados contra 536,3 ± 5,2 previstos (razão 1,026); 2026: 1.178 observados contra 1.180,4 ± 7,9 previstos (razão 0,998).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Permutação que preserva tamanho e geografia: trocar o vetor de votos entre seções com o mesmo comparecimento dentro da mesma UF ou do mesmo município (equivale a permutar aptos dentro do estrato)",
+   "previsao": "Se a repetição do vetor completo for só o encontro, ao acaso, de votos iguais com aptos iguais, o observado fica dentro da distribuição das permutações",
+   "o_que_os_dados_mostram": "200 permutações: país x comparecimento 172,0 ± 13,0 (razão 1,128; p 0,045); UF x comparecimento 181,2 ± 12,9 (razão 1,071; p 0,179); município x comparecimento 195,6 ± 12,0 (razão 0,992; p 0,557; 33% das seções ficam fixas por serem únicas no estrato, o que aproxima esse nulo do observado). Esse teste só mede a dimensão de aptos: mantém fixos os 13.310 pares com comparecimento e votos iguais.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Resultado repetido entre seções além do acaso (contagens copiadas ou arquivo duplicado)",
+   "previsao": "Acúmulo na diferença zero em relação às células vizinhas; razão ao nulo específica de um pleito; pares concentrados no mesmo local; em 2022 e 2026, BUs com hash, urna ou carga em comum",
+   "o_que_os_dados_mostram": "Sem acúmulo na origem (razão 1,041; limite superior unilateral de 95% para pares além do previsto: cerca de 31). A razão ao nulo 1 é parecida nos quatro pleitos (2014: 259/228,0 = 1,136; 2018: 194/154,4 = 1,257; 2022: 550/466,0 = 1,180; 2026: 1.178/1.027,9 = 1,146). No mesmo local e zona: 1 contra 2,0. Maiores desvios entre as 28 comparações por faixa de comparecimento e por nível geográfico nos quatro pleitos (observado contra previsto pelos quase-idênticos): 2018, faixa 100-199, 42 contra 30,6 (z 2,0) e mesma UF, 61 contra 49,3 (z 1,6); 2022, faixa 50-99, 11 contra 6,3 (z 1,8); 2026, faixa 300+, 133 contra 151,6 (z -1,5). Nenhum passa de z 2, o que é o esperado ao acaso em 28 comparações. Hash de BU não testável neste pleito.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Hipóteses do registro: o modelo paramétrico erra a dispersão entre seções de mesmo tamanho; heterogeneidade de aptos/comparecimento",
+   "previsao": "O nulo 1 erra uma quantidade marginal, no mesmo sentido, em todos os pleitos; corrigida a dispersão, o excesso some",
+   "o_que_os_dados_mostram": "Confirmada a primeira: variância simulada/observada das taxas, por pleito: 2014: brancos x1,15, nulos x1,05; 2018: brancos x1,15, nulos x1,06; 2022: brancos x1,22, nulos x1,12; 2026: brancos x1,22, nulos x1,18. Com phi = 1 o nulo dá 190,7 (razão 1,017; C7-01_sensibilidade_phi1.csv, lido). A segunda não é necessária: os nulos usados aqui condicionam em (aptos, comparecimento) exatos.",
+   "sustenta": true
+  }
+ ],
+ "controles": "Mesma regra nos quatro pleitos, recontado da origem: 259 (2014), 194 (2018), 550 (2022), 1.178 (2026). Observado/nulo 1 (C7-01_calibracao.csv): 2014: 259/228,0 = 1,136; 2018: 194/154,4 = 1,257; 2022: 550/466,0 = 1,180; 2026: 1.178/1.027,9 = 1,146. Previsão pelos quase-idênticos: 2014: 259 observados contra 250,4 ± 3,5 previstos (razão 1,034); 2018: 194 observados contra 186,4 ± 3,0 previstos (razão 1,041); 2022: 550 observados contra 536,3 ± 5,2 previstos (razão 1,026); 2026: 1.178 observados contra 1.180,4 ± 7,9 previstos (razão 0,998). Permutação preservando comparecimento e geografia: 2014: UF 252,3 (p 0,37), município 259,6 (p 0,55); 2018: UF 181,2 (p 0,18), município 195,6 (p 0,56); 2022: UF 537,6 (p 0,30), município 541,8 (p 0,38); 2026: UF 1.180,4 (p 0,55), município 1.193,0 (p 0,71). Coincidências só em (branco, nulo), nulo 1/observado: 2014: 33.458/39.517 = 0,847; 2018: 19.616/22.669 = 0,865; 2022: 63.744/75.085 = 0,849; 2026: 143.892/166.746 = 0,863. Placebo: pares A/B trocados (2014: 225; 2018: 105; 2022: 421; 2026: 999), também acima do nulo 1.",
+ "materialidade": "Uma coincidência de contagem não move voto. Limite formal: comparecimento das 388 seções em par = 93.268 (0,08% dos 115.933.451 do pleito); nelas, 37.392 votos em A (13) e 47.702 em B (17). Diferença nacional entre os dois candidatos: 10.756.941 votos. Pelo teste dos quase-idênticos, o número de pares além do acaso é compatível com zero (diferença 7,6; limite superior unilateral de 95% cerca de 31 pares, isto é, no máximo cerca de 14.700 votantes nas seções correspondentes).",
+ "o_que_falta": "BU por urna de 2018 (arquivo .bu de cada seção) para comparar hash, urna e carga dos 194 pares; não está consolidado no repositório. Para olhar par a par: o RDV das duas seções.",
+ "nao_conferido": "Não há hash de BU nem log por urna consolidados para 2018: a hipótese de arquivo copiado não foi testada neste pleito (só a de contagem repetida, pelo teste dos quase-idênticos). Logs dos pares não conferidos. Não rodei de novo o nulo 2 do script (200 permutações) nem o nulo 1 com 100 repetições; li os CSVs. O nulo 1 foi diagnosticado com as funções do próprio script (10 sorteios para as coincidências marginais e as variâncias). Medi que o nulo 1 dispersa brancos e nulos mais do que os dados, mas não separei quanto disso vem do phi global e quanto do ruído da taxa local (com phi = 1 o desvio diminui e não some). O ajuste log-quadrático é menos preciso nas seções pequenas (deviance/gl maior na faixa 50-99). O teste dos quase-idênticos detecta acúmulo na identidade exata; não mede semelhança difusa entre seções. O 1º turno não foi refeito.",
+ "altera_publicado": false,
+ "errata": ""
+}

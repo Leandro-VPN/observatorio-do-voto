@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C8-03-A4",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz com código próprio seis das estatísticas do registro e elas batem: 2026-t1 BA turno × voto tardio 60,8 e × encerramento 53,7; SC turno × manual 32,8; 2022-t2 SP dia × manual 140,58; RS dia × manual 84,4; RJ turno × manual 14,3; e os coeficientes manhã − tarde da habilitação manual dentro do prédio (por exemplo SC +0,68 e +0,70 p.p.; MA +0,57; SP +0,16 e +0,23). A contagem 16 de 132 foi relida do CSV; com o nulo por permutação dentro do prédio seriam 35 de 132, então o achado é mais largo do que o registro diz, não mais estreito. O que explica os testes de TURNO (14 dos 16) é a composição das seções, pela ordem da carga dentro do prédio, e não a carga: (i) placebo com o par de pleitos nas 337.331 seções sem troca presentes nos dois (mesmo prédio): o turno da carga de um pleito 'explica' com a mesma força a habilitação manual das MESMAS seções no outro pleito, com outra carga e outra urna (9 de 11 UFs com |t| > 1,96 nos dois sentidos, contra 9 e 10 no próprio pleito; mediana do coeficiente 0,35 p.p. no placebo e 0,40 no próprio; SC 2026-t1 +0,63 no próprio e +0,66 no placebo); o turno da carga de 2022 'explica' o voto tardio e o encerramento de 2026-t1 em 7 de 11 UFs (BA +0,85 p.p. e +4,0 min, contra +0,97 e +4,9 com o turno de 2026); (ii) quando a seção muda de turno de carga entre os pleitos (40% mudam), o manual não acompanha: diferença-em-diferenças com mediana de 0,06 p.p. em módulo e 1 de 11 UFs a 5% (BA, −0,20); (iii) o modelo da urna não é a causa (coeficientes iguais com e sem controle de modelo; correlação turno × urna antiga no prédio 0,01 e −0,00); (iv) com modelo, posto da seção e tamanho, sobram 2 de 11 UFs em cada desfecho de 2026-t1 e 0 ou 1 em 2022-t2, e nessas o placebo tem o mesmo tamanho. Seções carregadas de manhã são as de número mais baixo (correlação −0,15 com o posto), de eleitorado mais antigo. Nos 2 testes de DIA × manual em 2022-t2: RS é composição (o placebo reproduz, 34,2 contra 31,8; some com o controle de ordem); em SP, metade da estatística vem das urnas substitutas do 1º turno, carregadas por último e de modelo mais antigo (140,6 → 74,4 sem elas → 57,0 sem o efeito de modelo), e o que resta (p 0,02 a 0,04, um teste em 22) não é reproduzido pelo placebo nem absorvido pela ordem ou pelo lote, e fica sem causa identificada. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "estatística vs p95 (C8-03_ceft_maquina_carga_resumo.csv): 2026-t1 BA turno/late_share 60,8 vs 3,0 e turno/close_min 53,7 vs 2,8; SC turno/manual 32,8 vs 2,5; 2022-t2 SP dia/manual 140,6 vs 41,4; RS dia/manual 84,4 vs 53,6; RJ turno/manual 14,3 vs 1,9; manual manhã − tarde (C8-03_turno_carga_controle_ordem_secao.csv): 2026-t1 MA +0,57 → +0,33; SC +0,68 → +0,31; 16 de 132 testes",
+  "refeito": "BA 60,84 e 53,71; SC 32,84; SP 140,58; RS 84,39; RJ 14,34 (p 0,005 nos dois nulos, exceto RS: 0,015 na zona e 0,010 no prédio). Coeficiente manhã − tarde do manual, efeito fixo de prédio, seções sem troca: 2026-t1 BA +0,29; MA +0,57; MG +0,20; PE −0,18; PR +0,43; RJ +0,18; SC +0,68; SP +0,16; 2022-t2 BA +0,43; MA +0,47; MG +0,27; PE +0,36; PR +0,39; RJ +0,43; SC +0,70; SP +0,23 — iguais aos do registro. Com modelo da urna, posto e tamanho: MA +0,35 (t 3,0) e SC +0,30 (t 4,0), próximos de +0,33 e +0,31 (o script não controla o modelo). 16 de 132 relidos do CSV: 2026-t1 turno × encerramento 3, × tardio 3, × manual 4; 2022-t2 turno × manual 4, dia × manual 2; com bh_no_predio_5pct: 35 de 132.",
+  "bateu": true,
+  "como": "DuckDB + numpy, sem importar o script. research/ceft/<pleito>/<UF>.parquet (DT_CARGA_URNA_ESPERADA; turno = hora < 12; dia = data; fora as seções com urna esperada ≠ efetivada) junto pela chave com relatorios/fiscalizacao/secoes_indicadores_P2026.parquet e P2022b.parquet (manual_share, late_share, close_min, eligible). Estatística = soma de quadrados entre níveis do desfecho centrado no prédio ÷ variância, 200 permutações na zona e 200 no prédio. Coeficientes: MQO com efeito fixo de prédio e erro-padrão por cluster de prédio. Modelo da urna pelo número (cert_cn de relatorios/integridade/integridade_todas_urnas.parquet). Substitutas do 1º turno pelo cruzamento com research/ceft/2022-t1."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o turno marca o modelo da urna (urnas carregadas à tarde = outra leva)",
+   "teste": "coeficiente manhã − tarde com e sem indicadores de modelo; correlação turno × geração antiga dentro do prédio",
+   "resultado": "coeficientes praticamente iguais (2026-t1 SC +0,677 → +0,665; BA +0,289 → +0,290; 2022-t2 RJ +0,435 → +0,451); correlação +0,010 (2026-t1) e −0,004 (2022-t2). Exceção: PE 2026-t1 passa de −0,18 para 0,00 com o modelo"
+  },
+  {
+   "hipotese": "universo 'sem troca no CEFT' de 2022-t2 ainda contém as substitutas do 1º turno",
+   "teste": "dia × manual só nas seções cuja urna esperada é a mesma do 1º turno, e depois sem o efeito de modelo",
+   "resultado": "SP 140,6 → 74,4 (p 0,005 na zona; 0,010 no prédio) → 57,0 (p 0,020 e 0,040); RS 84,4 → 46,6 → 35,2 (p 0,030 e 0,005)"
+  },
+  {
+   "hipotese": "o placebo de voto tardio com 2022-t2 como desfecho não informa",
+   "teste": "nível do voto tardio em 2022-t2",
+   "resultado": "em 2022-t2 quase não houve voto depois das 17h (coeficientes de 0,00x p.p.), então o placebo válido para tardio e encerramento é o inverso: turno de 2022 sobre o desfecho de 2026-t1"
+  },
+  {
+   "hipotese": "valor-p do script (nulo da zona conservador nesta estatística)",
+   "teste": "contagem com os dois nulos no CSV e nos seis testes refeitos",
+   "resultado": "16 de 132 com BH no nulo da zona; 35 de 132 com o nulo dentro do prédio. O achado não depende do nulo: os coeficientes com erro-padrão por cluster dão 9 de 11 UFs em manual nos dois pleitos e 7 de 11 em tardio e encerramento em 2026-t1"
+  },
+  {
+   "hipotese": "junção ou chave",
+   "teste": "contagens",
+   "resultado": "0 chaves duplicadas; n dos seis testes igual ao do CSV (por exemplo SP 2022-t2 99.747; BA 2026-t1 35.199)"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "ordem da seção: a carga segue uma ordem dentro do prédio e as seções de número baixo têm eleitorado mais antigo (mais falha de digital, mais fila)",
+   "previsao": "(a) o turno de um pleito 'explica' o desfecho das mesmas seções no outro pleito com a mesma força; (b) a seção que muda de turno não muda de desfecho; (c) o controle da ordem reduz o coeficiente",
+   "o_que_os_dados_mostram": "(a) manual: placebo significativo em 9 de 11 UFs nos dois sentidos; correlação entre o coeficiente próprio e o placebo nos 22 UF-pleitos 0,52; exemplos 2026-t1: SC +0,63 e +0,66; SP +0,16 e +0,25; MG +0,25 e +0,26; PR +0,39 e +0,47; BA +0,39 e +0,85. Tardio e encerramento de 2026-t1 pelo turno de 2022: BA +0,85 p.p. e +4,0 min; MA +1,49 e +7,7; PA +1,00 e +5,2; CE +0,90 e +4,3; PE +0,88 e +4,3; MG +0,15 e +0,7; RJ +0,17 e +0,8 (7 de 11), contra 6 de 11 pelo turno de 2026 na mesma amostra. (b) manual: 1 de 11 (BA −0,20, t −2,0); mediana de |coeficiente| 0,06 p.p. contra 0,40 em nível. (c) manual: de 9 para 2 de 11 em 2026-t1 (MA, SC) e de 10 para 0 em 2022-t2; tardio e encerramento 2026-t1: de 7 para 2 (PA +0,49 p.p. e +2,5 min; RJ +0,17 e +0,65), e nessas o turno de 2022 também 'explica' 2026",
+   "sustenta": true
+  },
+  {
+   "hipotese": "o turno ou o dia da carga altera o processo no dia da votação",
+   "previsao": "o desfecho muda quando a seção muda de turno; o placebo dá zero",
+   "o_que_os_dados_mostram": "não muda (diferença-em-diferenças nula) e o placebo não dá zero",
+   "sustenta": false
+  },
+  {
+   "hipotese": "urnas carregadas à tarde = outra leva ou modelo",
+   "previsao": "o controle de modelo zeraria o coeficiente",
+   "o_que_os_dados_mostram": "não zera (só em PE 2026-t1)",
+   "sustenta": false
+  },
+  {
+   "hipotese": "dia × manual em SP 2022-t2: substitutas do 1º turno e modelo",
+   "previsao": "sem as substitutas e sem o efeito de modelo a estatística cai ao nulo",
+   "o_que_os_dados_mostram": "cai de 140,6 para 57,0, mas fica no limite (p95 do nulo 38 na zona e 54 no prédio; p 0,020 e 0,040). O resto não é reproduzido pelo placebo com o manual de 2026 (16,9; p 0,39 a 0,81), não cai com o controle de ordem (68,5) nem com o bloco de série (58,6). Em RS o placebo reproduz (34,2 contra 31,8) e o controle de ordem leva a 20,4 (p 0,05 a 0,19)",
+   "sustenta": true
+  }
+ ],
+ "controles": "2026-t1 e 2022-t2 com a mesma regra nas 11 UFs. Número de UFs com |t| > 1,96 no coeficiente manhã − tarde (EP por cluster de prédio), bruto → com modelo → com modelo, posto e tamanho: manual 2026-t1 9 → 9 → 2; manual 2022-t2 9 → 10 → 0; tardio 2026-t1 7 → 7 → 2; encerramento 2026-t1 7 → 7 → 2; tardio 2022-t2 2 → 2 → 1; encerramento 2022-t2 2 → 2 → 1. Diferença-em-diferenças: 1 ou 2 de 11 em cada desfecho. Prédios com os dois turnos: 15.332 (2026-t1) e 17.194 (2022-t2); o turno da mesma seção é igual nos dois pleitos em 60,3% dos casos.",
+ "materialidade": "Desfechos de processo. Tamanho: cerca de 0,2 a 0,7 p.p. de habilitação manual e, em 2026-t1, até 1,3 p.p. de voto tardio e 6 minutos de encerramento (BA) entre seções do mesmo prédio. Efeito sobre votos: o mesmo atributo (turno da carga) contra a fatia de A é o achado C8-03-A3, fechado como composição (a fatia não muda quando a seção muda de turno: de −0,08 a +0,05 p.p., nenhuma UF a 5%). Nenhum efeito sobre votos medido.",
+ "o_que_falta": "Perfil do eleitorado de 2026 por seção (idade); atas de carga com a ordem por local; para SP 2022-t2, o roteiro de carga por dia.",
+ "nao_conferido": "Refiz 6 dos 16 testes do registro e todos os coeficientes de turno das 11 UFs nos dois pleitos; os testes de dia × manual foram examinados só em SP, RS, MG e RJ. O placebo e a diferença-em-diferenças valem para seções presentes nos dois pleitos, no mesmo prédio e sem troca (337.331). Para voto tardio e encerramento a diferença-em-diferenças não informa (2022-t2 quase sem voto tardio); a evidência é o placebo com o turno de 2022. O resíduo de SP dia × manual não tem causa identificada. Não usei perfil de idade de 2026. A comparação mistura 2º turno (2022) e 1º turno (2026). Não reli os zips originais nem os recibos de hash.",
+ "altera_publicado": false,
+ "errata": ""
+}

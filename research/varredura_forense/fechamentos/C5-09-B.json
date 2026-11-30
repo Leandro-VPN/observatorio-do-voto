@@ -1,0 +1,79 @@
+{
+ "id_sugerido": "C5-09-B",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz o modelo da mudança 1º→2º turno (fatia do próprio 1º turno mais a mudança das outras seções do prédio, piso phi=1) a partir da base por seção: 451.873 seções no modelo em 2026 e as mesmas 4 com |z|>4, com os mesmos z (4,38; −7,63; −5,07; 4,03) e a mesma soma de 57,72 votos. Examinei as quatro uma a uma. Nas três que podem ser comparadas com o prédio no nível, o 2º turno da seção está alinhado com as vizinhas (z de nível 0,12; −0,10; 0,48); quem destoava era o 1º turno. Camaçari/BA 170/262 teve o eleitorado trocado entre os turnos (119 aptos no 1º, 68 no 2º), o que tira a seção do alcance do modelo. Campinápolis/MT 26/208 e Charrua/RS 100/126 estão em prédios com 98% a 99% para A: com fatia prevista de 0,992 e 0,989, a variância binomial é de cerca de 2 votos e uma diferença de 11 e de 7 votos gera |z| de 7,6 e 5,1. Veranópolis/RS 88/1 passou de 29 para 61 votos em A (previsto 37,8), com z de 4,03, no limite. O modelo é sensível nessa faixa: com phi livre, 10 das 143 seções fora do modelo estão entre as 163 com fatia prevista acima de 0,97 ou abaixo de 0,03. O total envolvido é de 57,7 votos em A (saldo líquido de +21,8). A causa de cada uma das três não foi confirmada com documento da seção; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "4 seções de 2026 com |z|>4 no modelo do prédio com piso phi=1 (universo original); soma de |t2_X − n2 × p_loo| de 57,72 votos nas 4 e 41,15 nas 3 não absorvidas; referência simulada de 31,80 seções.",
+  "refeito": "451.873 seções no modelo, phi robusto 0,4623 (piso 1); 4 seções com |z|>4: BA 34134/170/262 (z 4,38; esperado 23,4 votos em A, observado 40; +16,57), MT 98655/26/208 (z −7,63; esperado 249,9, observado 239; −10,93), RS 86568/100/126 (z −5,07; esperado 171,0, observado 164; −7,05), RS 89591/88/1 (z 4,03; esperado 37,8, observado 61; +23,17). Soma absoluta 57,72; nas 3 não absorvidas 41,15. 2022 com a mesma régua: 4 seções (3 no país e 1 no exterior).",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_2026.parquet (t1_A, t1_B, t2_A, t2_B, voting_place): seções com 30 ou mais votos em A+B nos dois turnos, prédios com 3 ou mais; p = expit(logit da fatia de A no 1º turno + logit da fatia das outras seções no 2º − logit da fatia das outras no 1º), z binomial dividido pela raiz de max(phi robusto, 1). Conta reescrita, comparada com C5-09_secoes_fora_do_modelo_2014_2026.csv (colunas p_loo, z, causa) e, para cada seção, refeita à mão com as linhas do prédio."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção ou de parser nas quatro seções",
+   "teste": "Leitura direta das linhas do prédio de cada seção na base de 2026 e conferência de comparecimento = válidos + brancos + nulos.",
+   "resultado": "As quatro fecham: 262 (62 = 60+1+1), 208 (256 = 252+1+3), 126 (178 = 173+2+3), 1 (304 = 296+4+4). Os votos do CSV (t1_X, t1_Y, t2_X, t2_Y) são os da base."
+  },
+  {
+   "hipotese": "Seção agregada em 2026",
+   "teste": "Busca das seções dos quatro prédios em C4-02_2026-t1 e t2_secoes_agregadas_cs_json.csv (colunas section e secao_principal).",
+   "resultado": "Nenhuma seção dos quatro prédios aparece como agregada nem como principal em nenhum dos turnos."
+  },
+  {
+   "hipotese": "Eleitorado diferente entre os turnos",
+   "teste": "t1_aptos contra t2_aptos.",
+   "resultado": "Só Camaçari 170/262: 119 aptos no 1º turno e 68 no 2º (107 e 62 comparecimentos). Nas outras três os aptos são iguais (300; 195; 359)."
+  },
+  {
+   "hipotese": "Sensibilidade do modelo quando a fatia prevista está perto de 0 ou de 1",
+   "teste": "Contagem de seções fora do modelo por faixa de fatia prevista (≥ 0,97 ou ≤ 0,03), com piso e com phi livre.",
+   "resultado": "163 seções de 451.873 estão nessa faixa; 2 das 4 com piso e 10 das 143 com phi livre caem nela (613 por 10 mil contra 2,9 por 10 mil no resto). Em 2022: 143 seções na faixa, 4 das 124."
+  },
+  {
+   "hipotese": "A referência simulada de 31,80 é comparável ao observado",
+   "teste": "Leitura de C5-01_calibracao_referencias.csv: a referência R0 sorteia com phi=1, e o phi robusto da base é 0,46.",
+   "resultado": "A referência com piso é mais larga que os dados; por isso o observado (4) fica abaixo dela. Com phi livre o observado é 143 contra cerca de 30 (ver C5-01-A). 'Abaixo do simulado' é efeito do piso, não medida de normalidade."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Camaçari/BA 170/262: eleitorado diferente entre os turnos",
+   "previsao": "Aptos diferentes entre os turnos e 2º turno alinhado com o prédio.",
+   "o_que_os_dados_mostram": "119 aptos e 37 a 61 (37,8% para A) no 1º turno; 68 aptos e 40 a 20 (66,7%) no 2º. As 10 vizinhas do prédio têm 414 a 421 aptos e 61,5% a 67,3% para A no 2º turno; z de nível da seção: −5,18 no 1º turno e +0,12 no 2º. A seção não existe na base de 2022. O que destoa é o 1º turno, com outro conjunto de eleitores.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Campinápolis/MT 26/208: prédio com fatia de A perto de 100%, poucos votos bastam",
+   "previsao": "Diferença pequena em votos, variância prevista mínima.",
+   "o_que_os_dados_mostram": "Prédio com 3 seções (só 2 pares): 198–4 e 201–3 no 1º turno, 208–5 e 209–1 no 2º. A seção 208: 250–2 no 1º e 239–13 no 2º, com 256 comparecimentos nos dois turnos (85% de 300 aptos, contra 65% a 71% nas vizinhas). Previsto 249,9 votos em A com desvio-padrão de 1,43; diferença de −10,9 votos. No 2º turno a seção tem 94,8% para A contra 97,7% e 99,5% nas vizinhas. A seção não existe na base de 2022. Com 2 pares, não entra no teste de nível.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Charrua/RS 100/126: mesmo caso, com 2º turno igual ao das vizinhas",
+   "previsao": "2º turno da seção dentro da faixa do prédio.",
+   "o_que_os_dados_mostram": "150–1 no 1º turno (99,3%) e 164–9 no 2º (94,8%); vizinhas no 2º turno: 96,6%, 94,8% e 93,6%. Previsto 171,0, diferença de −7,05 votos. z de nível: +1,84 no 1º turno e −0,10 no 2º. O comparecimento subiu de 161 para 178. Em 2022 a seção tinha 387 aptos (285–1 e 302–0); em 2026 tem 195 — o prédio foi redividido.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Veranópolis/RS 88/1: variação entre turnos maior que a das vizinhas, no limite do limiar",
+   "previsao": "z perto de 4 e 2º turno dentro da faixa do prédio.",
+   "o_que_os_dados_mostram": "29–229 no 1º turno (11,2% para A, a menor do prédio; 25 votos em terceiros) e 61–235 no 2º (20,6%); as 6 vizinhas têm 15,8% a 22,2% no 2º turno. Previsto 37,8, diferença de +23,2 votos, z 4,03. z de nível: −1,91 no 1º turno e +0,48 no 2º. Em 2022 a mesma seção teve 17,7% e 18,2%, sem destoar. O ganho de A (32 votos) é maior que o das vizinhas (5 a 16); a base não diz por quê.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Algo próprio do 2º turno nessas seções",
+   "previsao": "2º turno da seção fora da faixa das vizinhas do prédio.",
+   "o_que_os_dados_mostram": "Nas três seções testáveis no nível, o z do 2º turno contra o prédio é 0,12; −0,10; 0,48. Em Campinápolis (não testável, 2 pares) a seção fica 3 a 5 p.p. abaixo das duas vizinhas, com 13 votos em B.",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022 com a mesma régua e a mesma conta: 4 seções (AM 98477/36/47, z 4,05; MA 8290/86/16, z 4,34; RN 17612/3/353, z 4,34, aptos 442→330; exterior 30562/1/1375, z −4,17). 2014 e 2018: 1.171 e 1.478 (ver C5-09-A). Com phi livre: 143 seções em 2026 e 124 em 2022.",
+ "materialidade": "Nas 4 seções: 60, 252, 173 e 296 votos válidos no 2º turno (781 no total). Diferença contra o previsto, em votos de A: +16,57; −10,93; −7,05; +23,17 — 57,72 em valor absoluto e +21,76 líquidos (em margem A−B, 115,4 e +43,5), contra a margem do pleito de 4.430.099.",
+ "o_que_falta": "Log e BU impresso das 4 seções; cadastro da seção 262 de Camaçari (motivo da diferença de aptos entre turnos — por exemplo, seção de eleitores em trânsito) e da criação das seções 208 de Campinápolis e 144 de Charrua.",
+ "nao_conferido": "Não abri log, RDV nem BU dessas seções. Não refiz a referência simulada de 31,80 (só verifiquei que ela usa phi=1). Não confirmei por cadastro o motivo da troca de eleitorado em Camaçari nem a redivisão do prédio de Charrua (inferida dos aptos de 2022 e 2026 na base). A seção de Campinápolis não tem teste de nível por ter só 2 pares.",
+ "altera_publicado": false,
+ "errata": "A frase 'abaixo do número simulado' compara 4 seções com uma referência sorteada com phi=1, quando o phi da base é 0,46; ela não mede se 4 é pouco. A seção de Camaçari está classificada como 'eleitorado ou agregação diferente entre turnos' pela diferença de aptos (119→68); não há agregação registrada.",
+ "titulo_corrigido": "Quatro seções de 2026 fora do modelo do prédio (três sem causa atribuída)",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

@@ -1,0 +1,49 @@
+{
+ "id_sugerido": "C2-07-B",
+ "status_final": "ARTEFATO",
+ "status_anterior": "ARTEFATO",
+ "resumo": "Refeito: das 25.450 seções com manual do log ≠ manual do BU no leitor antigo, 11.436 (44,9%) estão na classe de contingência (identity_status = PARSED_FILENAME; 28.777 seções na classe), soma d = −175.487, e em 11.284 o módulo de d não passa da diferença de votos entre o log lido e o BU. Tudo bateu com o registro. Previsão do artefato testada com a passada de logs (que lê todos os logd.dat do pacote): 11.434 das 11.435 seções casadas têm mais de um logd.dat no pacote e 11.399 passam a ter manual do log = manual do BU; a diferença absoluta de votos entre log e BU nessas seções cai de 1.275.325 para 3.776. Das 11.436, 11.287 tinham votos do log antigo ≠ BU (log externo sozinho) e 149 tinham votos iguais (nestas o motivo é o reinício em cancelamento/suspensão do C2-07-A; as 149 fecham). Restam 36 seções sem fechar, todas com votos do log ≠ BU também na passada (log de urna intermediária ausente ou incompleto); 15 delas têm membro classificado como 'outra_secao'. O defeito de papel de membros_da_secao não altera o quadro: em nenhuma dessas seções o membro 'outra_secao' fecharia a conta (o único caso no país é ES 57932/9/85 em 2026-t2, fora deste universo).",
+ "reproducao": {
+  "numero_principal": "11.436 de 25.450 discordâncias (45%) em seções de contingência lidas só pelo log externo; 28.777 seções na classe; soma d = −175.487; |d| ≤ |votos log − BU| em 11.284",
+  "refeito": "11.436 de 25.450 (44,9%); 28.777 na classe; soma d = −175.487; |d| ≤ |dif. de votos| em 11.284; taxas 59,1% (P2022), 19,5% (P2022b), 54,9% (M2024), 10,7% (M2024b), 64,1% (P2026); 19 discordantes na classe 'log ≠ BU em votos'",
+  "bateu": true,
+  "como": "DuckDB sobre secoes_indicadores_<eid>.parquet (identity_status, manual_sequence_votes, manual_bu, vote_events, attendance), junto por pleito e (uf, municipality, zone, section) à agregação por seção de logs_<pleito>.parquet (papel = 'secao': cat_manual, votos_dia; contagem de membros e de papel = 'outra_secao') e a bu/secoes_<pleito>.parquet. Bases: relatorios/fiscalizacao/secoes_indicadores_<eid>.parquet (leitor antigo: manual_sequence_votes, manual_bu, vote_events, attendance, identity_status, cancellations, manual_requests); research/varredura_forense/logs/logs_<pleito>.parquet (leitor da passada: cat_manual, cat_biometrica, cat_sem_biometria, cat_biografica, cat_conflito, cat_nao_classificada, cat_sem_inicio, votos_dia, papel, depth, contingencia, cancelamentos, suspensos, manual_pedidos, modelo_urna); research/varredura_forense/bu/secoes_<pleito>.parquet (hab_0, hab_1, hab_2, hab_soma, hab_lib_codigo, hab_comp_biometrico, comparecimento_bu, comp_cargos_max)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "O leitor antigo leu só o logd.dat externo (urna de contingência) e deixou de fora o log aninhado da urna original",
+   "teste": "Recontar as mesmas seções com a passada, que soma todos os logd.dat com papel 'secao'",
+   "resultado": "11.399 de 11.435 passam a fechar em habilitação manual (M2024 2.553/2.556; M2024b 94/95; P2022 4.743/4.763; P2022b 2.484/2.494; P2026 1.525/1.527); 11.422 têm 2 ou mais logs com papel 'secao'. Confirmado."
+  },
+  {
+   "hipotese": "Parte das discordâncias da classe vem do reinício em cancelamento (mesmo artefato do C2-07-A) e não do log errado",
+   "teste": "Separar as 11.436 por votos do leitor antigo iguais ou não ao BU",
+   "resultado": "149 tinham votos iguais (17, 1, 66, 58 e 7 por pleito) e todas fecham na passada; 11.287 tinham votos diferentes."
+  },
+  {
+   "hipotese": "Papel 'secao' × 'outra_secao' trocado em pacote com mais de um log aninhado (defeito de membros_da_secao)",
+   "teste": "Nas seções com votos log ≠ BU e membro 'outra_secao', ver se os votos do membro excluído (ou a soma) igualam o comparecimento",
+   "resultado": "Seis pleitos: 165 seções com votos log ≠ BU, 25 delas com membro 'outra_secao'; só 1 fecharia com a troca (ES 57932/9/85, 2026-t2, 308 = 308). Entre as 36 que não fecham aqui, 15 têm 'outra_secao' e nenhuma fecharia. O defeito existe e não explica este achado."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Artefato de leitura: log da urna original aninhado no pacote e não lido",
+   "previsao": "Com leitor que lê os aninhados, votos e habilitação manual passam a fechar com o BU; quase todas as seções têm mais de um logd.dat",
+   "o_que_os_dados_mostram": "99,7% fecham (11.399/11.435); 11.434 têm mais de um logd.dat; a diferença absoluta de votos cai de 1.275.325 para 3.776.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Divergência real entre log e BU em seções de contingência",
+   "previsao": "A diferença persistiria com a leitura completa do pacote",
+   "o_que_os_dados_mostram": "Persiste só em 36 seções, todas com log faltando votos também na passada (o log disponível não cobre o dia inteiro).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Cinco pleitos com a mesma regra (taxas acima). Na passada, país inteiro, seis pleitos: as classes com mais de um membro ou contingência somam 46 seções com manual log ≠ manual BU em 74.081, todas com votos do log ≠ comparecimento. 2026-t2 (fora dos indicadores antigos): 4 seções em 497.895.",
+ "materialidade": "Nenhum voto do BU muda. As 11.436 seções somam 2.938.623 comparecimentos; no leitor antigo, 1.275.325 desses votos não estavam no log lido; na passada o resíduo sem cobertura de log é de 3.776 votos nas seções que não fecham (tratadas nos dossiês de log ≠ BU). Não se compara a margem: é cobertura de leitura, não contagem.",
+ "o_que_falta": "Logs das urnas intermediárias das 36 seções que não fecham (não estão nos pacotes publicados).",
+ "nao_conferido": "Não abri pacotes para este achado. Não refiz a regra de escolha de papel de membros_da_secao; só testei, pela contagem de votos, se a troca fecharia a conta. Não conferi 1 seção de 2022-t2 da classe que não casou por chave com o BU decodificado. Não verifiquei os indicadores has_log/log_complete/contingency seção a seção.",
+ "altera_publicado": false,
+ "errata": "Sem alteração de conclusão publicada verificada. Recomendação já presente no registro: recalcular vote_events, manual_sequence_votes e os indicadores derivados (has_log, log_complete, f_manual) das 28.777 seções PARSED_FILENAME com o leitor que lê os logs aninhados; nos indicadores atuais, 12.355 dessas seções aparecem com votos do log ≠ BU e por isso ficam fora das sinalizações que exigem log completo."
+}

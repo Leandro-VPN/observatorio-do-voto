@@ -1,0 +1,57 @@
+{
+ "id_sugerido": "C2-12-B",
+ "status_final": "NAO_TESTAVEL",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Listei as urnas com BU e assinatura de urna mas sem log, pelas tabelas de integridade e por C2-12_urnas_faltantes.csv. São oito no registro: 2022-t1 MG 51390/244/91 (191 votos) e RN 16918/54/90 (227); 2022-t2 PA 4650/6, seções 59, 60, 72, 109 e 111 (215, 230, 233, 167 e 226); e 2026-t2 SP 64777/395/298 (268). A de SP hoje tem log e ele bate com o BU (C2-01-E), então ficam sete, todas de 2022, com 1.489 votos; as oito somam 1.757, não 1.766. Nas sete o manifesto existe, a cadeia é válida e o BU tem hash ok; na CEFT a origem é 'Urna Eletrônica' (as seis das 11 UFs; RN não tem CEFT no disco). Sem RDV restam duas, de 2022-t1: BA 33197/36/15 (277) e MA 9237/84/215 (253); a urna MA 07846/74/228 de 2026-t1 agora tem RDV no manifesto, com hash e assinatura ok. As 54 do exterior em 2022-t1 conferem em número com a tabela de integridade e têm seções agregadas no CSV. O motivo da falta dos sete logs não é testável com os dados locais.",
+ "reproducao": {
+  "numero_principal": "8 urnas com BU e assinatura sem log (1.766 votos) e 3 sem RDV",
+  "refeito": "8 urnas na lista original, 1.757 votos; hoje 7 sem log (1.489 votos) e 2 sem RDV (530 votos)",
+  "bateu": true,
+  "como": "DuckDB sobre research/integridade/resultado/*/part-*.parquet e resultado_local_demais_ufs/*.parquet (manifest_ok, log_local, log_no_manifesto, rdv_no_manifesto, rdv_hash_ok, bu_hash_ok) e leitura de relatorios/verificacoes/varredura_forense/C2/C2-12_urnas_faltantes.csv (faltante, ceft_origem_voto, bweb_agregadas). Comparecimentos conferidos em research/bu/<pleito>/<UF>_PRESIDENTE.parquet (QT_COMPARECIMENTO). A contagem de urnas bate; a soma de votos do registro (1.766) não bate com a refeita (1.757)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "as urnas sem log seriam seções de apuração ou agregadas",
+   "teste": "origem na CEFT, abertura e encerramento no BWEB",
+   "resultado": "as seis das 11 UFs têm origem 'Urna Eletrônica', abertura às 08:00:01 (PA seção 109: 08:29:55, com urna efetivada diferente da esperada) e encerramento entre 17:00 e 17:01; RN com abertura 08:00:01"
+  },
+  {
+   "hipotese": "a lista do CSV estaria incompleta ou com excesso",
+   "teste": "lista refeita pelas tabelas de integridade",
+   "resultado": "mesmas urnas; C2-12_sem_manifesto_ou_sem_prova.csv traz só 4 das 5 do PA (falta a seção 59), porque vem dos exemplos de relatorios/integridade/casos_sem_prova_completa.csv; C2-12_urnas_faltantes.csv traz as 5"
+  },
+  {
+   "hipotese": "a urna MA 07846/74/228 (2026-t1) continuaria sem RDV",
+   "teste": "linha da urna em research/integridade/resultado/estados_MA_2026-t1",
+   "resultado": "rdv_no_manifesto, rdv_hash_ok e rdv_assinatura_ok verdadeiros; manifesto de 20261004T171340"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "falha de empacotamento do zip publicado",
+   "previsao": "o manifesto assinado lista o log que falta no zip",
+   "o_que_os_dados_mostram": "só há manifesto local para RN 16918/54/90 (lista o log); para MG e PA os manifestos de 2022 não estão no disco. Em 2026-t2 o caso de SP foi resolvido por republicação do zip, o que é compatível",
+   "sustenta": true
+  },
+  {
+   "hipotese": "log não arquivado após a transmissão",
+   "previsao": "nenhuma que os dados locais distingam da anterior",
+   "o_que_os_dados_mostram": "não testável",
+   "sustenta": false
+  },
+  {
+   "hipotese": "seções agregadas (exterior, 2022-t1)",
+   "previsao": "campo de seções agregadas preenchido nas 54",
+   "o_que_os_dados_mostram": "preenchido nas 54 em C2-12_urnas_faltantes.csv; a tabela de integridade também tem 54 urnas do exterior sem log local em 2022-t1",
+   "sustenta": true
+  }
+ ],
+ "controles": "2024-t1, 2024-t2 e 2026-t1: nenhuma urna com manifesto e sem log nas tabelas de integridade. 2026-t2: 499.178 urnas, todas com log local e hash ok. As cinco do PA estão no mesmo município e zona (4650, zona 6), assinadas entre 17:04:24 e 17:07:54 de 30/10/2022.",
+ "materialidade": "Sete urnas sem log, 1.489 votos, todos em BU com hash e assinatura ok: 2022-t1 418 (MG 191, RN 227) e 2022-t2 1.071 (PA). Duas sem RDV, 530 votos, em 2022-t1. Nenhuma em 2026. Margens de 2022 não recalculadas aqui; para referência de ordem de grandeza, margem nacional do 2º turno de 2026: 4.430.099 votos (64.255.787 × 59.825.688; soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_2026-t2_<UF>.csv, 499.178 seções).",
+ "o_que_falta": "Republicação dos zips de 2022 ou os logs no sistema de resultados; atas das seções (TRE-PA, TRE-MG, TRE-RN); manifestos de 2022 de MG e PA para ver se listam o log.",
+ "nao_conferido": "Não abri os zips de 2022 (não estão no disco) nem listei seus membros; a ausência do log vem do inventário e das tabelas de integridade. Não conferi as 54 do exterior uma a uma no BWEB. Para as UFs sem lista de membros (C2-12_nao_testaveis.csv) pode haver outras urnas sem log ou sem RDV não identificadas (RN e exterior em 2022-t1 têm RDV faltante não identificável). Hash e assinatura do RDV do MA lidos da tabela, não refeitos.",
+ "altera_publicado": true,
+ "errata": "A soma dos comparecimentos das oito urnas é 1.757, não 1.766. Com a urna de SP resolvida, o achado fica em sete urnas sem log (1.489 votos), todas de 2022. C2-12_sem_manifesto_ou_sem_prova.csv deve incluir PA 4650/6/59.",
+ "titulo_corrigido": "7 urnas com BU e assinatura mas sem log no zip, todas de 2022 (PA 2022-t2: 5 no mesmo município 4650 zona 6; a de SP de 2026-t2 foi resolvida) e 3 sem RDV; ZZ 2022-t1: 54 'sem log' são seções agregadas",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

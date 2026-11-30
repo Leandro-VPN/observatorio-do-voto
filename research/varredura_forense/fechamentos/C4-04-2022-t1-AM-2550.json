@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C4-04-2022-t1-AM-2550",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a soma de Manaus (AM) em 2022-t1 direto do BWEB bruto, seção a seção (3768 seções, 13 zonas): aptos 1.418.673, comparecimento 1.202.632, abstenções 216.041; a referência tem 1.418.757, 1.202.632 e 216.041. Bateu com o script: aptos -84, comparecimento 0, abstenções 0. A diferença está inteira na zona 68 (BWEB 87587 aptos em 230 seções; referência 87671); as outras 12 zonas fecham nos três campos. O BWEB é internamente exato (em todas as seções aptos = comparecimento + abstenções e votos = comparecimento); quem não fecha é a referência, em que a zona 68 tem 87671, 72962 e 14625, isto é, aptos - comparecimento - abstenções = 84. O resíduo é o mesmo nos dois turnos de 2022, embora 7 seções da zona mudem de aptos entre os turnos (com saldo zero), e em 2022 só existe, no Brasil, nessa zona; fora dela aparece nas 41 localidades do exterior sem seção apurada (573 aptos, comparecimento 0 e abstenções 0). Isso é compatível com 84 eleitores de seção sem boletim (não instalada) contados só em aptos pela referência, mas a seção não pôde ser identificada: não há eleitorado por seção do AM em disco, as seções de Manaus são as mesmas nos dois turnos, e todas as seções da zona 68 de 2018 continuam em 2022. As hipóteses do registro (seção anulada, seção agregada contada duas vezes) não se aplicam como formuladas: nenhuma seção de Manaus é anulada e as zonas com seções agregadas fecham em zero. Nenhum voto é afetado. Fica PLAUSIVEL-EXPLICAVEL porque a explicação não foi confirmada com a seção nomeada nem distinguida de um erro de 84 no campo de aptos da referência.",
+ "reproducao": {
+  "numero_principal": "BWEB - referência: aptos -84, comparecimento 0, abstenções 0",
+  "refeito": "BWEB 1418673/1202632/216041 x referência 1418757/1202632/216041 = -84/0/0; zona 68: BWEB 87587 x referência 87671; resíduo interno da referência na zona 68 = 84",
+  "bateu": true,
+  "como": "DuckDB sobre research/bu/2022-t1/AM_PRESIDENTE.parquet, filtro cast(CD_MUNICIPIO as int) = 2550, group by NR_ZONA, NR_SECAO (max e min de QT_APTOS, max de QT_COMPARECIMENTO e QT_ABSTENCOES, soma de QT_VOTOS, DS_TIPO_URNA, DS_AGREGADAS, NR_JUNTA_APURADORA); soma por zona comparada com research/segundo_turno_2026/ref/munzona_2022_presidente_zonas.parquet (NR_TURNO = 1); mesma consulta em 2022-t2 e junção das seções dos dois turnos."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção, de tipo ou de duplicata no script",
+   "teste": "Soma refeita com chaves inteiras; contagem de seções com QT_APTOS variando entre linhas, de aptos diferente de comparecimento + abstenções e de votos diferente de comparecimento.",
+   "resultado": "Não é artefato: 3768 chaves, nenhuma variação e nenhuma quebra de invariante; somas idênticas às do CSV do script. A diferença já existe dentro da referência, sem o BWEB."
+  },
+  {
+   "hipotese": "Seção anulada incluída ou excluída do total oficial (hipótese do registro)",
+   "teste": "DS_TIPO_URNA das 3768 seções; lista nacional de seções não apuradas de 2022.",
+   "resultado": "Todas as seções de Manaus são apuradas nos dois turnos; as seções anuladas de 2022 são todas do exterior. Não se aplica."
+  },
+  {
+   "hipotese": "Seção agregada contada duas vezes (hipótese do registro)",
+   "teste": "Fechamento por zona; DS_AGREGADAS na zona 68.",
+   "resultado": "As 12 zonas sem resíduo fecham em zero, e o município tem 94 seções com agregadas. Na zona 68, 11 seções estão agregadas a outras (470, 654, 771 a 778 e 793) e nas agregadoras aptos = comparecimento + abstenções. Uma dupla contagem só de aptos de uma seção de 84 eleitores na referência não pôde ser excluída: não há aptos por seção agregada em disco para o AM."
+  },
+  {
+   "hipotese": "Seção com arquivo de urna e sem linha no BWEB",
+   "teste": "Stems de research/bu_urna/2022-t1 e 2022-t2 comparados com as seções do BWEB (todas as UFs).",
+   "resultado": "Nenhum stem sem seção no BWEB nos dois turnos."
+  },
+  {
+   "hipotese": "BWEB gerado antes do fim da totalização",
+   "teste": "Data de geração e igualdade de comparecimento e abstenções com a referência.",
+   "resultado": "Arquivo gerado em 05/10/2022 13:25:48; comparecimento e abstenções idênticos aos da referência em todas as zonas, de modo que não falta seção totalizada no BWEB."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Seção da zona 68 presente no eleitorado e sem boletim (não instalada), com 84 eleitores, contada em aptos mas não em comparecimento nem em abstenções",
+   "previsao": "A referência deixa de fechar internamente em 84 exatamente na zona onde o BWEB tem 84 aptos a menos, nos dois turnos, mesmo com variação de aptos de outras seções; o mesmo tratamento contábil aparece onde sabidamente não há seção apurada.",
+   "o_que_os_dados_mostram": "Resíduo de 84 na zona 68 nos dois turnos; 7 seções da zona mudam de aptos entre os turnos com saldo zero e o resíduo não muda; em 2022 o resíduo só existe, fora dali, nas 41 localidades do exterior sem seção apurada (573 aptos, comparecimento 0, abstenções 0), e em 2014 nas zonas 27 e 34 de SE (2 cada) e no exterior; em 2018, em nenhuma zona do Brasil. A seção não foi identificada: a numeração das seções de Manaus não é contínua dentro da zona e as lacunas não discriminam; as 215 seções da zona 68 de 2018-t1 estão todas em 2022 (próprias ou agregadas); na lista oficial de seções de 2026 a zona tem 272 seções e as novas não informam 2022.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Erro de 84 unidades no campo de aptos da própria referência",
+   "previsao": "Resíduo na referência sem seção correspondente em nenhuma fonte.",
+   "o_que_os_dados_mostram": "Compatível com o que há em disco; não se distingue de (1) sem eleitorado por seção.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(3) Eleitores aptos só para presidente (voto em trânsito) contados de forma diferente",
+   "previsao": "Diferença variando entre turnos junto com as inscrições e presente em várias zonas da capital.",
+   "o_que_os_dados_mostram": "Doze das 13 zonas mudam de aptos entre os turnos na referência (por exemplo a zona 1, de 99372 para 99415) e fecham em zero com o BWEB nos dois; a diferença fica só na zona 68, a única com aptos iguais nos dois turnos, e tem o mesmo valor.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(4) Diferença visível no cadastro (perfil de comparecimento)",
+   "previsao": "O perfil de comparecimento da zona 68 teria aptos próximos de 87671 e os 84 eleitores numa das colunas.",
+   "o_que_os_dados_mostram": "Não discrimina: o perfil de 2022 da zona 68 tem 87409 aptos, 72794 comparecimentos e 14615 abstenções no 1º turno e 87409, 72017 e 15392 no 2º (fecha internamente), e difere do BWEB em todas as zonas de Manaus por dezenas a centenas de eleitores, para mais e para menos. Não serve de terceira fonte neste caso.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Resíduo aptos - comparecimento - abstenções na referência por zona (munzona_<ano>_presidente_zonas.parquet), Brasil: 2014, zonas 27 de Aracaju e 34 de N. S. do Socorro (2 cada, nos dois turnos); 2018, nenhuma; 2022, só a zona 68 de Manaus (84, nos dois turnos). Exterior em 2022: 41 localidades com resíduo, 573 aptos, comparecimento 0 e abstenções 0, nenhum resíduo negativo. Antijunção das seções do BWEB entre 1º e 2º turno de 2022: nenhuma seção existe em um só turno, no país. Mesma regra de C4-04 nos seis pleitos: 11 linhas município x pleito com diferença; as de Manaus e as de SE em 2014 são as únicas com aptos a menos e abstenções iguais.",
+ "materialidade": "Nenhum voto difere: comparecimento e abstenções coincidem nas duas fontes em todas as zonas e a soma de votos do BWEB é igual ao comparecimento em todas as seções. O teto do que o resíduo poderia envolver é 84 eleitores aptos sem registro de comparecimento. Margem de 2022-t1 no BWEB: 139.486 votos no AM (1.019.684 x 880.198) e 6.187.159 no país (57.259.504 x 51.072.345); para decidir no 1º turno faltaram 1.855.356 votos ao primeiro colocado (metade dos 118.229.719 votos nominais do BWEB menos 57.259.504).",
+ "o_que_falta": "Eleitorado por seção de 2022 do AM (perfil do eleitorado por seção) ou a tabela de seções da 68ª zona, para achar a seção de 84 eleitores sem boletim; as colunas de seções não instaladas do detalhe de votação por município e zona bruto de 2022 (o parquet de referência só guardou aptos, comparecimento e abstenções); registro do TRE-AM sobre seção não instalada na zona 68.",
+ "nao_conferido": "Qual seção responde pelos 84 aptos; se a referência bruta marca seção não instalada nessa zona; se os 84 são um registro real ou um erro do campo; a natureza da seção (por exemplo seção especial), que é só conjectura; os aptos de cada seção agregada.",
+ "altera_publicado": false,
+ "errata": ""
+}

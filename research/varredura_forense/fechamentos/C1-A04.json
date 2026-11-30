@@ -1,0 +1,62 @@
+{
+ "id_sugerido": "C1-A04",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a contagem por dois caminhos independentes do script: pelo BU decodificado (aptos por eleição dentro do próprio BU) em 2022-t1 e 2026-t1, nas 27 UFs, e pelo BWEB de presidente contra o de governador em 2014-t1 e 2018-t1, nas 11 UFs. Os números batem: nas 10 UFs do registro, 14.989 seções de 350.303 em 2022-t1 (o BWEB dá 14.990 de 350.313; a diferença são 10 seções sem BU de urna) e 13.920 de 366.892 em 2026-t1; no MA, 189 de 16.423 (2022-t1), 171 de 18.093 (2026-t1) e 0 de 15.463 (2014-t1); em 2018-t1 o MA tem 65 seções com aptos de presidente maior, não 66 (a 66ª tem aptos iguais e difere só no comparecimento). O sinal é sempre o mesmo: nenhuma seção com aptos de presidente menor em 470.993 (2022-t1) e 497.895 (2026-t1) seções, e a diferença de comparecimento fica sempre entre 0 e a diferença de aptos. As três previsões do voto em trânsito se confirmam: (1) em 2014 não há nenhuma diferença nas seções comuns e existem 162 seções só de presidente (64.325 aptos), em 69 municípios das 11 UFs; a partir de 2018 essas seções somem e a diferença aparece dentro das seções comuns; (2) em 2022-t1, 97,9% dos 201.149 aptos só de presidente estão nas capitais e nos municípios com 100 mil aptos ou mais, e todos os 214 municípios desse porte têm diferença (2026-t1: 98,2% de 182.612, 221 de 221); (3) o comparecimento desses eleitores é de 90,9% contra 79,2% do conjunto, como se espera de quem pediu para votar fora do domicílio. No MA a diferença se concentra em São Luís (60,4% em 2022-t1) e em Imperatriz, Timon, Caxias e São José de Ribamar (94,8% nos cinco). Sobra um resíduo de 2,1% (4.230 aptos em 1.367 municípios menores, quase sempre 1 ou 2 por seção), que o voto em trânsito não prevê e que é compatível com outras transferências temporárias de eleitor de outra UF, sem confirmação. A soma por UF não foi comparada com o total oficial de eleitores em trânsito, que não está no disco. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2022-t1 14.990 de 350.313 seções (10 UFs), 2026-t1 13.920 de 366.892, 2018-t1 3.745, 2014 0; diferença de aptos 140.681 e 126.366, de comparecimento 128.257 e 114.659; MA: 2018-t1 66 de 15.830, 2022-t1 189 de 16.423, 2026-t1 171 de 18.093, 2014-t1 0 de 15.463",
+  "refeito": "10 UFs: 2022-t1 14.989 de 350.303 pelo BU (aptos 140.680, comparecimento 128.256; SP tem uma seção a menos que no BWEB), 2026-t1 13.920 de 366.892 (126.366 e 114.659), 2018-t1 3.745 de 337.092 pelo BWEB (37.632 e 34.345), 2014-t1 0 de 319.289 com 160 seções só de presidente. MA: 2014-t1 0 de 15.463 (2 seções só de presidente, 720 aptos, em São Luís); 2018-t1 65 de 15.830 (761 aptos, 640 comparecimentos); 2022-t1 189 de 16.423 (2.557 e 2.223) pelo BU e pelo BWEB; 2026-t1 171 de 18.093 (2.264 e 1.948). País, 27 UFs: 2022-t1 19.153 seções, 201.149 aptos, 182.760 comparecimentos; 2026-t1 17.877, 182.612 e 165.584.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2). BU: research/varredura_forense/bu/secoes_2022-t1.parquet (e544_aptos presidente, e546_aptos eleição estadual, e544_c1_comparecimento, e546_c3_comparecimento) e secoes_2026-t1.parquet (e6257_aptos, e6259_aptos, e6257_c1_comparecimento, e6259_c3_comparecimento), uma linha por seção, chave uf/municipality/zone/section sem duplicata; exterior fora (sem eleição estadual). BWEB: research/bu/<pleito>/<UF>_PRESIDENTE.parquet e <UF>_GOVERNADOR.parquet, max de QT_APTOS e QT_COMPARECIMENTO por (CD_MUNICIPIO, NR_ZONA, NR_SECAO), junção completa pela chave (2014-t1 e 2018-t1 nas 11 UFs; 2022-t1 em MA, SP e RJ). Município: soma de aptos da eleição estadual por município; nome e capital pelo NM_MUNICIPIO do BWEB de presidente de 2022-t1."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "a diferença viria da junção entre dois arquivos (BWEB de presidente × BWEB de governador)",
+   "teste": "mesma conta dentro de um único arquivo assinado: aptos por eleição no BU da seção",
+   "resultado": "mesmos números: MA 189 e 171; SP 7.043 (BWEB 7.044) e 4.720; RJ 2.855 e 2.829; o BU traz os dois totais de aptos na mesma seção"
+  },
+  {
+   "hipotese": "seções agregadas, duplicadas ou de outro turno",
+   "teste": "unicidade da chave e QT_APTOS constante dentro da seção em cada arquivo",
+   "resultado": "471.908 e 499.176 chaves distintas no BU; no BWEB de MA, SP e RJ nenhuma seção com QT_APTOS variando entre linhas"
+  },
+  {
+   "hipotese": "haveria seções com sinal contrário ou com comparecimento incoerente",
+   "teste": "contagem de aptos de presidente menor que o estadual; diferença de comparecimento fora de [0, diferença de aptos]; comparecimento diferente com aptos iguais",
+   "resultado": "0, 0 e 0 em 2022-t1 e 2026-t1 (27 UFs). No BWEB de 2018-t1 (11 UFs) há 1 seção com aptos iguais e comparecimento diferente: MA, Vargem Grande, zona 50, seção 36 (aptos 318; comparecimento 249 para presidente e 250 para governador)"
+  },
+  {
+   "hipotese": "o MA de 2018-t1 teria 66 seções com aptos de presidente maior",
+   "teste": "contagem direta de QT_APTOS presidente > governador",
+   "resultado": "65; a 66ª do registro é a seção de Vargem Grande acima, que difere só no comparecimento e tem sinal contrário (governador 1 a mais)"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "eleitor em trânsito vindo de outra UF, habilitado na seção só para presidente",
+   "previsao": "(a) a diferença só existe a partir do pleito em que o eleitor em trânsito passou a votar em seção comum; antes, seções próprias só de presidente; (b) concentração em capitais e cidades grandes, com diferença em todas elas; (c) sinal único; (d) comparecimento desses eleitores acima do geral",
+   "o_que_os_dados_mostram": "(a) 2014-t1, 11 UFs: 0 diferenças em 334.752 seções comuns e 162 seções só de presidente (64.325 aptos, 57.134 comparecimentos), em 69 municípios; nas três UFs em que listei os municípios são só cidades grandes (SP: 55 seções em 26 municípios, da capital a Itaquaquecetuba; RJ: 17 em 9; MA: 2 em São Luís); 2018-t1: nenhuma seção só de presidente e 3.810 seções comuns com diferença (38.393 aptos). (b) 2022-t1: capitais 102.884 de 201.149 (51,1%); municípios com 100 mil aptos ou mais 196.919 (97,9%), e os 214 têm diferença; 2026-t1: 100.684 (55,1%), 179.266 (98,2%), 221 de 221. (c) 0 seções com sinal contrário. (d) 182.760 de 201.149 (90,9%) contra 123.192.338 de 155.552.723 (79,2%) em 2022-t1; 165.584 de 182.612 (90,7%) contra 79,1% em 2026-t1. O fechamento C3-A06 já tinha lido nos logs que esses eleitores registram um único voto, para presidente",
+   "sustenta": true
+  },
+  {
+   "hipotese": "outras transferências temporárias de eleitor de outra UF (fora da regra de cidades grandes)",
+   "previsao": "diferenças pequenas e espalhadas em municípios menores",
+   "o_que_os_dados_mostram": "2022-t1: 4.230 aptos (2,1%) em 1.367 municípios com menos de 100 mil aptos que não são capital; 2026-t1: 3.346 (1,8%) em 1.432. Os maiores casos de 2022-t1 são Parintins (133), Guaratinguetá (114), Três Corações (71) e Tabatinga (52). Compatível; a categoria do eleitor não está nos dados",
+   "sustenta": true
+  },
+  {
+   "hipotese": "erro de cadastro ou de totalização de aptos",
+   "previsao": "sinais nos dois sentidos, sem relação com o porte do município, presente também em 2014, comparecimento igual ao geral",
+   "o_que_os_dados_mostram": "nenhuma das quatro coisas",
+   "sustenta": false
+  }
+ ],
+ "controles": "MA por município: 2018-t1 São Luís 474, Imperatriz 169, Timon 33, São José de Ribamar 28 (704 de 761; 33 de 217 municípios com alguma diferença); 2022-t1 São Luís 1.544 (60,4%), Imperatriz 561, Timon 119, Caxias 115, São José de Ribamar 85 (2.424 de 2.557; 73 municípios); 2026-t1 São Luís 1.309 (57,8%), Imperatriz 478, Caxias 110, Timon 109, São José de Ribamar 104 (2.110 de 2.264; 82 municípios). SP 2022-t1: 45.165 aptos, capital 19.693 (43,6%), depois Campinas 2.573, Ribeirão Preto 1.337, São José dos Campos 1.312; 155 de 645 municípios; 2026-t1: 41.193, capital 46,0%. RJ 2022-t1: 17.230, capital 10.749 (62,4%), Niterói 1.138, Cabo Frio 826, Macaé 718; 42 de 92 municípios; 2026-t1: 15.131, capital 65,4%. Por mil aptos da eleição estadual, 2022-t1: MA 0,51, SP 1,30, RJ 1,35, DF 6,02, RR 3,39, SC 3,19. 2018-t1 (BWEB, 11 UFs): 3.810 seções, 38.393 aptos, 34.985 comparecimentos (91,1%). Ordem de grandeza interna: 64.325 aptos em seções só de presidente em 2014 (11 UFs), 38.393 em 2018, 143.237 em 2022 e 128.630 em 2026 nas mesmas 11 UFs.",
+ "materialidade": "Comparecimento só para presidente: 182.760 no país em 2022-t1 (128.256 nas 10 UFs do registro; MA 2.223) e 165.584 em 2026-t1 (MA 1.948). São votos válidos de eleitores habilitados para esse cargo e já estão nos totais de presidente; o efeito é no denominador por cargo (aptos de presidente maiores que os da eleição estadual em 0,13% em 2022-t1 e 0,12% em 2026-t1). Para ordem de grandeza, a diferença entre os números 13 e 22 no 1º turno é de 6.187.159 votos em 2022 e de 2.225.037 em 2026 (soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_<pleito>_<UF>.csv).",
+ "o_que_falta": "Total oficial do TSE de eleitores habilitados em trânsito por UF de destino e por pleito, separados entre mesma UF e outra UF, e a lista das demais transferências temporárias (para fechar o resíduo dos municípios menores); a regra de cada pleito sobre municípios habilitados a receber voto em trânsito.",
+ "nao_conferido": "Não comparei a soma por UF com o total oficial de eleitores em trânsito (sem arquivo local e sem rede); a ordem de grandeza foi conferida só internamente, contra as seções só de presidente de 2014. Não li a resolução de cada pleito; o corte de 100 mil aptos foi aplicado ao total de aptos da eleição estadual somado do BU, não ao eleitorado oficial do município. A categoria dos eleitores dos municípios menores (4.230 em 2022-t1) não está nos dados. Não refiz os 2º turnos nem 2026-t2. Não investiguei a seção de Vargem Grande (MA, 2018-t1) com comparecimento de governador 1 acima do de presidente. Não abri logs nesta rodada (a leitura de logs é do fechamento C3-A06). Para 2026-t1 não há BWEB de presidente no disco; a conta desse pleito é só pelo BU.",
+ "altera_publicado": false,
+ "errata": "No registro: MA 2018-t1 tem 65 seções com aptos de presidente maior que o de governador, não 66; a 66ª (Vargem Grande, zona 50, seção 36) tem aptos iguais (318) e comparecimento 249 para presidente e 250 para governador, e deve ser tratada à parte. O status passa de PLAUSIVEL-EXPLICAVEL para EXPLICADO, com o resíduo de 2,1% em municípios menores descrito como compatível com outras transferências temporárias, sem confirmação. O trecho 'inclui o caso MA 2022-t1, não testável' fica superado: o MA de 2022-t1 foi refeito pelo BU e pelo BWEB (189 seções, 2.557 aptos).",
+ "titulo_corrigido": "Aptos de presidente maior que o de governador na mesma seção desde 2018",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

@@ -1,0 +1,579 @@
+{
+ "camada": "C3",
+ "checagens": [
+  {
+   "id": "C3-01",
+   "status": "feita",
+   "resultado_resumo": "Linha do tempo por seção com carga, abertura, 1º voto, último voto, encerramento, emissão, assinatura e recebimento, e conferência da ordem carga < abertura ≤ 1º voto ≤ último voto ≤ encerramento ≤ emissão ≤ assinatura ≤ recebimento (recebimento convertido para a hora da urna com desloc_h). Cobertura: 11 UFs em 2022-T1/T2, 2024-T1/T2 e 2026-T1, e o país em 2026-T2. Seções com alguma violação: 54 em 2022-T1, 23 em 2022-T2, 39 em 2024-T1, 3 em 2024-T2, 9 em 2026-T1 e 4 em 2026-T2. Os tipos são: carga>abertura (92, todas em seções com troca ou contingência), assinatura>recebimento (30), abertura>1º voto (6, todas com troca), encerramento>emissão (1, o caso do relógio em 2009) e encerramento>recebimento (3, Jacareacanga-PA em 2026-T2). Também foi conferida a ordem só pelo BU no país: 2018-T1 33, 2018-T2 2, 2022-T1 61 e 2022-T2 19 seções com violação (carga>abertura, mais 7 emissão>recebimento e 1 caso de 2009 em 2022-T2). Duas linhas foram para a quarentena (emissão e assinatura em 2009, CE 15474/22/231). Na comparação com o resultado anterior, a nova execução deu os mesmos números (resumo, violações e distribuições idênticos byte a byte). Cada pleito roda em processo filho com menos de 500 MB.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_linha_do_tempo_<pleito>.parquet (+ .json, 6 pleitos)",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_violacoes_de_ordem.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_resumo_por_pleito.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_distribuicao_intervalos.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_bu_pais_violacoes.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_bu_pais_resumo_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/quarentena_C3-01.csv",
+    "F:/votos/research/varredura_forense/quarentena/rows-C3-01.json"
+   ],
+   "motivo": "Nas 11 UFs, os marcos do log vêm do leitor antigo (só o logd.dat externo; nas trocas, os horários são da última urna). Em 2026-T2 não há carga nem emissão (falta o BWEB), e a assinatura existe só para 28.823 urnas. Zerésima e ligamentos dependem da passada C3-04.",
+   "numeros_chave": "seções 366.736 / 366.736 / 376.598 / 77.186 / 384.987 / 499.178; comparáveis 366.736 / 365.395 / 376.598 / 77.186 / 384.987 / 497.897; com violação 54 / 23 / 39 / 3 / 9 / 4; violações em seções com troca 53 / 11 / 30 / 0 / 3 / 1"
+  },
+  {
+   "id": "C3-02",
+   "status": "feita",
+   "resultado_resumo": "Compara assinatura com emissão, encerramento e recebimento em 1.601.045 urnas assinadas (2022-T1/T2, 2024-T1/T2, 2026-T1 e a amostra de 28.823 urnas de 2026-T2). A assinatura veio antes da emissão em 0 urnas; antes do encerramento, em 1 (o caso de 2009). O recebimento veio antes da assinatura em 30 urnas: 2022-T1 1, 2022-T2 11, 2024-T1 9, 2024-T2 3, 2026-T1 6, 2026-T2 0. Mediana de assinatura − emissão: 2,42 / 1,70 / 0,95 / 0,67 / 1,20 min, e 3,10 min em 2026-T2 (lá a referência é o encerramento). Por geração: UE2009-2015 2,53 min, UE2020 0,93, UE2022 0,98. Em 80 combinações pleito × UF × geração (com ≥ 200 urnas), o p01 de recebimento − assinatura fica a ≥ 2 min do p01 da UF. O indicador é fraco: reflete a geografia da transmissão, não a deriva do relógio.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-02_por_pleito_geracao.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-02_por_pleito_uf_geracao.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-02_negativos.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-02_geracoes_com_desvio_na_uf.csv"
+   ],
+   "motivo": "Estende a C2-14. Em 2026-T2 não há DT_EMISSAO_BU, e só 28.823 urnas têm a assinatura verificada.",
+   "numeros_chave": "urnas 1.601.045; assinatura antes da referência 0; assinatura antes do encerramento 1; recebimento antes da assinatura 30 (−0,02 a −27,7 min)"
+  },
+  {
+   "id": "C3-07",
+   "status": "feita",
+   "resultado_resumo": "Mede os intervalos encerramento − último voto e 1º voto − abertura por seção. Gap > 120 min: 2022-T1 281 (0,077%), 2022-T2 213 (0,058%), 2024-T1 191, 2024-T2 30, 2026-T1 198 (0,051%), 2026-T2 4.139 (0,83%). O excesso de 2026-T2 está nos encerramentos às 19h ou depois: 3.560 de 6.342 seções, com gap mediano de 123 min. Nos encerramentos antes das 18h, a taxa de 2026-T2 nas 11 UFs (213 em 378.309 = 0,056%) é igual à de 2022-T2 (203 em 365.221 = 0,056%). Em 2026-T1 os encerramentos às 19h ou depois (6.457) têm gap mediano de 2,2 min (fila). Último voto depois do encerramento: 0 em todos os pleitos. 1º voto antes da abertura: 2 / 0 / 2 / 0 / 1 / 1, todos em seções com troca. 1º voto > 60 min após a abertura sem troca: 101 / 21 / 52 / 4 / 50 / 27; com troca o leitor antigo dá valores altos (artefato: horários da última urna). Ficaram listadas as 19 seções-pleito com reversão do relógio entre votos (5 / 2 / 4 / 1 / 7 / 0), todas sem troca e com 1 reversão cada.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_resumo_pleito_classe.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_resumo_pleito_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_resumo_por_hora_de_encerramento.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_faixas_gap.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_caudas.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_reversoes_relogio_listadas.csv"
+   ],
+   "motivo": "Nas 11 UFs o leitor é o antigo (nas seções com troca, horários da última urna); em 2026-T2, no país, o leitor é o aninhado.",
+   "numeros_chave": "gap>120: 281 / 213 / 191 / 30 / 198 / 4.139; p99 do gap 50,9 / 44,7 / 41,1 / 26,4 / 43,8 / 93,1 min; gap>300: 89 / 100 / 69 / 19 / 74 / 126"
+  },
+  {
+   "id": "C3-03",
+   "status": "feita",
+   "resultado_resumo": "Procura a mesma urna em mais de uma seção no mesmo pleito, em três fontes. CEFT (11 UFs, 2012–2026-T1): 34 urnas e 82 seções; 0 em 2020, 2024 e 2026-T1; máximo de 7 seções por urna (RS 2018-T2). Em todos os casos há uma seção de 'Urna Eletrônica' e as demais com origem 'C/Sistema de apuração', 'B/R (BU gerado por RED)' ou 'SA' (2012). BWEB (presidente no país 2014–2022 e prefeito 2012–2024): 75 urnas e 400 seções, com máximo de 31 seções (ZZ, 2018-T2). Nas urnas repetidas, no máximo uma seção tem abertura, com duas exceções: SP 71072/389 seções 524 e 529 (2022-T1, CEFT: RED em urna de contingência) e SE 31054/1 seções 167 e 242 (2018-T1, sem CEFT). Certificado da urna repetido: 3 casos (BA 34495/129 seções 46 e 143 e SP 71072/389 em 2022-T1; SP 71072/418 seções 261 e 466 em 2022-T2), todos com origem RED no CEFT. Comparecimento nas seções do BWEB envolvidas: 78.109.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_urna_repetida_ceft.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_urna_repetida_bweb.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_cert_repetido.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_casos_consolidados.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_resumo.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_ceft_resumo_pleito_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_bweb_resumo_pleito_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_origem_voto_ceft_por_pleito_uf.csv"
+   ],
+   "motivo": "Não há CEFT nem BWEB de 2026-T2. O layout do CEFT de 2012–2016 foi inferido (c18 = NR_URNA_EFETIVADA). O CEFT só cobre 11 UFs, então ZZ e as outras 16 UFs ficam sem a origem do voto.",
+   "numeros_chave": "CEFT, urnas repetidas: 2012-T1 1, 2012-T2 5, 2014-T1 3, 2014-T2 7, 2016-T1 2, 2016-T2 1, 2018-T1 4, 2018-T2 5, 2022-T1 4, 2022-T2 2; BWEB: 1 / 5 / 6 / 11 / 2 / 1 / 12 / 16 / 15 / 6; certificado repetido: 2022-T1 2, 2022-T2 1"
+  },
+  {
+   "id": "C3-06",
+   "status": "parcial",
+   "resultado_resumo": "Mínimo físico medido nos 7.203.241 atendimentos de 2026-T1 (25.812 seções dos grupos da cadência). Cabine (voto − habilitação): mínimo 3 s, p0,1 = 23 s (piso), p1 = 29 s, mediana 57 s. Habilitação (habilitação − identificação): p0,1 = 6 s. Por tipo de habilitação, o piso da cabine fica entre 22 e 24 s; por geração da urna, 26 s (UE2009-15), 22 s (UE2020) e 21 s (UE2022). Nenhum intervalo negativo, logo quarentena vazia. Seções com excesso de cabine abaixo do piso (binomial, BH a 5%): 247, somando 3.071 atendimentos abaixo do piso, mais 35 seções na habilitação. Fração máxima 36% (SC 81795/19/804, cabine mínima 5 s). Num prédio de SP (71072 zona 258), 6 seções ficam entre 21% e 23%, contra 3,6% nas vizinhas. O grupo G1 (destoantes) não está enriquecido: 5 de 664 contra 74 de 5.000 no aleatório G4. Brancos e nulos de presidente no 1º turno não explicam: 4,6% nas seções BH contra 5,2% nas demais, −0,04 pp em relação às vizinhas, Spearman 0,12.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_quantis.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_por_secao.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_secoes_acima_bh.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_por_grupo.csv"
+   ],
+   "motivo": "Os atendimentos só existem para 2026-T1, nas seções da cadência. País, 2022 e 2026-T2 dependem da passada C3-04/C3-05 (instante de cada voto).",
+   "numeros_chave": "piso da cabine 23 s; piso da habilitação 6 s; seções BH: cabine 247, habilitação 35; atendimentos abaixo do piso nas seções BH 3.071 de 84.317"
+  },
+  {
+   "id": "C3-09",
+   "status": "parcial",
+   "resultado_resumo": "Classifica ligamentos e reinícios nos 28.777 logs de contingência ou ambíguos já extraídos (2022-T1 8.064, 2022-T2 12.782, 2024-T1 4.659, 2024-T2 891, 2026-T1 2.381). 3.145 logs têm ligamento durante a votação sem padrão periódico (849 / 1.152 / 956 / 26 / 162), quase todos com contingência iniciada. Falha de contingência: 55 logs (53 em 2022-T2, 2 em 2026-T1). Em 2026-T1, 1.206 logs (50,6%) repetem 'Urna ligada' a cada 30 min (em :29:01/:59:01); em 2022 e 2024 são 0. Na amostra de 1.800 urnas da frequência de base, 'código de reinício conferido' aparece em 17,7% (2022-T1) e 25,3% (2022-T2) e em 0% em 2024 e 2026. A zerésima não foi detectada em nenhum log, o que indica que o padrão do extrator não casa. Cruzamento com o CEFT: 7.462 logs de 2022-T2 fora das trocas (efeito do pacote do 2º turno que contém o 1º).",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-09_ligamentos_por_log.parquet (+ .json)",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-09_resumo_por_pleito_raiz.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-09_ligamentos_durante_votacao.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-09_padrao_periodico_30min.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-09_logs_x_trocas_ceft.csv"
+   ],
+   "motivo": "Só há os logs de contingência ou ambíguos já extraídos e a amostra de 1.800. Sem o instante de cada voto, os 'votos entre reinícios' e a frequência de base nas urnas normais dependem da C3-04.",
+   "numeros_chave": "logs 28.777; com contingência iniciada 18.531; ligamento durante a votação (não periódico) 3.145; padrão periódico de 30 min 1.206 (só 2026-T1); falha de contingência 55"
+  },
+  {
+   "id": "C3-15",
+   "status": "feita",
+   "resultado_resumo": "Recebidos antes das 19h em 2026-T2: 1.696, sendo 775 do exterior (ZZ, sem fuso) e 921 no Brasil (bate com o cenário A): PA 349, PB 117, SC 116, RO 85, MG 81, MA 57 e outros. Recebidos antes do encerramento: 3 (Jacareacanga-PA 4200/102, de −0,8 a −0,1 min). Oito UFs têm o primeiro recebimento às 21h23 ou depois, hora de Brasília (AC, AM, DF, ES, MT, PR, RN, TO), com mínimo de encerramento → recebimento de 110 a 257 min. Em PR e RN, o hash_time vem antes do recebimento, em mediana 89 e 72 min; nas outras 12 UFs, entre 0,5 e 2,8 min. 149 seções têm hash_time anterior ao encerramento (PA 52, PE 97); 148 delas com status 'Recebida', hash_time entre 09h e 10h, em lotes sequenciais por zona, somando 33.464 válidos.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_recebimento_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_recebidos_antes_19h.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_antes_19h_por_uf_faixa.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_hash_time_x_recebimento_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_status_hash_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_hash_antes_do_encerramento.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_hash_time_excecoes.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_recebido_antes_do_encerramento.csv"
+   ],
+   "motivo": "Os carimbos são do sistema de resultados (recebimento e hash_time), não o DT_BU_RECEBIDO do BWEB. O significado de hash_time e aux_status não tem documentação oficial; os dados são uma captura num único momento.",
+   "numeros_chave": "antes das 19h: 921 no Brasil + 775 ZZ; antes do encerramento 3; hash_time antes do encerramento 149 (33.464 válidos); diferença mediana hash − recebimento: PR −89,3 e RN −72,2 min"
+  },
+  {
+   "id": "C3-08",
+   "status": "parcial",
+   "resultado_resumo": "Seções de 2026-T2 com mais de 120 min entre o último voto e o encerramento: 4.139. Por faixa de encerramento: 3.560 às 19h ou depois, 218 entre 18h e 19h, 361 antes das 18h. Por cenário, 557 são do B. A mediana é de 289 votos no log, 62 têm contingência e 3.723 estão nos grupos de log; nestes, 356 têm o evento 'cancelou o encerramento'. Encerramentos às 19h ou depois por UF: RJ 2.805, SP 1.571, BA 936, PE 657, PB 275, SE 51, outras ≤ 17. Controle pelo prédio (res_pp): diferença de −0,019 ± 0,035 pp em relação às vizinhas. Gap > 300 min: 126, em seções de cerca de 30 votos com último voto por volta das 9h; o padrão é estável (2022-T2: 100; 2022-T1: 89; 2026-T1: 74). 1º voto às 9h ou depois (hora local): 152 seções; 90 têm abertura do BU às 9h ou depois, e 35 não têm contingência nem abertura tardia. Para dossiê ficaram listadas 153 seções.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_resumo_por_faixa_gap.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_hora_encerramento_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_gap_longo_gt120.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_gap_longo_por_tamanho_cenario.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_primeiro_voto_apos_9h_local.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_caudas_para_dossie.csv"
+   ],
+   "motivo": "Feito só com os parquets existentes. A leitura dos logs das seções de cauda fora dos grupos (eventos entre o último voto e o encerramento) fica para a passada C3-04.",
+   "numeros_chave": "gap>120: 4.139 (3.560 com encerramento às 19h ou depois); gap>300: 126; 1º voto às 9h ou depois: 152"
+  },
+  {
+   "id": "C3-13",
+   "status": "parcial",
+   "resultado_resumo": "Controle de 2022 para as pausas medidas em bins de 15 min, na mesma régua nos dois anos. Grupo 'modelo': em 2026-T2 (771 seções) há +0,52 bin vazio em média contra as vizinhas, e 2,2% têm pausa ≥ 60 min (vizinhas 0,17%; contingência 19,7%). Em 2022-T2 (2.155 seções, grupo reconstruído com |z| > 4, z_m2, d2_m3 e iso_m3) há +0,22 bin e 0,88% (vizinhas 0,23%; contingência 29,8%). A direção é a mesma nos dois anos. Grupo 'tarde': 2026-T2 (6.319 seções) −0,09 bin; 2022-T2 (101 seções) +1,08 bin, com 67% de contingência.",
+   "arquivos": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-13_pausas_bins_grupos_2022_x_2026.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-13_pausas_bins_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-13_pausas_bins_grupos_2022-t2.parquet (+ .json)",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-13_pausas_bins_grupos_2026-t2.parquet (+ .json)"
+   ],
+   "motivo": "O controle de 2022 cobre só as pausas nos bins de 15 min. Ritmo (LLR), eventos e alertas de 2022 exigem reler cerca de 15 a 20 mil logs 7z (passada). Os grupos de 2022 são uma reconstrução e não a mesma lista de logs_secoes.",
+   "numeros_chave": "pausas médias em relação às vizinhas: 2026 modelo +0,52, 2022 modelo +0,22; pausa ≥ 60 min: 2,2% contra 0,88%"
+  },
+  {
+   "id": "C3-04",
+   "status": "nao_feita",
+   "resultado_resumo": "Depende da passada pesada nos logs.",
+   "arquivos": [],
+   "motivo": "Depende da passada pesada: extrair por log (2026-T2, 2022-T2, depois os 1ºs turnos e 2024) carga, zerésima (texto real da mensagem), 'Urna ligada em <data> às <hora>' com o instante embutido, desligamentos, modo de votação, instante de cada voto, 'Encerrar votação', BU gerado e assinado, reversões em todas as linhas e apps, linhas de outro dia após a abertura, nº de dispositivos, linhas fora do nível INFO por app, reinícios e marcas de contingência. Saída: um parquet por seção e um de eventos raros, com o leitor aninhado."
+  },
+  {
+   "id": "C3-05",
+   "status": "nao_feita",
+   "resultado_resumo": "Depende da C3-04.",
+   "arquivos": [],
+   "motivo": "Depende da C3-04 (instantes de voto): intervalo mínimo, P5, mediana, CV, intervalos abaixo de 30 s e abaixo do piso físico (C3-06: 23 s de cabine), maior sequência rápida e LLR, por seção, em 2022 e 2026."
+  },
+  {
+   "id": "C3-10",
+   "status": "nao_feita",
+   "resultado_resumo": "Depende da C3-04.",
+   "arquivos": [],
+   "motivo": "Depende da C3-04: monotonicidade em todas as linhas de todos os apps, saltos maiores que 1 h, data diferente do dia após a abertura e dispositivos por log. As 19 seções com reversão já listadas na C3-07 entram primeiro."
+  },
+  {
+   "id": "C3-11",
+   "status": "nao_feita",
+   "resultado_resumo": "Exige decodificar BUs crus.",
+   "arquivos": [],
+   "motivo": "Exige decodificar o bu_raw das 13 UFs de 2026-T2 (research/bu_urna) na passada de BUs, aplicar o desloc_h de fechamento_2026t2 e repetir a ordem dos marcos e o intervalo urna → TSE."
+  },
+  {
+   "id": "C3-12",
+   "status": "nao_feita",
+   "resultado_resumo": "Exige ler o cabeçalho de cada logd.dat.",
+   "arquivos": [],
+   "motivo": "Exige ler o cabeçalho de cada logd.dat (modelo da urna); deve entrar na passada C3-04."
+  },
+  {
+   "id": "C3-14",
+   "status": "nao_feita",
+   "resultado_resumo": "Exige reprocessar operations.jsonl.",
+   "arquivos": [],
+   "motivo": "Exige reprocessar o operations.jsonl das 11 UFs com o leitor aninhado (cerca de 8 a 13 mil seções por pleito); fica para a passada."
+  },
+  {
+   "id": "C3-16",
+   "status": "nao_feita",
+   "resultado_resumo": "Depende da C3-04.",
+   "arquivos": [],
+   "motivo": "Depende da C3-04: linhas por nível (ALERTA/ERRO) e app, mensagens de erro durante a votação, frequência de base e CMH no prédio."
+  }
+ ],
+ "achados": [
+  {
+   "id_sugerido": "C3-A01",
+   "titulo": "Seções de 2026-T2 que encerraram às 19h ou depois (hora local) com longo intervalo sem votos antes do encerramento",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "BR (RJ 2.805, SP 1.571, BA 936, PE 657, PB 275, SE 51, demais ≤ 17)",
+   "escopo": "6.342 seções encerraram às 19h ou depois; 3.560 delas com mais de 120 min entre o último voto e o encerramento",
+   "tipo": "cronologia / processo da seção",
+   "efeito": "Gap > 120 min em 0,83% das seções de 2026-T2 (4.139), contra 0,058% em 2022-T2. Nas seções que encerraram às 19h ou depois, o gap mediano é de 123 min e há só 243 votos após as 17h. Em 2026-T1, os 6.457 encerramentos às 19h ou depois têm gap mediano de 2,2 min (fila). Com encerramento antes das 18h, a taxa é igual nos dois anos (0,056%).",
+   "efeito_num": 3560,
+   "materialidade_min": 0,
+   "materialidade_max": 984456,
+   "margem_referencia": "2026-T2 nacional: 13 − 22 = 4.401.534 votos (123.710.622 válidos); 2022-T2: 2.139.645",
+   "artefato_excluido": "O fuso foi conferido (encerramento em hora local da urna; o recebimento é convertido com desloc_h). O leitor aninhado é o mesmo nos dois anos para o 2026-T2. A comparação usa as mesmas 11 UFs. Os 243 votos após as 17h vêm do log aninhado (ultimo_voto_2026t2).",
+   "controles": "2022-T2: só 6 seções encerraram às 19h ou depois nas 11 UFs. 2026-T1: encerrar às 19h ou depois coincide com fila (gap mediano 2,2 min). Prédio: o res_pp das 4.139 seções difere das vizinhas em −0,019 ± 0,035 pp.",
+   "hipoteses": [
+    "orientação de TRE ou de mesários para manter a urna aberta até 19h no 2º turno, concentrada em RJ, SP, BA, PE e PB",
+    "mesário cancelou o encerramento e esperou (356 seções dos grupos registram 'cancelou o encerramento')",
+    "comportamento ligado à retenção da transmissão até 19h (cenário C de fechamento_2026t2)"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Orientações e atas dos TREs de RJ, SP, BA, PE e PB sobre o horário de encerramento no 2º turno de 2026; registros de ocorrência das seções",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_resumo_por_hora_de_encerramento.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_hora_encerramento_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_gap_longo_gt120.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_resumo_por_faixa_gap.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C3-A02",
+   "titulo": "Recebimento do TSE registrado antes da assinatura do BU, concentrado em poucos municípios e zonas que se repetem entre pleitos",
+   "pleito": "2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1",
+   "cargo": "presidente/prefeito",
+   "uf": "PR, PA, MG, MA, PE, BA, SP, RS",
+   "escopo": "30 seções (2022-T1 1, 2022-T2 11, 2024-T1 9, 2024-T2 3, 2026-T1 6); 0 nas 28.823 urnas assinadas de 2026-T2",
+   "tipo": "carimbos de tempo (relógio da urna × servidor)",
+   "efeito": "O recebimento vem de 0,02 a 27,7 min antes da assinatura (mediana de cerca de 0,9 min); maior caso em RS 88994/131/8 em 2026-T1 (−27,7 min). Os casos se repetem por município e zona: Curitiba-PR (75353) tem 7 casos em 3 pleitos; PA 4235/35/38 aparece em 2022-T2 e em 2024-T1 com urnas diferentes (1326297 e 2437145); PA 4391 e PA 5274 têm 3 casos cada em 2024-T1; PR 75850 e PA 4057 têm 2 cada.",
+   "efeito_num": 30,
+   "materialidade_min": 0,
+   "materialidade_max": 6313,
+   "margem_referencia": "2026-T1 e 2022-T2: 2.139.645 votos (presidente 2022-T2)",
+   "artefato_excluido": "Formatos de data conferidos (AAAAMMDDTHHMMSS e DD/MM/AAAA). Fuso: todos os casos estão em UFs com desloc_h = 0. A assinatura nunca vem antes da emissão (0 em 1.601.045 urnas). O vínculo foi feito pelo nome do pacote.",
+   "controles": "Taxa por pleito estável (≤ 11 por pleito em cerca de 370 mil urnas); 2026-T2 (amostra) 0. A repetição no mesmo município e zona com urnas diferentes aponta para o carimbo de recebimento, não para uma urna específica.",
+   "hipoteses": [
+    "relógio das urnas adiantado em relação ao servidor",
+    "carimbo DT_BU_RECEBIDO tomado de um equipamento ou ponto de transmissão com relógio próprio",
+    "processamento em lote no servidor"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Definição oficial e fonte do DT_BU_RECEBIDO; horário dos pontos de transmissão (JE-Connect) desses municípios; logs das 30 urnas (passada C3-04)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-02_negativos.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_violacoes_de_ordem.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_bu_pais_violacoes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A03",
+   "titulo": "Relógio da urna em 01/01/2009 na emissão e na assinatura do BU (CE, São Benedito, 2022-T2)",
+   "pleito": "2022-t2",
+   "cargo": "presidente",
+   "uf": "CE",
+   "escopo": "1 seção (15474/22/231, urna 1028264)",
+   "tipo": "carimbos de tempo / reinício do relógio",
+   "efeito": "Abertura 30/10/2022 08:00:01 e encerramento 17:00:41 normais. Emissão em 2009-01-01 00:16:19 e assinatura em 00:18:19 (−7,27 milhões de min em relação ao encerramento). Recebimento às 18:56:23.",
+   "efeito_num": 1,
+   "materialidade_min": 0,
+   "materialidade_max": 255,
+   "margem_referencia": "2022-T2 nacional: 2.139.645 votos",
+   "artefato_excluido": "Valores originais preservados na quarentena (rows-C3-01.json). O mesmo valor aparece no BWEB (DT_EMISSAO_BU) e na assinatura (assinado_em), logo não é erro do parser.",
+   "controles": "Único caso em 1.601.045 urnas assinadas (2022 a 2026-T1) e no BWEB do país em 2018 e 2022",
+   "hipoteses": [
+    "relógio da urna voltou à data padrão após um reinício ou falha de bateria entre o encerramento e a emissão",
+    "troca de urna depois do encerramento"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Log da urna (passada C3-04: reinícios e linhas de outro dia) e ata da seção",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/quarentena_C3-01.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_violacoes_de_ordem.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-02_negativos.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C3-A04",
+   "titulo": "Carga da urna depois da abertura da seção (urna de contingência ou RED carregada no dia, às vezes após o encerramento)",
+   "pleito": "2018-t1, 2018-t2, 2022-t1, 2022-t2, 2024-t1, 2026-t1",
+   "cargo": "presidente/prefeito",
+   "uf": "11 UFs (indicadores) e país (BWEB 2018/2022)",
+   "escopo": "11 UFs: 51 / 11 / 28 / 0 / 2 seções (2022-T1, 2022-T2, 2024-T1, 2024-T2, 2026-T1). País: 33 (2018-T1), 2 (2018-T2), 61 (2022-T1), 11 (2022-T2).",
+   "tipo": "cronologia / troca de urna",
+   "efeito": "Carga de 5 a 596 min depois da abertura. Os casos mais tardios: carga às 17:36 (RJ 58203/184/149, 2022-T2, encerramento 17:59) e às 17:56 (PR 79790/124/104, 2024-T1, encerramento 20:25).",
+   "efeito_num": 92,
+   "materialidade_min": 0,
+   "materialidade_max": 22784,
+   "margem_referencia": "2022-T2: 2.139.645; 2026-T1 nas 11 UFs: ver base_2026",
+   "artefato_excluido": "Todos os 92 casos das 11 UFs estão em seções com troca ou contingência (swap, contingency ou identidade pelo nome do arquivo). Data e hora conferidas no BWEB.",
+   "controles": "Presente em todos os pleitos com campo de carga; 2026-T1 tem só 2 casos",
+   "hipoteses": [
+    "urna de contingência carregada no dia",
+    "BU gerado por RED em urna carregada depois do encerramento"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "CEFT das 16 UFs fora do conjunto (para os casos do BWEB no país) e CEFT de 2026-T2",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_violacoes_de_ordem.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_bu_pais_violacoes.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-01_resumo_por_pleito.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A05",
+   "titulo": "Mesma urna (número ou certificado) em mais de uma seção no mesmo pleito",
+   "pleito": "2012-t1 a 2022-t2",
+   "cargo": "presidente/prefeito",
+   "uf": "várias; ZZ (exterior) concentra as urnas com mais seções",
+   "escopo": "BWEB: 75 urnas e 400 seções; CEFT (11 UFs): 34 urnas e 82 seções; certificado repetido: 3",
+   "tipo": "identidade da urna / processo",
+   "efeito": "Até 31 seções por urna (ZZ, 2018-T2). Nas urnas repetidas, só uma seção tem abertura; as outras não têm abertura nem encerramento. Exceções com abertura em duas seções: SP 71072/389 seções 524 e 529 (2022-T1) e SE 31054/1 seções 167 e 242 (2018-T1, aberturas às 08:00:00, encerramentos às 19:29 e 20:16).",
+   "efeito_num": 400,
+   "materialidade_min": 0,
+   "materialidade_max": 78109,
+   "margem_referencia": "2022-T1/T2 e 2018: margens nacionais (2022-T2: 2.139.645)",
+   "artefato_excluido": "Seção contada uma vez (DISTINCT por seção e urna; o BWEB tem uma linha por votável). Valores −1, 0 e #NULO# foram ignorados. As três fontes foram confrontadas entre si.",
+   "controles": "No CEFT, 100% dos casos têm origem 'Sistema de apuração', 'BU gerado por RED' ou 'SA' (2012) nas seções sem urna própria; 0 casos em 2020, 2024 e 2026-T1. Os 3 certificados repetidos têm origem RED no CEFT.",
+   "hipoteses": [
+    "digitação no sistema de apuração (votação em cédula, exterior)",
+    "RED (recuperação de dados) em urna de contingência ou de outra seção"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "CEFT de SE 2018 e de ZZ (origem do voto); CEFT de 2026-T2",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_urna_repetida_bweb.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_urna_repetida_ceft.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_cert_repetido.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-03_casos_consolidados.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A06",
+   "titulo": "Seções com excesso de votos com tempo de cabine abaixo do piso empírico (23 s) em 2026-T1",
+   "pleito": "2026-t1",
+   "cargo": "todos os cargos do 1º turno (atendimento)",
+   "uf": "RJ 59, BA 59, SP 54, CE 28, MG 22 e outras",
+   "escopo": "247 seções (BH a 5%, cabine) + 35 (habilitação) de 25.812 seções da cadência",
+   "tipo": "processo / mínimo físico",
+   "efeito": "3.071 atendimentos abaixo de 23 s nas 247 seções (o esperado é cerca de 0,1%). Fração mediana 2,5%, máxima 36% (SC 81795/19/804, mínimo 5 s). O prédio SP 71072 zona 258 tem 6 seções entre 21% e 23%, contra 3,6% nas vizinhas.",
+   "efeito_num": 3071,
+   "materialidade_min": 0,
+   "materialidade_max": 3071,
+   "margem_referencia": "2026-T1 presidente (sem margem por seção; para referência, a margem de 2026-T2 é 4.401.534)",
+   "artefato_excluido": "Nenhum intervalo negativo (quarentena vazia). Tempos inteiros em segundos. O piso foi calculado por tipo de habilitação e por geração (21 a 26 s). As seções destoantes (G1) não estão enriquecidas (5 de 664 contra 74 de 5.000 no G4 aleatório).",
+   "controles": "Vizinhas do prédio (dif_vs_vizinhas em C3-06_por_secao.csv). Brancos e nulos de presidente no 1º turno não explicam (BH 4,6% contra 5,2%; −0,04 pp em relação às vizinhas). Não há controle de 2022 (os atendimentos de 2022 não foram extraídos).",
+   "hipoteses": [
+    "eleitores que votam rápido em todos os cargos (voto em legenda, branco ou nulo nos outros cargos)",
+    "voto encerrado pelo mesário com o eleitor ausente da cabine ou desistência (registrado como computado)",
+    "forma de registro do log em algum modelo ou prédio"
+   ],
+   "status_sugerido": "INEXPLICADO",
+   "dados_externos": "Atendimentos de 2022 e de 2026-T2 (passada C3-04/C3-05); documentação das mensagens 'Eleitor foi habilitado' e 'voto computado' em caso de desistência; atas dos prédios listados",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_secoes_acima_bh.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_por_secao.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_quantis.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-06_por_grupo.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C3-A07",
+   "titulo": "hash_time do sistema de resultados anterior ao encerramento em 149 seções do PA e do PE (status 'Recebida')",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "PA, PE",
+   "escopo": "149 seções em 7 zonas: PA 4618/26 (47), 4774/105 (4), 4057/16 (1); PE 23850/76 (28), 25798/76 (19), 25950/89 (35), 26050/36 (15)",
+   "tipo": "carimbos do servidor",
+   "efeito": "hash_time entre 09h e 10h, de 407 a 763 min antes do recebimento, em lotes de segundos consecutivos por zona. 148 delas com aux_status/hash_status 'Recebida/Recebido', não 'Totalizada'. Nas outras 13.292 seções 'Recebida' de SP e demais UFs, o hash_time é igual ao recebimento.",
+   "efeito_num": 149,
+   "materialidade_min": 0,
+   "materialidade_max": 33464,
+   "margem_referencia": "2026-T2 nacional: 4.401.534 votos",
+   "artefato_excluido": "hash_time e recebimento na mesma data (25/10/2026). Encerramento em hora local com desloc_h = 0 nas duas UFs.",
+   "controles": "Nas outras 12 UFs do sistema de resultados não há hash_time antes do encerramento. Não há controle de 2022 (o sistema de resultados de 2022 não está em disco).",
+   "hipoteses": [
+    "hash_time de outro evento (arquivo enviado de manhã, teste ou reenvio) registrado no lugar do BU",
+    "captura feita antes da totalização dessas seções",
+    "carimbo administrativo em lote por zona"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Documentação dos campos hash_time e aux_status (arquivos -cs.json do sistema de resultados); nova captura do sistema de resultados; BWEB de 2026-T2 com DT_BU_RECEBIDO; conferência na C4 de que essas seções entraram nos totais",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_hash_antes_do_encerramento.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_status_hash_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_hash_time_x_recebimento_uf.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C3-A08",
+   "titulo": "Carimbo de recebimento de 2026-T2 com chegada tardia em 8 UFs e hash_time muito anterior em PR e RN; 921 BUs recebidos antes das 19h no Brasil",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "AC, AM, DF, ES, MT, PR, RN, TO (tardio); PA, PB, SC, RO, MG, MA (antes das 19h)",
+   "escopo": "8 UFs com primeiro recebimento às 21h23 ou depois; 921 BUs antes das 19h (mais 775 do exterior); 3 antes do encerramento (Jacareacanga-PA)",
+   "tipo": "carimbos do servidor",
+   "efeito": "Mínimo de encerramento → recebimento de 110 a 257 min nessas 8 UFs, contra 0,6 a 6,6 min nas demais. Em PR e RN, o hash_time precede o recebimento em mediana 89 e 72 min (−0,5 a −2,8 min nas outras 12 UFs). Jacareacanga: recebido de 0,1 a 0,8 min antes do encerramento.",
+   "efeito_num": 921,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "2026-T2 nacional: 4.401.534 votos",
+   "artefato_excluido": "ZZ separado (sem fuso, recebimento antes das 19h em hora de Brasília). Para essas UFs, recebimento como medida de chegada não é comparável.",
+   "controles": "As outras 18 UFs têm o primeiro recebimento entre 16:59 e 19:34",
+   "hipoteses": [
+    "carimbo de publicação ou totalização, não de chegada, nessas UFs",
+    "retenção da divulgação até depois das 21h",
+    "relógio de 1 a 2 min adiantado nas urnas de Jacareacanga"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "BWEB 2026-T2 (DT_BU_RECEBIDO) e documentação do sistema de resultados",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_recebimento_por_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_hash_time_x_recebimento_uf.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_recebido_antes_do_encerramento.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-15_recebidos_antes_19h.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A09",
+   "titulo": "Reversão do relógio entre votos em 19 seções-pleito (11 UFs), todas sem troca de urna",
+   "pleito": "2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1",
+   "cargo": "presidente/prefeito",
+   "uf": "SP (11, sendo 6 em SP capital 71072), PA (3), RJ (2), BA (1), MA (1)",
+   "escopo": "19 seções (5 / 2 / 4 / 1 / 7), 1 reversão cada",
+   "tipo": "monotonicidade do log",
+   "efeito": "1 retrocesso do relógio entre votos por seção; nenhuma reversão medida em 2026-T2 (o leitor aninhado não mede reversão)",
+   "efeito_num": 19,
+   "materialidade_min": 0,
+   "materialidade_max": 5176,
+   "margem_referencia": "2022-T2: 2.139.645",
+   "artefato_excluido": "Só seções sem troca ou contingência; vote_events = attendance em todas (log = BU)",
+   "controles": "Taxa semelhante em todos os pleitos (cerca de 1 a 2 por 100 mil seções)",
+   "hipoteses": [
+    "ajuste do relógio durante a votação",
+    "mudança de horário ou sincronização",
+    "linhas de outro app intercaladas"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Releitura dos 19 logs na passada C3-04/C3-10 (todas as linhas, todos os apps)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_reversoes_relogio_listadas.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A10",
+   "titulo": "Primeiro voto às 9h ou depois (hora local) em 2026-T2 sem contingência nem abertura tardia",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "BA 25, RJ 22, MG 20, PE 15, PA 12, PR 10, SP 10 (total de 152)",
+   "escopo": "152 seções; 90 com abertura do BU às 9h ou depois, 27 com contingência e abertura antes das 9h, 35 sem nenhuma das duas",
+   "tipo": "cronologia",
+   "efeito": "1º voto mais de 60 min após a abertura sem troca: 27 em 491.802 (0,0055%) em 2026-T2, contra 21 em 352.553 (0,006%) em 2022-T2",
+   "efeito_num": 35,
+   "materialidade_min": 0,
+   "materialidade_max": 32682,
+   "margem_referencia": "2026-T2 nacional: 4.401.534 votos",
+   "artefato_excluido": "Fuso conferido (hora local = Brasília − desloc_h); o leitor aninhado inclui os logs de urnas anteriores",
+   "controles": "A taxa sem troca é igual à de 2022-T2, 2024 e 2026-T1 (C3-07_resumo_pleito_classe.csv)",
+   "hipoteses": [
+    "abertura atrasada não refletida no carimbo",
+    "seção sem eleitores pela manhã (especial ou pequena)",
+    "urna substituta com log incompleto"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Atas das seções; passada C3-04 (zerésima e ligamentos)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_primeiro_voto_apos_9h_local.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_resumo_pleito_classe.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A11",
+   "titulo": "Mudança no formato dos logs: 'Urna ligada' periódica a cada 30 min só em 2026, e 'código de reinício conferido' ausente desde 2024",
+   "pleito": "2026-t1 (periódica); 2024 e 2026 (ausência da mensagem de reinício)",
+   "cargo": "n/a",
+   "uf": "11 UFs",
+   "escopo": "1.206 de 2.381 logs de contingência de 2026-T1 (50,6%) contra 0 em 2022 e 2024; mensagem de reinício em 17,7% / 25,3% das 300 urnas da amostra de 2022 e em 0% em 2024 e 2026",
+   "tipo": "formato / versão do software",
+   "efeito": "Conta de ligamentos inflada em 2026 se a mensagem periódica não for separada; o indicador de reinício da amostra não é comparável entre os anos",
+   "efeito_num": 1206,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "n/a",
+   "artefato_excluido": "Padrão periódico detectado (≥ 3 intervalos múltiplos de 30 min ± 5 s e ≥ 50% dos intervalos) e separado do ligamento real",
+   "controles": "2022-T1/T2 e 2024-T1/T2 sem o padrão",
+   "hipoteses": [
+    "mudança de versão do software da urna (mensagem de monitoramento de energia)",
+    "renomeação da mensagem de reinício"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "Documentação das mensagens do log por versão (Teste Público de Segurança / especificação do LOGD)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-09_padrao_periodico_30min.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-09_resumo_por_pleito_raiz.csv",
+    "F:/votos/relatorios/logs_exemplo/verificacao_frequencia_base.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A12",
+   "titulo": "Pausas longas nos bins de 15 min nas seções do grupo 'modelo': maiores em 2026-T2 que em 2022-T2, mesma direção",
+   "pleito": "2026-t2 (controle 2022-t2)",
+   "cargo": "presidente",
+   "uf": "BR (grupos de anomalias_2t)",
+   "escopo": "771 seções (2026) e 2.155 (2022, grupo reconstruído); vizinhas 7.679 e 13.302",
+   "tipo": "ritmo / pausas",
+   "efeito": "Bins vazios entre o primeiro e o último voto: +0,52 em relação às vizinhas em 2026 e +0,22 em 2022. Pausa ≥ 60 min: 2,2% em 2026 (vizinhas 0,17%) e 0,88% em 2022 (vizinhas 0,23%).",
+   "efeito_num": 0.52,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "n/a (não há efeito sobre o resultado; res_pp ≈ vizinhas na base de anomalias)",
+   "artefato_excluido": "Mesma régua (bins de 15 min, hora local) nos dois anos",
+   "controles": "2022-T2 com a mesma especificação; vizinhas do prédio. Contingência no grupo: 19,7% (2026) e 29,8% (2022).",
+   "hipoteses": [
+    "troca de urna ou contingência (pausa durante a substituição)",
+    "seções com fila irregular"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Passada C3-04 para 2022 (ritmo LLR, eventos e alertas)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-13_pausas_bins_grupos_2022_x_2026.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C3-A13",
+   "titulo": "Seções minúsculas abertas o dia todo após votar cedo (gap > 300 min): estável entre pleitos",
+   "pleito": "2026-t2 (controles 2022-T1/T2, 2024, 2026-T1)",
+   "cargo": "presidente",
+   "uf": "BR",
+   "escopo": "126 (2026-T2), 100 (2022-T2), 89 (2022-T1), 69 (2024-T1), 19 (2024-T2), 74 (2026-T1)",
+   "tipo": "cronologia",
+   "efeito": "Último voto por volta das 9h ou 10h e encerramento por volta das 17h; mediana de cerca de 23 a 35 votos por seção; máximo de 540,6 min (RS 89010/108/442, 18 votos)",
+   "efeito_num": 126,
+   "materialidade_min": 0,
+   "materialidade_max": 4984,
+   "margem_referencia": "2026-T2 nacional: 4.401.534",
+   "artefato_excluido": "Leitor aninhado em 2026-T2; nas 11 UFs, só seções sem troca dominam",
+   "controles": "Mesma ordem de grandeza em todos os pleitos",
+   "hipoteses": [
+    "seções especiais ou pequenas (comparecimento concentrado pela manhã)"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "Cadastro de seções especiais (TSE)",
+   "fonte": [
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-08_caudas_para_dossie.csv",
+    "F:/votos/relatorios/verificacoes/varredura_forense/C3/C3-07_caudas.csv"
+   ],
+   "prioridade": 3
+  }
+ ],
+ "scripts": [
+  "F:/votos/scripts/varredura_forense_c3.py"
+ ],
+ "testes": [
+  "F:/votos/tests_report/test_varredura_forense_c3.py"
+ ],
+ "testes_passaram": true,
+ "ruff_ok": true,
+ "notas": "Nova tentativa. A rodada anterior tinha completado só a C3-01; agora todas as checagens leves rodaram com dados reais. A C3-01 foi refeita e deu números idênticos (resumo, violações e distribuições conferidos byte a byte).\n\nMemória: com a medição de pico, várias checagens passavam de 500 MB (C3-02 1.011, C3-03 718, C3-06 888, C3-08 601, C3-13 701, C3-01 até 880). O script foi reescrito para que cada processo fique abaixo de 500 MB. O que mudou:\n- DuckDB com limite de memória e leitura de um arquivo por vez na C3-03.\n- Arrays pré-alocados e agregação por blocos contíguos de seção na C3-06.\n- Leitura em lotes dos bins (C3-13) e da coluna 'eventos' (C3-08).\n- ultimo_voto_por_secao.csv, os indicadores e a integridade passaram a ser lidos via DuckDB.\n- ordem_marcos usa numpy e textos 'str' do arrow.\n- O parquet é gravado em blocos.\n- Cada pleito da C3-01 roda em processo filho, e main() roda cada checagem em processo filho, sempre em série.\nPicos finais medidos: de 197 a 483 MB por processo.\n\nTestes: 16 passam (4 novos: excesso_por_sid, faixa_encerramento, _sql_repetidas com parquet temporário, ler_ultimo_voto/_indicadores com monkeypatch). Ruff: OK.\n\nNenhum script, dado ou relatório existente foi alterado; só os dois arquivos da C3 (não versionados) e as saídas em C3/ e na quarentena. Nada foi commitado.\n\nOs arquivos quarentena_C3-04_*.csv e rows-logs-C3-04_*.json em C3/ e na quarentena não são desta checagem (vêm de outro agente ou passada).\n\nRessalvas: as conclusões são descritivas e não indicam irregularidade. As 11 UFs usam o leitor antigo. O grupo de 2022 da C3-13 é uma reconstrução. A C3-06 não tem controle de 2022.",
+ "pendencias_para_passadas": [
+  "C3-04 (passada de logs; 2026-T2, 2022-T2, depois os 1ºs turnos e 2024, com o leitor aninhado): o instante de cada voto ('O voto do eleitor foi computado'), instantes de habilitação e identificação (atendimentos para o país e para 2022), 'Urna ligada em <data> às <hora>' com o instante embutido (para separar a mensagem periódica de 30 min de 2026 do ligamento real), desligamentos, texto real da zerésima (o extrator atual não detecta nenhuma), modo de votação, 'Encerrar votação' e cancelamentos, BU gerado e assinado, reversões em todas as linhas e apps, linhas de outro dia após a abertura, nº de dispositivos e linhas por nível e app",
+  "Prioridade de leitura na C3-04: as 30 urnas com recebimento antes da assinatura, o caso de 2009 (CE 15474/22/231, 2022-T2), as 19 seções com reversão do relógio, as 153 caudas de C3-08_caudas_para_dossie.csv (gap > 300 e 1º voto às 10h ou depois), as 35 seções com 1º voto às 9h ou depois sem contingência nem abertura tardia e as 247 seções com cabine abaixo do piso (C3-06)",
+  "C3-05: a partir dos instantes da C3-04, intervalos entre votos por seção (mínimo, P5, CV, intervalos abaixo de 30 s e abaixo do piso de 23 s, maior sequência rápida, LLR), em 2022 e 2026, com as vizinhas do prédio",
+  "C3-10: monotonicidade completa, saltos maiores que 1 h e data diferente do dia, por log",
+  "C3-11 (passada de BUs): decodificar o bu_raw das 13 UFs de 2026-T2 para ter emissão, carga e urna, e repetir a C3-01/C3-02 no país",
+  "C3-12: modelo da urna pelo cabeçalho do logd.dat, dentro da passada C3-04",
+  "C3-13 completo: reler cerca de 15 a 20 mil logs 7z de 2022-T2 dos grupos e das vizinhas (ritmo LLR, eventos, alertas)",
+  "C3-14: reprocessar o operations.jsonl das 11 UFs com o leitor aninhado",
+  "C3-16: linhas ALERTA/ERRO por app durante a votação, frequência de base e CMH no prédio",
+  "Integridade 2026-T2: verificar as cerca de 470 mil assinaturas restantes (marco 'assinatura' e geração por seção)"
+ ]
+}

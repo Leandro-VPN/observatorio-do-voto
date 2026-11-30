@@ -1,0 +1,49 @@
+{
+ "id_sugerido": "C2-01-E",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "O pacote de log de SP 64777/395/298 está no disco (192.093 bytes, gravado em 08/11/2026 no re-download). Abri: um logd.dat da urna 01811067, seção 0298, 10.736 linhas, com 268 linhas 'computado' e 268 'Voto confirmado' em 25/10; o BU tem comparecimento 268 e número interno de urna 1811067. O SHA-512 do pacote (d4a8261810c7e0ea…) é o da entrada '-log.jez' do manifesto assinado por ueao01811067 em 20261025T170810, e o do BU bruto (b3a9e2be3bc952f7…) também confere. A hipótese de republicação faz uma previsão que o inventário local confirma: em relatorios/disco/inventario_zips_pais.csv o zip de SP é o único dos 28 de 2026-t2 com data de publicação 03/11/2026 19:48:26 GMT (os outros 27 são de 26/10/2026) e tem 103.656 logs para 103.656 BUs; o inventário de 28/10 registrava um log a menos no país (499.177). A ausência anterior não pode ser reexaminada, porque o disco daquela rodada se perdeu; fica apoiada nesses registros.",
+ "reproducao": {
+  "numero_principal": "268 votos da seção, antes sem log publicado; agora log = BU",
+  "refeito": "268 linhas 'computado' em 25/10 no log × comparecimento 268 no BU",
+  "bateu": true,
+  "como": "Leitura direta de research/segundo_turno_2026/logs/<UF>/<stem>-log.jez (é onde os pacotes de 2026-t2 estão no disco) (o03221sp6477703950298): contagem por dia, série, seção declarada, SHA-512. Manifesto: relatorios/verificacoes/varredura_forense/C2/C2-01_manifestos.csv (entrada, sha512_16). BU: bu/secoes_2026-t2.parquet e research/bu_urna/2026-t2/SP (bu_raw). Zip: relatorios/disco/inventario_zips_pais.csv (publicado_em, log_arquivos, bu_arquivos); registro anterior em research/varredura_forense/comparacao/baseline_anterior.json (inventario_zips)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o arquivo no disco seria de outra seção ou de outro turno",
+   "teste": "série, seção declarada e votos por dia dentro do log",
+   "resultado": "série 01811067, 'Seção Eleitoral: 0298' em 9 pontos, 269 votos em 04/10 e 268 em 25/10"
+  },
+  {
+   "hipotese": "o arquivo seria diferente do que a urna assinou",
+   "teste": "SHA-512 do pacote contra a entrada do manifesto",
+   "resultado": "igual (d4a8261810c7e0ea…, prefixo de 16 hex); manifesto e cadeia ok segundo tabelas de integridade research/integridade/resultado/segundo_turno_2026_<UF>.parquet e resultado_t2_demais_ufs/segundo_turno_2026_<UF>.parquet"
+  },
+  {
+   "hipotese": "a ausência anterior seria falha do primeiro download, e não do zip",
+   "teste": "data de publicação e contagem de membros do zip de SP no inventário",
+   "resultado": "o zip de SP tem data 03/11/2026, posterior ao inventário de 28/10 e diferente dos outros 27 (26/10/2026); a contagem de logs passou de um a menos para igual à de BUs. Compatível com republicação; a falha local não explicaria a mudança de data"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "arquivo incluído no zip de SP depois da primeira publicação",
+   "previsao": "zip de SP com data posterior à dos demais e com um log a mais que no primeiro inventário",
+   "o_que_os_dados_mostram": "publicado_em = 03/11/2026 19:48:26 GMT só em SP; log_arquivos 103.656 = bu_arquivos 103.656; total nacional de logs 499.177 no inventário de 28/10 e 499.178 agora",
+   "sustenta": true
+  },
+  {
+   "hipotese": "o log nunca existiu e foi produzido depois",
+   "previsao": "hash do pacote ausente do manifesto assinado em 25/10",
+   "o_que_os_dados_mostram": "o manifesto de 25/10 17:08:10 já lista o '-log.jez' com o hash do arquivo que hoje está no zip",
+   "sustenta": false
+  }
+ ],
+ "controles": "2026-t2 hoje: 499.178 urnas com log local, log no manifesto e hash ok nas tabelas de integridade; nenhuma sem log. Casos análogos de 2022 (MG 1, PA 5, RN 1) continuam sem log (C2-12-B).",
+ "materialidade": "268 votos de uma seção (v13 135 × v22 125), todos no BU e agora com log. Margem de SP no 2º turno: 2.019.904; margem nacional do 2º turno de 2026: 4.430.099 votos (64.255.787 × 59.825.688; soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_2026-t2_<UF>.csv, 499.178 seções).",
+ "o_que_falta": "Nota do TSE sobre a republicação do zip de SP em 03/11/2026 (o que mudou além deste arquivo).",
+ "nao_conferido": "Não pude rever a ausência anterior (o disco da primeira rodada falhou em 06/11); os números antigos vêm de baseline_anterior.json e do texto do registro. A data de publicação foi lida do CSV local (cabeçalho HTTP gravado em 07/11), sem rede. Não comparei o zip de SP antigo com o novo membro a membro. Assinatura não refeita.",
+ "altera_publicado": false,
+ "errata": ""
+}

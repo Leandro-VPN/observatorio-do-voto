@@ -1,0 +1,54 @@
+{
+ "id_sugerido": "C8-02-A1",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Achado negativo. Refiz com código próprio as quatro estatísticas de resultado do registro e elas batem: geração × resíduo M1 em 2022-t2 0,0065 (p 0,87 com permutação na zona), faixa de série 645,8 (p 0,97), geração × fatia de A em 2026-t1 0,0248 (p 0,97), faixa de série 596,1 (p 0,13); prédios mistos de geração 156 (1.685 seções) e 3.186 (30.758), iguais ao CSV. Mas essa estatística tem pouca potência: aplicada à habilitação manual em 2026-t1 ela dá p 0,26 onde o contraste dentro do prédio tem t 10,5 (ver C8-02-A2). Por isso o 'nada acima do limiar' foi posto à prova com um teste mais forte (efeito fixo de prédio, erro-padrão por cluster de prédio). Resultado: 2022-t2, urna antiga contra UE2020 no mesmo prédio, resíduo M1 −0,16 p.p. (EP 0,12; t −1,3) e fatia de A +0,23 a +0,31 p.p. por modelo (t ≤ 1,0); 2026-t1, UE2022 contra UE2020 −0,01 p.p. (EP 0,05) e urna antiga contra UE2020 +0,61 p.p. (EP 0,30; t 1,99; UE2013 +0,77, t 2,5). Esse único contraste nominal vem de 450 seções em 113 prédios e é composição: nas mesmas seções, quando todas tinham urna UE2020 em 2022, a fatia de A já era +0,84 p.p. maior (EP 0,51) que a das vizinhas de prédio, e a variação da fatia na mesma seção quando ela troca de geração não difere de zero dentro do prédio (+0,09 p.p., EP 0,25, e −0,16, EP 0,21). Entre prédios da mesma zona aparece uma diferença pequena na variação 2022-t2 → 2026-t1 (−0,21 e +0,11 p.p.), mas ela não se repete quando a UE2020 foi introduzida (2018-t2 → 2022-t2: −0,05 p.p., EP 0,06), e os níveis mostram que é o lugar: as seções com urna antiga em 2022 tinham +1,5 p.p. de A em 2022 e +1,1 em 2026, com qualquer urna. O teto de materialidade do registro (780 votos) vem da média diluída e não é um teto; ver materialidade. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "p por permutação (ef. prédio): 2022-t2 res_pp_M1/geração 0,886 e bloco de série 0,980; 2026-t1 share_a/geração 0,960 e bloco 0,149; 156 e 3.186 prédios mistos; médias ef. prédio 2022-t2 AC URNA −0,0002 e AC UE2020 +0,0003 (C8-02_tecnico_vs_geografia_resumo.csv e C8-02_geracao_por_nivel.csv)",
+  "refeito": "estatísticas 0,006473; 645,84; 0,024785; 596,10 (iguais ao CSV em todas as casas mostradas); p com permutação na zona 0,866; 0,970; 0,970; 0,134 (200 permutações, semente própria); p com permutação dentro do prédio 0,159; 0,891; 0,607; 0,055. Prédios mistos 156 (1.685 seções; n 327.743) e 3.186 (30.758; n 384.985). Médias centradas no prédio −0,000238 e +0,000322 (2022-t2); −0,000851, +0,001427 e +0,000118 (2026-t1).",
+  "bateu": true,
+  "como": "DuckDB + numpy, sem importar o script. Geração e número da urna de relatorios/integridade/integridade_todas_urnas.parquet (cert_emissor, cert_cn; chave pelos 13 dígitos finais do stem); res_pp de research/anomalias_2t/secoes_2022.parquet; share_a de relatorios/fiscalizacao/secoes_indicadores_P2026.parquet e P2022b; prédio = UF|município|zona|local (research/padroes_2t/base_2022.parquet e CEFT). Estatística = soma de quadrados entre níveis do desfecho centrado no prédio ÷ variância. Teste adicional: MQO com efeito fixo de prédio (ou de zona) e erro-padrão por cluster; fatia de A de 2018-t2 de research/padroes_2t/base_2018.parquet (t2_A/t2_validos; a de 2022 conferida igual a share_a, diferença máxima 0,0)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o teste do script tem pouca potência e o 'nada acima do limiar' é do método",
+   "teste": "mesma estatística sobre um desfecho em que o efeito dentro do prédio é conhecido (manual × geração, 2026-t1) e contraste com efeito fixo de prédio para o resultado",
+   "resultado": "a estatística dá p 0,264 para manual × geração onde o coeficiente dentro do prédio é +2,9 p.p. (t 10,5); logo ela não serve de prova de ausência. Com efeito fixo de prédio o resultado continua sem diferença além do contraste nominal de 2026-t1 (t 1,99)"
+  },
+  {
+   "hipotese": "poucos prédios mistos: o contraste de 2026-t1 depende de poucas seções",
+   "teste": "composição dos prédios mistos",
+   "resultado": "dos 3.186 prédios mistos de 2026-t1, 3.073 misturam só UE2020 e UE2022; 113 têm urna AC URNA, com 450 seções dessa geração (104.469 votos válidos). Em 2022-t2, 157 prédios, 948 seções AC URNA (237.228 votos válidos)"
+  },
+  {
+   "hipotese": "composição das seções (o contraste de 2026-t1 já existia antes da urna)",
+   "teste": "placebo: fatia de A de 2022-t2 das mesmas seções, quando todas tinham urna UE2020, contra a geração que receberam em 2026 (efeito fixo de prédio; seções sem troca nem contingência nos dois pleitos)",
+   "resultado": "+0,84 p.p. (EP 0,51; t 1,6) em 2022 contra +0,65 (EP 0,50) em 2026 na mesma amostra (134.728 seções, 25.596 com urna antiga em 2026); entre as que tinham urna antiga em 2022: +0,08 e +0,32"
+  },
+  {
+   "hipotese": "junção, chave, unidade",
+   "teste": "contagens e unidade de res_pp",
+   "resultado": "0 chaves duplicadas; res_pp em pontos percentuais (desvio-padrão 1,97); 8 e 2 urnas sem certificado ficam fora"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "não há efeito da geração ou da faixa de série sobre o resultado; a geração é distribuída por prédio e por zona, e diferenças entre gerações são do lugar",
+   "previsao": "dentro do prédio o contraste é nulo; na mesma seção a fatia de A não muda quando a geração muda; onde houver diferença entre gerações, ela aparece igual nas mesmas seções em pleito com outra urna",
+   "o_que_os_dados_mostram": "dentro do prédio: −0,16 (t −1,3), +0,23 a +0,31 (t ≤ 1,0), −0,01 (t −0,3) e +0,61 (t 1,99). Mesma seção, variação 2022-t2 → 2026-t1 com efeito fixo de prédio: urna antiga em 2026 +0,09 p.p. (EP 0,25), urna antiga em 2022 −0,16 (EP 0,21), UE2022 −0,04 (EP 0,05). Níveis dentro da zona: urna antiga em 2022 → +1,51 p.p. de A em 2022 (t 7,1) e +1,11 em 2026 (t 5,8) nas mesmas seções; urna antiga em 2026 → −0,70 em 2026 e −0,90 em 2022",
+   "sustenta": true
+  },
+  {
+   "hipotese": "a urna antiga desloca a fatia de A em alguns décimos de ponto",
+   "previsao": "a seção perde esse valor quando troca a urna antiga pela nova, em qualquer par de pleitos, inclusive quando a UE2020 entrou em 2022",
+   "o_que_os_dados_mostram": "entre prédios da mesma zona, 2022-t2 → 2026-t1, controlando a fatia de 2022: urna antiga em 2022 −0,21 p.p. (t −4,6) e urna antiga em 2026 +0,11 (t 2,3), sinais compatíveis; mas em 2018-t2 → 2022-t2, quando parte das seções passou de urna antiga para UE2020, o coeficiente é −0,05 p.p. (EP 0,06; t −0,8), contra o +0,1 a +0,2 que a hipótese prevê; e dentro do prédio, onde a composição do bairro não entra, nada passa de |t| 1,5. A diferença entre prédios da mesma zona em 2022 → 2026 compara um 2º turno com um 1º turno em lugares de perfil diferente",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022-t2 e 2026-t1 lado a lado; 2018-t2 → 2022-t2 como período anterior. Faixa de série (blocos de 1.000, que coincidem 100% com o modelo: 741 de 741 blocos em 2022-t2 e 593 de 593 em 2026-t1 têm um único modelo): 645,8 (p 0,97 na zona; 0,89 no prédio) e 596,1 (p 0,13 na zona; 0,055 no prédio). Autocorrelação do resultado ao longo da série: ver C8-09-A1 (+0,0008 e +0,0028; z 0,4 e 1,8 com o nulo corrigido). 2026-t2 (amostra) só relido do CSV (p 0,94 e 0,35).",
+ "materialidade": "O teto do registro (780 votos = maior |média ef. prédio| × votos válidos) usa a média diluída sobre todas as seções da geração e não limita nada. Limites pelos intervalos de 95% dentro do prédio: 2022-t2, |−0,16| + 1,96 × 0,12 = 0,41 p.p. sobre os 237.228 votos válidos das seções de urna antiga em prédios mistos, cerca de 970 votos; 2026-t1, 1,2 p.p. sobre 104.469, cerca de 1.260 votos. Fora dos prédios mistos o dado não mede o efeito diretamente; o melhor limite disponível é o da entrada da UE2020 em 2022 (|−0,05| + 1,96 × 0,06 = 0,17 p.p.), que extrapolado aos 53,5 milhões de votos válidos em urnas antigas em 2022-t2 daria cerca de 91 mil votos como limite superior (não é estimativa), contra a diferença A − B de 1.692.651 votos nas 11 UFs em 2022-t2 e de −1.894.601 em 2026-t1. Estimativa pontual: nenhum efeito.",
+ "o_que_falta": "Critério de distribuição das urnas por local nos TREs; perfil do eleitorado de 2026 por seção; mais prédios com as duas gerações (outras UFs) para estreitar o intervalo.",
+ "nao_conferido": "Não refiz 2026-t2 (amostra). O resíduo M1 foi usado como está em research/anomalias_2t/secoes_2022.parquet (não recalculei o modelo M1). O teste de mesma seção usa só seções presentes nos dois pleitos, no mesmo prédio, sem troca nem contingência (322.758; 301.016 com 2018). O vínculo de seção entre 2018, 2022 e 2026 é pela chave município/zona/seção. A comparação 2022-t2 × 2026-t1 mistura 2º e 1º turno. Não calculei a margem nacional. Não reli os zips originais nem os recibos de hash.",
+ "altera_publicado": false,
+ "errata": "Correção sugerida no registro: materialidade_max 780 deve ser substituída pelos limites acima (cerca de 1 mil votos nos prédios mistos; da ordem de 90 mil como limite extrapolado), e o texto deve dizer que a ausência de diferença foi confirmada com efeito fixo de prédio e com as mesmas seções em dois pleitos, não pela estatística de soma de quadrados, que não tem potência."
+}

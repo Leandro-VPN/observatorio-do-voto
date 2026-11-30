@@ -1,0 +1,60 @@
+{
+ "id_sugerido": "C5-10-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Refiz o número: no 1º turno de 2026 o BWEB de governador de MG tem 52.062 seções e a base de BUs binários tem 52.060; as 2 seções sem BU são 41238/39/168 (governador: 501 aptos, 281 comparecimentos, 254 válidos, 16 brancos, 11 nulos) e 50075/47/41 (379, 278, 236, 22, 20) — 880 aptos e 559 comparecimentos, igual ao CSV. A base de BUs binários não tem BU de governador nem de presidente para elas (0 BU com um cargo e sem o outro em MG): o achado não é 'governador sem presidente', é 'seção sem bu.dat'. O dado que o dossiê dava como externo está no HD: o BWEB de presidente de MG (research/estados/MG/2026-t1/bu.parquet) traz as duas seções com os mesmos 501/281 e 379/278 do governador (diferença de aptos e de comparecimento entre os cargos = 0), mesma urna efetivada e mesma data de emissão — um único boletim com os dois cargos. As seções foram apuradas pelo sistema de apuração (SA): junta/turma apuradoras 1/1 e abertura vazia no BWEB (só elas em 52.062), origem 'Sistema de apuração' na CEFT (só elas) e busa.dat no lugar de bu.dat no zip. Das três hipóteses do dossiê, a de apuração por outro meio se confirma; a de arquivo não coletado e a de identificação diferente entre fontes são descartadas pelos dados. Identidade das seções: as duas seções são MG município 41238 (Belo Horizonte), zona 39, seção 168 e MG município 50075 (Piedade dos Gerais), zona 47, seção 41. São exatamente as mesmas seções dos ids C4-01-MG-41238, C4-01-MG-50075, C4-02-stems-sem-bu-2026t1, C5-10-A, C1-A02 e das 2 seções de MG de C4-02-2026-t1-esperada-sem-bu (mesma chave município/zona/seção em todas as fontes: BWEB de presidente e de governador, CEFT, índice do zip, BU do 2º turno). Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2 seções de MG com BU de governador e sem BU de presidente na base usada; governador: 880 aptos e 559 comparecimentos somados",
+  "refeito": "2 seções (41238/39/168: 501 aptos, 281 comparecimentos; 50075/47/41: 379, 278); soma 880 e 559; presidente no BWEB: mesmos 501/281 e 379/278",
+  "bateu": true,
+  "como": "DuckDB: seções distintas (CD_MUNICIPIO, NR_ZONA, NR_SECAO) de research/bu/2026-t1/MG_GOVERNADOR.parquet com max(QT_APTOS), max(QT_COMPARECIMENTO), soma de QT_VOTOS por NR_VOTAVEL, filtradas por NR_JUNTA_APURADORA <> '-1' ou DT_ABERTURA vazia e por anti-junção contra research/varredura_forense/bu/secoes_2026-t1.parquet (uf='MG'); mesma consulta em research/estados/MG/2026-t1/bu.parquet (presidente); contagem de BUs com e6257_c1_comparecimento nulo ou e6259_c3_comparecimento nulo."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Efeito de junção entre a base de presidente e a de governador",
+   "teste": "Contagem direta de seções nos dois BWEB de MG e na base de BUs; chave inteira município/zona/seção.",
+   "resultado": "Não é junção: 52.062 seções nos dois BWEB, 52.060 BUs binários, 2 seções sem BU; nenhum BU binário de MG tem um cargo sem o outro."
+  },
+  {
+   "hipotese": "BU de presidente existente no pacote e não coletado",
+   "teste": "Índice do zip de MG 2026-t1 (remote-inventory.json).",
+   "resultado": "Descartado: os dois stems não têm bu.dat; têm busa.dat, imgbusa.dat, logsa.jez, rdv.dat, sa.vsc."
+  },
+  {
+   "hipotese": "Identificação diferente da seção entre BWEB e pacote de urna",
+   "teste": "Mesma chave no BWEB de presidente, no de governador, na CEFT, no stem do zip e no BU do 2º turno; mesmo local de votação (1279 e 1228).",
+   "resultado": "Descartado."
+  },
+  {
+   "hipotese": "'Dado externo' de fato ausente do HD",
+   "teste": "Procura do BWEB de presidente de 2026-t1.",
+   "resultado": "Está no HD para MG (research/estados/MG/2026-t1/bu.parquet, 415.799 linhas, 52.062 seções, cargo Presidente, gerado em 05/10/2026 14:03:43); research/bu/2026-t1, que a camada C5 usa, só tem governador."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Seção apurada por outro meio no 1º turno (sistema de apuração), que não gera bu.dat",
+   "previsao": "Presidente e governador iguais em aptos e comparecimento no BWEB, vindos do mesmo boletim; junta apuradora preenchida; CEFT 'Sistema de apuração'; busa.dat no zip; nenhum dos dois cargos na base de BUs binários.",
+   "o_que_os_dados_mostram": "Confirmado: 501/281 e 379/278 nos dois cargos; NR_URNA_EFETIVADA 2254078 e 2458923 e DT_EMISSAO_BU 04/10/2026 22:07:21 e 22:23:23 iguais nos dois cargos; NR_JUNTA_APURADORA/NR_TURMA_APURADORA 1/1 e DT_ABERTURA vazia só nessas 2 seções; CEFT DS_ORIGEM_VOTO 'Sistema de apuração' só nelas; stems com busa.dat.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) BU de presidente não entrou na coleta de 2026-t1 embora a seção tenha funcionado com BU de urna",
+   "previsao": "bu.dat no índice do zip; BU de governador presente na base binária.",
+   "o_que_os_dados_mostram": "Sem bu.dat no índice; a base binária não tem nenhum cargo dessas seções.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) Diferença de identificação da seção entre as fontes",
+   "previsao": "A seção apareceria com outra chave na base de BUs ou no zip.",
+   "o_que_os_dados_mostram": "Mesma chave em todas as fontes; 0 BU sem seção correspondente no BWEB.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Nas 11 UFs com BWEB de governador de 2026-t1 (384.987 seções) só essas 2 seções têm junta apuradora preenchida e abertura vazia. Em 2022 o mesmo padrão ocorre em 116 seções (1º turno) e 43 (2º turno) do BWEB de presidente, todas sem .bu no zip (C4-03).",
+ "materialidade": "559 comparecimentos nas duas seções; presidente: 13: 233 (130 + 103), 22: 242 (117 + 125), saldo −9; todos já incluídos no total oficial. Margem 13−22 do 1º turno de 2026 no país sem exterior: −2.238.452 pelo oficial (mun_todos); o valor −2.238.443 citado no registro vem da soma dos BUs e difere do oficial exatamente pelos −9 dessas duas seções. MG: −588.612.",
+ "o_que_falta": "Conteúdo do busa.dat das duas seções e ata da junta apuradora (motivo da apuração pelo SA). O BWEB de presidente, antes listado como dado externo, está no HD.",
+ "nao_conferido": "Não li o busa.dat (zips fora do HD, sem rede). O teste de brancos e nulos presidente × governador contra as vizinhas do prédio (C5-10) não foi refeito para essas duas seções com o BWEB de presidente. Não verifiquei se as outras 10 UFs têm BWEB de presidente de 2026-t1 no HD.",
+ "altera_publicado": false,
+ "errata": ""
+}

@@ -1,0 +1,57 @@
+{
+ "id_sugerido": "C3-A09",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Refiz as duas contagens. A lista do leitor antigo tem 19 seções-pleito (5 / 2 / 4 / 1 / 7 de 2022-t1 a 2026-t1), todas sem troca de urna e com votos do log = comparecimento (5.176 no total); bateu. Pela coluna retrocessos_dia dos parquets de log contei 144 / 35 / 42 / 7 / 106 / 52 logs com retrocesso do relógio no dia (2022-t1 a 2026-t2); bate com o POS-C3-10 em cinco pleitos, e em 2026-t2 a diferença de 1 é um log aninhado de urna substituída (BA 35653/173/235, depth 1, 0 votos, 57 s). Nos 6 logs que abri, o retrocesso coincide com um ajuste de hora explícito: 'Ajuste de Data e Hora ... foi digitada pelo operador' na manhã da eleição, antes do primeiro voto (SP 71072/247/381 em 2026-t1, de 07:53:53 para 07:18:00; RJ 59196/174/135 em 2022-t1, de 11:30:55 para 07:51:00; SP 71072/404/555 e RJ 60011/245/165 em 2026-t2, -2.188 s e -7.210 s), uma carga refeita na manhã da eleição (MS 90514/8/486, -20 s) ou, numa urna UE2013 do exterior (ZZ 30112/1/216), o religamento depois de uma suspensão às 16:01:58 com o relógio voltando cerca de 58 min. Das 19 seções da lista, 18 aparecem na passada completa e em 17 a sequência de religamentos do dia mostra o salto para trás antes do primeiro voto: o retrocesso é um acerto do relógio na preparação, não entre votos; a exceção é BA 38490/13/116 (2024-t1), sem log aberto, e SP 65331/196/88 (2022-t1) não tem retrocesso no dia na passada completa. No conjunto da passada, os religamentos no meio da votação com retrocesso se concentram em urnas UE2013 do exterior (2026-t2: 12 de 12; 2026-t1: 28 de 29 no exterior). Os votos não mudam: o log de cada seção é igual ao BU em todas as seções com BU, salvo 3 seções de contingência com diferença já conhecida. Fica em PLAUSIVEL-EXPLICAVEL porque o mecanismo foi visto linha a linha em 6 de cerca de 386 logs; nos demais a classificação vem da sequência de religamentos, medida no próprio relógio da urna.",
+ "reproducao": {
+  "numero_principal": "19 seções-pleito com 1 retrocesso do relógio cada (5 / 2 / 4 / 1 / 7), todas sem troca de urna; na passada completa, logs com retrocesso do relógio no dia 144 / 35 / 42 / 7 / 106 / 51 (2022-t1 a 2026-t2)",
+  "refeito": "Lista do leitor antigo: 19 (5 / 2 / 4 / 1 / 7), 5.176 comparecimentos, vote_events = attendance nas 19. Passada completa: 144 / 35 / 42 / 7 / 106 / 52 logs com retrocessos_dia > 0 (140 / 31 / 35 / 7 / 101 / 50 de primeiro nível); o 52º de 2026-t2 é o log aninhado BA 35653/173/235 (depth 1, 0 votos), que o POS-C3-10 não lista.",
+  "bateu": true,
+  "como": "relatorios/verificacoes/varredura_forense/C3/C3-07_reversoes_relogio_listadas.csv para as 19. Passada: research/varredura_forense/logs/logs_<pleito>.parquet, colunas retrocessos_dia, maior_retrocesso_dia_s, depth, contingencia, modelo_urna, ligamentos_dia, ligamentos_dia_instantes, primeiro_voto, ultimo_voto, votos_dia; comparação com POS/POS-C3-10_retrocesso_ou_outro_dia_no_dia_do_pleito.csv por arquivo e depth. Votos log x BU: dif_log_bu de research/varredura_forense/logs/secoes_<pleito>.parquet. Momento do retrocesso: na lista de religamentos do dia (em ordem do log), um religamento com hora menor que o anterior marca o acerto; se ele e o último religamento são anteriores ao primeiro voto, o acerto foi antes da votação. Logs abertos com auditabr.logs.read_log_members: research/estados/SP/2026-t1/logs/o03220sp7107202470381-log.jez, research/estados/RJ/2022-t1/logs/o00406-5919601740135.logjez e, em research/segundo_turno_2026/logs/, SP/o03221sp7107204040555, RJ/o03221rj6001102450165, ZZ/o03221zz3011200010216 e MS/o03221ms9051400080486 (-log.jez)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Linhas de outro aplicativo ou de outra urna intercaladas",
+   "teste": "Profundidade do log e linha em que o retrocesso ocorre nos logs abertos.",
+   "resultado": "Nos 6 logs abertos o retrocesso está no log de primeiro nível e é a linha 'Data e hora atualizada' depois de um ajuste digitado (ADH ou SCUE) ou o 'Início das operações do logd' de um religamento; não há linhas de outra urna. Na passada, 22 dos 386 logs com retrocesso são aninhados (depth > 0) e cada log é medido isoladamente."
+  },
+  {
+   "hipotese": "Diferença entre a lista antiga (19) e a passada completa",
+   "teste": "Junção das 19 com os logs da passada.",
+   "resultado": "18 das 19 têm retrocesso no dia na passada (de 614 a 13.195 s); SP 65331/196/88 (2022-t1) tem 2 retrocessos no log, o maior de 84.068 s, mas nenhum no dia da eleição. A passada lê todas as linhas e o leitor antigo só parte delas, daí 144 contra 5 em 2022-t1."
+  },
+  {
+   "hipotese": "Troca de urna ou contingência produzindo o retrocesso",
+   "teste": "Coluna contingencia e log x BU por seção.",
+   "resultado": "As 19 são sem troca. Na passada, 39 / 12 / 24 / 0 / 10 / 5 logs com retrocesso são de contingência; só 3 seções com retrocesso têm log diferente do BU (BA 37478/131/222 e MA 9598/102/12 em 2022-t1, BA 35653/173/235 em 2026-t2), todas de contingência, com retrocessos de 34 a 67 s."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Ajuste manual do relógio na manhã da eleição, antes da abertura, numa urna que estava adiantada",
+   "previsao": "Linha de ajuste de data e hora digitada pelo operador antes do primeiro voto, seguida de desligamento e religamento com hora menor; urna adiantada também no 1º turno quando o ajuste não foi feito.",
+   "o_que_os_dados_mostram": "Confirmado nos 4 logs com ADH: SP 71072/247/381 (2026-t1) foi carregada com +2.083 s em 28/09 e acertada em -2.153 s às 07:53:53 do dia 04/10, primeiro voto 08:03:21; RJ 59196/174/135 (2022-t1) acertada em -13.195 s às 11:30:55 do relógio, primeiro voto 08:17:50; SP 71072/404/555 acertada em -930 s em 04/10 e -2.188 s em 25/10 (07:34:28 para 06:58:00), primeiro voto 08:02:24; RJ 60011/245/165 acertada em -7.210 s em 25/10 (09:11:10 para 07:11:00), primeiro voto 08:00:40. Esta última urna, com a mesma carga, não foi acertada no 1º turno: primeiro voto às 10:01:35 e último às 19:23:37 no relógio da urna, encerramento 19:24:47 no BWEB de 2026-t1. Nas 18 seções da lista localizadas na passada, 17 têm o religamento com hora menor antes do primeiro voto.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Relógio que volta cerca de 1 h ao religar, em urnas UE2013 do exterior",
+   "previsao": "Retrocessos de pouco menos de 3.600 s, concentrados no exterior e no modelo UE2013, coincidindo com religamentos, inclusive no meio da votação.",
+   "o_que_os_dados_mostram": "ZZ 30112/1/216: carga com 'ajuste de fuso horário' de -2 h; em 25/10, 'Votação suspensa' e desligamento às 16:01:58, religamento registrado como 15:04:14 (-3.471 s); o mesmo em dois religamentos de 24/10 (-3.438 e -2.928 s); 369 votos. Retrocessos entre 3.301 e 3.900 s: 61 / 18 / 4 / 0 / 63 / 23 logs, dos quais 57 / 16 / 0 / 0 / 59 / 22 no exterior. Retrocesso com último religamento no meio da votação: 23 / 6 / 6 / 0 / 29 / 12 logs, 12 de 12 em 2026-t2 em urnas UE2013 do exterior. Taxa por modelo em 2026-t2: UE2013 27 de 13.975 logs, UE2020 5 de 205.182, UE2022 16 de 201.753.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Retrocesso durante a votação encobrindo votos fora do horário ou boletim antes do fim",
+   "previsao": "Votos do log diferentes do BU, ou votos depois do encerramento real.",
+   "o_que_os_dados_mostram": "Votos do log = BU por seção em todas as seções com retrocesso e BU disponível, salvo as 3 de contingência citadas (2024 sem BU no parquet; a lista antiga dá vote_events = attendance nos 5 casos de 2024). Nos 17 casos da lista o acerto é anterior à votação. Nos religamentos no meio da votação do exterior não há como saber a hora real sem referência externa.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Logs com retrocesso no dia por total de logs: 144 de 489.250 (2022-t1), 35 de 502.377, 42 de 489.151, 7 de 100.647, 106 de 507.296, 52 de 512.140 (2026-t2). Com 2 ou mais religamentos no dia: 140 de 144 logs com retrocesso em 2022-t1, contra 159.333 de 489.250 no total; 45 de 52 em 2026-t2, contra 27.645 de 512.140. Concentração por modelo: 2022-t1 UE2009 85 de 49.325 logs contra UE2020 11 de 195.166; 2026-t1 UE2013 78 de 12.756 contra UE2020 6 de 203.391 e UE2022 8 de 200.662. Exterior: 69 / 18 / 0 / 0 / 86 / 29 dos logs com retrocesso. A mensagem de ajuste de data e hora (ADH) aparece em 42 logs de 2026-t2 no catálogo de mensagens.",
+ "materialidade": "Nenhum voto alterado: os votos do log fecham com o BU. Comparecimento nas 19 seções da lista: 5.176. Votos nos logs com retrocesso da passada: 35.111 / 7.796 / 6.374 / 1.702 / 25.577 / 12.944 (89.504 no total), contra margens nacionais de 2.139.645 (2022-t2) e 4.401.534 (2026-t2) do registro.",
+ "o_que_falta": "Registro dos cartórios sobre os acertos de hora na manhã da eleição (quem fez e com que referência) e documentação do comportamento do relógio das urnas UE2013 do exterior ao religar (fuso configurado na carga).",
+ "nao_conferido": "Abri 6 logs (2 da lista de 19 e 4 de 2026-t2); nos outros cerca de 380 o momento do retrocesso foi inferido da sequência de religamentos do dia, que usa o relógio da própria urna. BA 38490/13/116 (2024-t1, 2 retrocessos, o maior de 4.688 s, religamentos às 12:05, 16:36 e 16:46) não tem acerto antes da votação na sequência e não foi aberto. Não conferi log x BU em 2024 (o parquet de seções não traz o BU). Não verifiquei a hora real dos religamentos no meio da votação no exterior.",
+ "altera_publicado": false,
+ "errata": "O título 'reversão do relógio entre votos' não se sustenta para a lista: em 17 das 18 seções localizadas na passada completa o retrocesso é um acerto de hora feito antes do primeiro voto (confirmado pela linha de ajuste digitado nos 2 logs abertos: SP 71072/247/381 em 2026-t1 e RJ 59196/174/135 em 2022-t1); SP 65331/196/88 (2022-t1) não tem retrocesso no dia na passada completa. Em 2026-t2 a passada conta 52 logs, 51 sem o log aninhado BA 35653/173/235.",
+ "titulo_corrigido": "Retrocesso do relógio no dia em 19 seções-pleito (11 UFs), todas sem troca de urna: em 17 das 18 localizadas é acerto de hora feito antes do primeiro voto",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

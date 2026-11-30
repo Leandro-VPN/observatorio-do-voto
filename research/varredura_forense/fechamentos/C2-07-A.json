@@ -1,0 +1,68 @@
+{
+ "id_sugerido": "C2-07-A",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refeita a contagem por dois caminhos. (1) Mesma base do script (secoes_indicadores, leitor antigo): 25.450 seções com manual do log ≠ manual do BU em 1.570.833 comparáveis; fora da classe de contingência e com votos log = BU ficam 13.995 seções (13.273 limpas + 722 agregadas), todas com o log MENOR que o BU, soma −15.047 (os 14.222 do registro são só as 13.273 limpas), d = −1 em 13.276 (94,9%). Bateu. (2) Caminho independente (passada de logs × BU decodificado, seis pleitos, país inteiro): a regra 'atendimento com pedido de habilitação manual entre a digitação do título e o voto computado' reproduz o contador do BU (hab_2 em 2024/2026; quantidade liberada por código em 2022) em todas as seções em que os votos do log são iguais ao comparecimento; só 61 seções diferem em 2.504.832 comparáveis, e as 61 têm votos do log ≠ comparecimento. Das 13.995 seções do achado, 13.995 fecham com o leitor da passada. A diferença vem do autômato antigo (scripts/analyze_pilot_operations.py, linhas 54-58), que zera o estado do eleitor ao ler 'Habilitação cancelada…' ou 'Eleitor foi suspenso pelo mesário' e perde a marca de pedido manual do voto que vem em seguida; o leitor da passada não zera (scripts/varredura_forense_logs.py, linhas 448-455). Releitura de 6 pacotes sorteados do achado (4 pleitos, 3 gerações de certificado): em 6 de 6 o módulo de d é igual ao número de votos manuais com uma dessas duas mensagens entre o pedido manual e o voto. A soma dos tipos fecha: categorias do log = votos do log em 100% das seções com log dos seis pleitos, e hab_soma = comparecimento em 100% dos BUs de 2024/2026. Não há divergência entre log e BU; há um defeito de contagem do leitor antigo. O defeito de papel em pacotes aninhados (membros_da_secao) não participa deste achado: explicaria 1 das 61 seções residuais (ES 57932/9/85, 2026-t2).",
+ "reproducao": {
+  "numero_principal": "13.995 seções limpas/agregadas com manual do log < manual do BU (de 1.570.833 comparáveis; total de discordantes 25.450), d < 0 em 100%, d = −1 em 94%",
+  "refeito": "25.450 discordantes em 1.570.833 comparáveis; 13.995 fora da contingência com votos log = BU, 13.995 com log menor, d = −1 em 13.276 (94,9%), soma d = −15.047 (−14.222 nas 13.273 limpas, conforme C2-07_resumo_por_classe.csv, mais −825 nas 722 agregadas). Com o leitor da passada: 0 das 13.995 diferem.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2). (a) secoes_indicadores_{P2022,P2022b,M2024,M2024b,P2026}: member não nulo e manual_sequence_votes, manual_bu não nulos = comparável; discorda = manual_sequence_votes <> manual_bu; classe de contingência = identity_status 'PARSED_FILENAME'; limpa+agregada = demais com vote_events = attendance. (b) logs_<pleito>.parquet agregado por (uf, municipality, zone, section) somando cat_manual e votos_dia dos membros com papel = 'secao', junto por chave a bu/secoes_<pleito>.parquet, com manual do BU = coalesce(hab_2, hab_lib_codigo) e comparecimento = coalesce(comparecimento_bu, comp_cargos_max). (c) junção de (a) com (b) por pleito e chave. Bases: relatorios/fiscalizacao/secoes_indicadores_<eid>.parquet (leitor antigo: manual_sequence_votes, manual_bu, vote_events, attendance, identity_status, cancellations, manual_requests); research/varredura_forense/logs/logs_<pleito>.parquet (leitor da passada: cat_manual, cat_biometrica, cat_sem_biometria, cat_biografica, cat_conflito, cat_nao_classificada, cat_sem_inicio, votos_dia, papel, depth, contingencia, cancelamentos, suspensos, manual_pedidos, modelo_urna); research/varredura_forense/bu/secoes_<pleito>.parquet (hab_0, hab_1, hab_2, hab_soma, hab_lib_codigo, hab_comp_biometrico, comparecimento_bu, comp_cargos_max)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Autômato do leitor antigo zera o atendimento em cancelamento/suspensão e perde a classe manual do voto seguinte",
+   "teste": "Reclassificar as mesmas seções com o leitor da passada (que não zera) e comparar com o BU; reler 6 pacotes e contar os votos manuais com mensagem de reinício entre o pedido manual e o voto",
+   "resultado": "13.995 de 13.995 fecham com o BU (P2022 7.003, P2022b 1.226, M2024 1.925, M2024b 60, P2026 3.781). Nos 6 pacotes (SP 70777/269/123 e MG 44458/103/225 em 2022-t1, RS 88536/45/214 em 2022-t2, PE 25216/144/205 em 2024-t1, CE 15016/9/2 e PR 77771/139/214 em 2026-t1): |d| = 2, 1, 2, 1, 2, 2 = votos manuais com 'Habilitação cancelada durante a captura de digital do mesário' (1 pacote) ou 'Eleitor foi suspenso pelo mesário' (5 pacotes) entre o pedido e o voto. Confirmado."
+  },
+  {
+   "hipotese": "Pacote com mais de um log / contingência / papel 'secao' × 'outra_secao' trocado (defeito de membros_da_secao)",
+   "teste": "Separar as seções da passada em: 1 logd.dat sem contingência; demais. Nas residuais, ver se o membro 'outra_secao' fecharia a conta",
+   "resultado": "Das 13.995, 182 têm mais de um membro no pacote e todas fecham. No país, seções com 1 logd.dat sem contingência: 15 discordantes em 2.430.751 (todas com votos log ≠ BU); demais: 46 em 74.081. Só 1 das 61 residuais fecharia trocando o papel (ES 57932/9/85, 2026-t2: membro 'outra_secao' com 308 votos = BU 308). O defeito não explica este achado."
+  },
+  {
+   "hipotese": "Contador do BU diferente entre anos (hab_2 em 2024/2026 × liberação por código em 2022) ou diferente entre as duas bases",
+   "teste": "Conferir se manual_bu dos indicadores é o mesmo valor do BU decodificado pela varredura",
+   "resultado": "manual_bu (indicadores) = coalesce(hab_2, hab_lib_codigo) do BU decodificado em 25.447 de 25.447 seções discordantes casadas (3 de 2022-t2 não casaram por chave)."
+  },
+  {
+   "hipotese": "Votos depois da meia-noite ou log incompleto",
+   "teste": "Listar as 61 residuais do leitor da passada",
+   "resultado": "Todas têm votos_dia do log ≠ comparecimento do BU: log ausente ou incompleto, urna intermediária sem log, ou votação que passou da meia-noite (o leitor conta só o dia do pleito; p.ex. BA 36013/119/135, MA 7358/17/96, PA 4014/7/96, PI 10286/38/82 em 2022-t1). Nenhuma está entre as 13.995."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Diferença de taxonomia do leitor: o BU conta como manual o eleitor cujo atendimento teve pedido manual, mesmo com cancelamento ou suspensão no meio; o leitor antigo reinicia",
+   "previsao": "Um leitor que não reinicia reproduz o BU seção a seção; a soma dos tipos fecha; a discordância só aparece onde houve cancelamento/suspensão",
+   "o_que_os_dados_mostram": "Reproduz em 13.995/13.995 e, no país, em todas as seções com votos log = BU dos seis pleitos (0 exceções em 2.517.434); soma das categorias = votos em 2.517.599 seções com log; hab_soma = comparecimento em 1.571.206 BUs (2024/2026); das 13.995, 13.994 têm cancelamento contado pelo leitor antigo e 13.995 têm pedido manual sem voto manual correspondente (1 seção de 2026-t1 sem cancelamento contado; também fecha na passada).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Habilitação por ano de nascimento (biográfica) depois de falha de digital, classificada de outro modo",
+   "previsao": "A diferença apareceria entre 'sem biometria' (hab_0) e 'manual' (hab_2) e não dependeria de cancelamento",
+   "o_que_os_dados_mostram": "Com o leitor da passada, biográfica + sem biometria = hab_0 e biométrica = hab_1 em todas as seções de 2024/2026 com votos log = BU (0 exceções); nos 6 pacotes relidos a mensagem intermediária é cancelamento na captura da digital do mesário ou suspensão, não confirmação por ano de nascimento.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Mensagem de mesário não reconhecida em 2022 ('Mesário N habilitou' sem allow_named_authorization)",
+   "previsao": "Afetaria só 2022 e não dependeria de cancelamento",
+   "o_que_os_dados_mostram": "O padrão existe nos cinco pleitos; no catálogo de mensagens a linha 'Mesário # habilitou o eleitor' só aparece em 2026; a causa vista nos pacotes é o reinício do estado.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "BU com contador de habilitação manual maior que o registrado no log (divergência real)",
+   "previsao": "Sobraria diferença com qualquer leitor em seções de log completo",
+   "o_que_os_dados_mostram": "0 seções com votos log = BU e manual log ≠ manual BU, em seis pleitos.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Seis pleitos, país inteiro (leitor da passada): manual log ≠ manual BU em 35 (2022-t1, 466.811 comparáveis), 14 (2022-t2, 466.815), 4 (2024-t1, 478.025), 2 (2024-t2, 97.391), 2 (2026-t1, 497.895) e 4 (2026-t2, 497.895) seções; em todas, votos do log ≠ comparecimento. A tabela POS-C2-02 (2026) dá 100% de igualdade nas seções com log = BU e a minha consulta confirma. Em 2022 o BU não traz hab_0/1/2; a comparação usa a quantidade liberada por código, ausente em 5.041 (t1) e 5.164 (t2) seções com log.",
+ "materialidade": "Nenhum voto envolvido: são 15.047 habilitações classificadas de outro modo pelo leitor antigo em 13.995 seções onde os votos do log já eram iguais ao BU (−0,05% de 29,4 milhões de habilitações manuais). O resultado não depende disto, qualquer que seja a margem.",
+ "o_que_falta": "Definição oficial do contador de habilitação por liberação do mesário no BU (hab_2 / quantidade liberada por código), para citar no relatório; não é necessária para o fechamento.",
+ "nao_conferido": "Não reli pacotes além de 6 (o fechamento se apoia na comparação por seção de bases já consolidadas). Não refiz a separação limpa × agregada (usei limpa+agregada = 13.995 e li as parcelas 13.273/722 do CSV do script). Não verifiquei se alguma seção muda de sinalização f_manual nos indicadores de fiscalização ao corrigir a contagem (o efeito é de 1 voto em 94,9% das seções). 2026-t2 não está nos indicadores do leitor antigo. Em 2022, o campo 'comparecimento biométrico' do BU difere de biométrica + manual do log em 5.964 (t1) e 2.966 (t2) seções com votos iguais; não é o campo deste achado e não investiguei a definição dele.",
+ "altera_publicado": false,
+ "errata": "Sugestão de nota, sem alterar conclusão: a coluna manual_sequence_votes de relatorios/fiscalizacao/secoes_indicadores_* subconta a habilitação manual em 13.995 seções (em 1 voto em 94,9% delas) porque o leitor antigo reinicia o atendimento em cancelamento/suspensão; a contagem da passada (cat_manual) é a que coincide com o BU. O título do achado fala em 'sem biometria' do BU; o campo comparado é o de habilitação por liberação do mesário (hab_2 / liberação por código), não o de eleitor sem biometria (hab_0).",
+ "titulo_corrigido": "Habilitação manual do log < habilitação por liberação do mesário no BU em 13.995 seções limpas/agregadas: diferença sempre ≤ min(cancelamentos, solicitações manuais sem voto) e quase sempre −1",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

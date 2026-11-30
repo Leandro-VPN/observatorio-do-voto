@@ -1,0 +1,67 @@
+{
+ "id_sugerido": "C2-08-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refeito por caminho independente do script (que usa o leitor antigo nos indicadores de 11 UFs e o CSV ultimo_voto_por_secao de 2026-t2): último voto do dia do pleito na passada de logs (todos os logd.dat com papel 'secao') contra data_hora_encerramento do BU decodificado, país inteiro, seis pleitos. Resultado: 0 seções com último voto depois do encerramento do BU em 2.517.588 seções comparáveis (0 também nas 2.446.307 com um só logd.dat, sem contingência e votos do log = comparecimento do BU); a menor folga é de 6 a 17 segundos. Os números do script batem: 1.488.885 seções limpas com 0 (CSV C2-08_log_x_bu_por_pleito_uf_classe.csv) e 497.895 seções de 2026-t2 com 0 (o registro diz 497.894). As duas pontas são carimbos do mesmo relógio, o da urna, em hora local; a comparação não mistura fuso. As 395 diferenças de 'Encerrar votação' de 2026-t2 vêm da coluna encerrou_min de research/anomalias_2t/logs_secoes.parquet: com o encerramento confirmado lido pela passada no próprio log, as 395 ficam a menos de 2 minutos do encerramento do BU (diferença máxima 1 segundo), e em 2026-t2 nenhuma das 499.170 seções comparáveis passa de 2 minutos. O resultado negativo se sustenta. A descrição das 395 no registro está imprecisa (ver errata). Ficam fora do teste de ordem 11 seções com votos depois da meia-noite, porque a base só guarda a hora do último voto do dia do pleito.",
+ "reproducao": {
+  "numero_principal": "Nenhuma seção com último voto após o encerramento do BU: 1.488.885 seções limpas (5 pleitos, 11 UFs, leitor antigo) e 497.894 de 2026-t2; primeiro voto antes da abertura em 5 seções (contingência); 395 discrepâncias de 'Encerrar votação' em 2026-t2 de base de tempo",
+  "refeito": "0 em 2.517.588 seções comparáveis, país inteiro: 471.846 (2022-t1), 471.975 (2022-t2), 478.025 (2024-t1), 97.390 (2024-t2), 499.176 (2026-t1), 499.176 (2026-t2). Mediana do encerramento menos o último voto: 6,4; 11,0; 9,4; 7,6; 6,1; 12,5 min; mínimo 0,10 a 0,28 min. CSV do script: limpa = 1.488.885 com 0; 2026-t2 = 497.895 com 0. Primeiro voto antes da abertura do BU: 8 seções no país (3, 1, 2, 0, 1, 1), todas com 2 a 4 logd.dat e marca de contingência; inclui as 5 do script. 395 de 2026-t2: 0 com |encerramento do BU − encerramento confirmado no log| > 2 min.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2). Log: research/varredura_forense/logs/logs_<pleito>.parquet, papel = 'secao', agregado por (uf, municipality, zone, section): max(ultimo_voto), min(primeiro_voto), max(encerramento_confirmado), sum(votos_dia), count(*), bool_or(contingencia), e votos do dia seguinte lidos de votos_por_dia. BU: research/varredura_forense/bu/secoes_<pleito>.parquet (data_hora_abertura, data_hora_encerramento, data_hora_emissao em AAAAMMDDTHHMMSS; comparecimento = coalesce(comparecimento_bu, comp_cargos_max)); 1 BU por seção em todos os pleitos. FULL JOIN por chave; último voto = data do pleito + ultimo_voto; inversão = data_hora_encerramento < último voto. As 395: relatorios/verificacoes/varredura_forense/C2/C2-08_2026t2_encerrou_fora_de_2min.csv junto à passada (encerramento_confirmado) e ao BU decodificado de 2026-t2. Scripts em %TEMP%\\fech_c2c\\c208_a.py, c208_b.py, c208_c.py."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Fuso misturado entre o log e o BU",
+   "teste": "Conferir a origem dos dois carimbos e comparar o encerramento confirmado do log com o encerramento do BU em todas as seções",
+   "resultado": "Os dois são do relógio da urna, em hora local. Diferença |BU − log| > 2 min: 0 nos seis pleitos (471.797; 471.942; 478.017; 97.388; 499.166; 499.170 seções comparáveis), mediana 0. Não há mistura de fuso na comparação do achado."
+  },
+  {
+   "hipotese": "As 395 discrepâncias de 'Encerrar votação' (2026-t2) são do relógio da urna",
+   "teste": "Refazer as 395 com o encerramento confirmado lido pela passada no mesmo log",
+   "resultado": "0 de 395 passam de 2 min (máximo 1 s). A coluna encerrou_min de anomalias_2t/logs_secoes.parquet difere da passada em +59/+60 min (250 seções), +119/+120 (20), −60 (8) e −2 a −6 min (cerca de 90). As negativas no CSV ficam em AM, MS, MT, RO, RR (−100 a −30 min, 253 seções) e AC/AM (≤ −100, 20): fuso de Brasília na coluna encerrou_min contra hora local no BU. As positivas (122, de +2 a +120 min, em BA, GO, PA, PB, PE, RJ, SE, SP) aparecem quando encerrou_min não coincide com o último encerramento confirmado; a regra que a coluna usa não foi verificada. Artefato da base, não do relógio."
+  },
+  {
+   "hipotese": "Votos depois da meia-noite escapam ao teste (o último voto é só o do dia do pleito)",
+   "teste": "Contar seções com votos no dia seguinte (votos_por_dia) e BU encerrado no dia seguinte",
+   "resultado": "11 seções: 10 em 2022-t1 (BA 37710/89/11, AM 98370/69/16, MA 7358/17/96, MA 7560/105/124, PA 5614/40/292, PA 4014/7/96, BA 36013/119/135, PI 10286/38/82, BA 33871/190/8, PI 10766/15/79) e 1 em 2024-t1 (PI 12297/95/87). Em todas, votos do dia + votos do dia seguinte = comparecimento do BU, e o BU encerra no dia seguinte entre 00:02 e 03:12. A ordem entre esses votos e o encerramento não é testável com a base, que não guarda a hora deles; o leitor antigo do script também não a testa."
+  },
+  {
+   "hipotese": "Primeiro voto antes da abertura indica relógio fora de ordem",
+   "teste": "Listar as seções com primeiro voto do log antes de data_hora_abertura do BU",
+   "resultado": "8 seções no país, todas com 2 a 4 logd.dat e marca de contingência (RS 85111/124/106, MA 9210/3/397, MA 9598/102/12, MA 7005/12/149, RJ 58254/50/98, RS 88676/48/28, RJ 60011/214/22, SP 71374/172/98). O primeiro voto vem do log da urna substituída e a abertura do BU é a da urna de contingência (2 a 209 min depois). Não é relógio fora de ordem."
+  },
+  {
+   "hipotese": "Seções que ficaram fora por falta de campo escondem casos",
+   "teste": "Contar BU sem log, log sem BU e falta de último voto ou encerramento",
+   "resultado": "Encerramento do BU nunca falta. Ficam fora 11 seções com log sem voto no dia do pleito (6 em 2022-t1, 4 em 2022-t2, 1 em 2024-t2; o BU tem comparecimento entre 162 e 359, ou seja, o log do pacote não cobre a votação), 63 BUs sem log (56, 5, 0, 0, 0, 2) e 12 logs sem BU (7, 4, 1, 0, 0, 0). Total fora: 86 de 2.517.674 seções com BU ou log."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Ordem interna da urna preservada: o encerramento é registrado depois do último voto em todas as seções",
+   "previsao": "0 inversões em qualquer leitor que use o mesmo relógio, em todos os pleitos e UFs, inclusive fora das 11 UFs do script",
+   "o_que_os_dados_mostram": "0 em 2.517.588 seções nos seis pleitos, país inteiro; menor folga de 6 a 17 s.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "As 395 vêm de base de tempo diferente na coluna encerrou_min (Brasília × hora local, ou outro evento de encerramento)",
+   "previsao": "Lidas com o mesmo relógio e o mesmo evento (último encerramento confirmado), as 395 coincidem com o BU; as negativas ficam nos estados com fuso diferente de Brasília",
+   "o_que_os_dados_mostram": "0 de 395 passam de 2 min; as 273 negativas ficam em AC, AM, MS, MT, RO e RR (−1 h e −2 h); as 122 positivas ficam em UFs no horário de Brasília, onde encerrou_min marca outro instante.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Votos registrados depois do encerramento",
+   "previsao": "Haveria seções com último voto posterior ao encerramento, em algum leitor",
+   "o_que_os_dados_mostram": "Nenhuma, nem no leitor antigo (script) nem na passada; só fica sem teste a ordem dos votos depois da meia-noite em 11 seções.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Seis pleitos, todas as UFs (o script cobre 11 UFs em 5 pleitos e o país só em 2026-t2): 0 inversões em todos. Encerramento do log × encerramento do BU: 0 diferenças > 2 min nos seis pleitos. Primeiro voto × abertura: 8 casos, todos de contingência.",
+ "materialidade": "Nenhum voto envolvido: é ordem de carimbos de tempo. Não se compara com margem.",
+ "o_que_falta": "Hora dos votos depois da meia-noite nas 11 seções (não está na base consolidada; exige abrir os pacotes). Regra exata de encerrou_min em research/anomalias_2t (não é necessária para o fechamento).",
+ "nao_conferido": "Não abri pacotes para este achado. Não testei a ordem dos votos depois da meia-noite nas 11 seções listadas. Não refiz as classes do leitor antigo (limpa, agregada, contingência); usei o CSV do script para conferir 1.488.885. Não verifiquei a regra que gera encerrou_min nem a coluna closing de hab_2026_t2.parquet usada pelo script; comparei com o BU decodificado. A diferença de 1 seção entre 497.894 (registro) e 497.895 (CSV C2-08_2026t2_ultimo_voto_x_encerramento_uf.csv) não foi rastreada.",
+ "altera_publicado": false,
+ "errata": "Corrigir a descrição das 395 no registro: não são '273 casos de −120 min em AM/AC e 122 de +114..+120'. São 253 casos entre −100 e −30 min (cerca de −60: AM 96, MT 102, MS 32, RR 16, RO 7), 20 casos de −120 min (AC 4, AM 16) e 122 casos positivos de +2 a +120 min (103 entre +2 e +30) em UFs no horário de Brasília. Todos vêm da coluna encerrou_min; com o encerramento confirmado do próprio log, nenhum passa de 2 min. Acrescentar que 11 seções com votos depois da meia-noite (10 em 2022-t1, 1 em 2024-t1) ficam fora do teste de ordem. 2026-t2: 497.895 seções no CSV do script.",
+ "titulo_corrigido": "Relógio do log × relógio do BU: nenhuma seção com último voto após o encerramento do BU (1,49 M seções limpas e 497.894 de 2026 T2); 395 discrepâncias de 'Encerrar votação' em 2026 T2 são de base de tempo (273 negativas, de cerca de −60 ou −120 min, em UFs de outro fuso; 122 positivas, de +2 a +120 min)",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

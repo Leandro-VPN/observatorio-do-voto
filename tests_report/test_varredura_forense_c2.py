@@ -236,3 +236,25 @@ def test_blocos_manifesto_sintetico():
     assert len(bl) == 1 and bl[0]['user'] == 'UEAO123' and bl[0]['when'] == '20261025T171000'
     assert bl[0]['entries'] == {'x-log.jez': h1.hex(), 'x-bu.dat': h2.hex()}
     assert C2.bloco_hardware(bl) is bl[0] and C2.bloco_hardware([]) is None
+    assert bl[0]['entradas_ilegiveis'] == 0
+
+
+def test_manifesto_com_entrada_fora_do_formato_nao_perde_as_seguintes():
+    # a 2ª entrada não tem o trio {alg, hash, assinatura}: antes a leitura parava nela e o log (3ª) sumia sem aviso
+    h1, h3 = bytes(range(64)), bytes(range(64, 128))
+
+    def entrada(nome, h):
+        return _der_seq(_octets(nome), _der_seq(_octets(b'sha512'), _octets(h), _octets(b'sig')))
+
+    ruim = _der_seq(_octets(b'x-rdv.dat'), _octets(b'sem trio'))
+    entradas = _octets(_der_seq(_der_seq(entrada(b'x-bu.dat', h1), ruim, entrada(b'x-log.jez', h3))))
+    quando = b'\x9b' + _len(15) + b'20221030T171000'
+    ident = _der_seq(_der_seq(_octets(b'UEAO123')), _octets(b'a'), _octets(b'b'), _octets(b'c'))
+    raw = _der_seq(_der_seq(entradas, quando, ident))
+    bl = C2.blocos_manifesto(raw)
+    assert bl[0]['entries'] == {'x-bu.dat': h1.hex(), 'x-log.jez': h3.hex()} and bl[0]['entradas_ilegiveis'] == 1
+    pytest.importorskip('cryptography')
+    import integridade_lib as IL
+    man = IL.parse_manifest(raw)
+    assert set(man['blocks'][0]['entries']) == {'x-bu.dat', 'x-log.jez'} and man['blocks'][0]['entradas_ilegiveis'] == 1
+    assert man['blocks'][0]['entries']['x-log.jez'][0] == h3

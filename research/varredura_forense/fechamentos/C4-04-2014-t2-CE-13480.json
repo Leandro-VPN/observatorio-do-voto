@@ -1,0 +1,77 @@
+{
+ "id_sugerido": "C4-04-2014-t2-CE-13480",
+ "status_final": "EXPLICADO",
+ "status_anterior": "INEXPLICADO",
+ "resumo": "Refiz a soma de Itaitinga (CE) em 2014-t2 direto do BWEB bruto (79 seções): aptos 25848, comparecimento 21489, abstenções 4359; referência 25888, 21489, 4399. Bateu com o script: aptos -40, comparecimento 0, abstenções -40. A diferença é exatamente uma seção: zona 57, seção 281, que no 1º turno está no BWEB com 40 aptos, 3 comparecimento(s) e 37 abstenções (única seção do local de votação 1635) e não tem nenhuma linha no BWEB do 2º turno. No 1º turno o município fecha com a referência (80 seções, 25889/21836/4053); a seção 113 passa de 379 para 378 aptos entre os turnos, e 25889 - 1 = 25888 = 25848 + 40. No arquivo de governador do mesmo turno (research/bu/2014-t2/CE_GOVERNADOR.parquet) a seção 281 também não aparece (79 seções), e aparece no do 1º turno (80). A referência conta os 40 eleitores da seção como aptos e como abstenções no 2º turno, e o comparecimento da zona é igual à soma das demais seções: oficialmente a seção teve comparecimento zero. No layout de 2014 o BWEB tem uma linha por votável com voto, e nenhuma das 428.852 seções do 2º turno tem comparecimento 0, de modo que seção sem comparecimento não aparece no arquivo. Em todo o país, só duas seções do 1º turno de 2014 faltam no 2º (esta e a do outro município do mesmo padrão), ambas entre as 10 seções com comparecimento de até 3 no 1º turno. Nenhum voto difere entre as duas publicações; a diferença é só de eleitorado e abstenção de uma seção sem boletim com votos.",
+ "reproducao": {
+  "numero_principal": "BWEB - referência: aptos -40, comparecimento 0, abstenções -40",
+  "refeito": "BWEB 25848/21489/4359 x referência 25888/21489/4399 = -40/0/-40; seção 57/281 com 40 aptos no 1º turno e ausente no 2º",
+  "bateu": true,
+  "como": "DuckDB sobre research/bu/2014-t2/CE_PRESIDENTE.parquet e research/bu/2014-t1/CE_PRESIDENTE.parquet, filtro cast(CD_MUNICIPIO as int) = 13480, group by NR_ZONA, NR_SECAO (max de QT_APTOS, QT_COMPARECIMENTO, QT_ABSTENCOES; sum de QT_VOTOS; max de NR_LOCAL_VOTACAO); soma por zona comparada com research/segundo_turno_2026/ref/munzona_2014_presidente_zonas.parquet (turnos 1 e 2); junção externa das seções do 1º com as do 2º turno por zona e seção."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção ou de tipo no script (código de município, zona com zero à esquerda, duplicata de seção)",
+   "teste": "Soma refeita direto de research/bu/<pleito>/<UF>_PRESIDENTE.parquet (CD_MUNICIPIO, NR_ZONA, NR_SECAO convertidos para inteiro; uma linha por seção com max de QT_APTOS/QT_COMPARECIMENTO/QT_ABSTENCOES) e comparada com munzona_<ano>_presidente_zonas.parquet por zona; contagem de conversões nulas, de chaves duplicadas e de seções com QT_* não constantes entre linhas.",
+   "resultado": "Não é artefato de junção: as somas refeitas são idênticas às do CSV do script; 0 conversões nulas, 0 chaves duplicadas, 0 seções com QT_* variando entre linhas, 0 seções com aptos != comparecimento + abstenções e 0 com soma de votos != comparecimento no município."
+  },
+  {
+   "hipotese": "Seção gravada sob outro código de município ou outra zona no arquivo do turno",
+   "teste": "Busca, no BWEB bruto da UF e do turno, de qualquer linha com a mesma zona e o mesmo número de seção em qualquer município (casos com seção identificada).",
+   "resultado": "Nenhuma linha encontrada: a seção não está no arquivo do turno sob nenhum código de município."
+  },
+  {
+   "hipotese": "Referência de outro turno ou de outro cargo",
+   "teste": "Comparação por zona usando NR_TURNO do próprio pleito; scripts/captura_munzona.py filtra CD_CARGO = 1 (presidente).",
+   "resultado": "O comparecimento da referência coincide com o do BWEB do mesmo turno em todas as zonas do município (e difere do outro turno), o que só ocorre com o turno certo."
+  },
+  {
+   "hipotese": "Campo 'agregadas = 0' usado pelo script como evidência",
+   "teste": "Leitura do esquema do BWEB de 2014 e de 2018.",
+   "resultado": "O layout de 2014 não tem a coluna DS_AGREGADAS; 'agregadas = 0' em 2014 é vazio por construção, não medição, e o status sugerido INEXPLICADO dependia desse campo. No BWEB de 2018 a coluna existe (PR: '#NULO#' em todas as seções do município e da zona 83 no 2º turno)."
+  },
+  {
+   "hipotese": "BWEB do 2º turno gerado antes de a seção ser totalizada",
+   "teste": "Data de geração do arquivo (DT_GERACAO/HH_GERACAO: 28/10/2014, dois dias depois do pleito) e comparação do comparecimento com a referência republicada em 2025.",
+   "resultado": "Uma totalização tardia apareceria como comparecimento a mais na referência; o comparecimento é idêntico nas duas fontes."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Seção presente na referência e sem boletim com votos no BWEB do 2º turno (comparecimento oficial zero)",
+   "previsao": "Diferença de aptos igual aos aptos de uma seção inteira que existe no 1º turno e falta no 2º; comparecimento igual; nenhuma outra seção muda nesse valor; seções com comparecimento 0 nunca aparecem no BWEB de 2014; a seção que some é uma seção de comparecimento mínimo.",
+   "o_que_os_dados_mostram": "Confirmado em todos os pontos: seção 57/281 com 40 aptos e 3 comparecimento(s) no 1º turno, ausente no 2º; diferença = 40; nenhuma seção com comparecimento 0 no BWEB de 2014; razão de comparecimento 2º/1º turno das demais seções do município 0,984 (UF: 0,980), sem acréscimo que indique eleitores remanejados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Seção agregada contada uma vez num lado e duas no outro",
+   "previsao": "A agregação vale para os dois turnos: a diferença apareceria também no 1º turno e alguma seção do 2º turno teria os aptos acrescidos.",
+   "o_que_os_dados_mostram": "No 1º turno o município fecha em zero com a referência; no 2º turno nenhuma seção ganhou os aptos da seção ausente.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) Eleitores aptos só para presidente (trânsito/exterior) contados de forma diferente",
+   "previsao": "Diferença presente nos dois turnos e sem correspondência com uma seção inteira.",
+   "o_que_os_dados_mostram": "Diferença só no 2º turno e igual a uma seção inteira.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(4) Erro de junção ou de tipo no script",
+   "previsao": "Soma refeita fecharia; a seção estaria no arquivo sob outra chave.",
+   "o_que_os_dados_mostram": "Soma refeita reproduz a diferença; nenhuma linha com essa zona e seção no arquivo do turno, sob nenhum município.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(5) Seção que funcionou no 2º turno e cujo resultado não foi totalizado",
+   "previsao": "Seção de porte comum, com comparecimento normal no 1º turno, e registro de comparecimento no cadastro.",
+   "o_que_os_dados_mostram": "A seção tinha 3 comparecimento(s) em 40 aptos no 1º turno; não há perfil de comparecimento de 2014 no disco para ver o cadastro. Não há indício a favor; não pôde ser excluída pelo cadastro.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra nos seis pleitos presidenciais (CSVs C4-04_<pleito>_municipios.csv): 11 linhas município×pleito com diferença (2014-t1: 2; 2014-t2: 4; 2018-t1: 1; 2018-t2: 2; 2022-t1: 1; 2022-t2: 1), em 7 municípios distintos; o resumo antigo falava em 12, eu conto 11. Elas se dividem em dois padrões. Padrão A (aptos -N, abstenções 0): Aracaju e N. S. do Socorro 2014 (N=2, nos dois turnos) e Manaus 2022 (N=84, nos dois turnos). Padrão B (aptos -N, abstenções -N, só no 2º turno): Itaitinga/CE 2014 (40), Franco da Rocha/SP 2014 (20), Vila Valério/ES 2018 (334), Santo Antônio do Sudoeste/PR 2018 (335). Fora dos dois padrões: Pastos Bons/MA 2018-t1 (comparecimento -94, abstenções +94). Controle do padrão A: em munzona_<ano>_presidente_zonas.parquet o resíduo QT_APTOS - QT_COMPARECIMENTO - QT_ABSTENCOES é diferente de zero, no Brasil, somente nas zonas 27 (Aracaju) e 34 (N. S. do Socorro) de SE em 2014 (resíduo 2 cada, nos dois turnos) e na zona 68 de Manaus em 2022 (84, nos dois turnos); em 2018 em nenhuma zona do Brasil. No exterior o resíduo aparece em 37 localidades em 2014 (684 aptos), 33 em 2018 (470) e 41 em 2022 (573), todas com comparecimento 0, abstenções 0, resíduo igual aos aptos e nenhuma seção no BWEB. Nenhum resíduo negativo. Controle do padrão B: antijunção nacional das seções do BWEB entre 1º e 2º turno (cache research/varredura_forense/C4/secoes_bweb_<pleito>_PRESIDENTE.parquet): em 2014 só duas seções existem no 1º turno e faltam no 2º (CE 13480 zona 57 seção 281; SP 64297 zona 192 seção 503); em 2018 só duas (ES 56227 zona 37 seção 87; PR 78573 zona 83 seção 15); em 2022 nenhuma; nenhuma seção existe só no 2º turno. Cada uma dessas quatro seções corresponde a um município do padrão B, com aptos do 1º turno igual à diferença (40, 20, 334, 335). No BWEB de 2014 e de 2018 não há nenhuma seção com comparecimento 0 (mínimo 1 em 428.854 e 428.852 seções em 2014; 1 e 3 em 454.450 e 454.448 em 2018).",
+ "materialidade": "Nenhum voto difere entre BWEB e referência (comparecimento idêntico; soma de votos do BWEB = comparecimento em todas as seções). O teto do que a seção ausente poderia envolver é 40 eleitores aptos; no 1º turno ela teve 3 comparecimento(s). Margem nacional de 2014-t2 no BWEB: 3.459.963 votos (54.501.118 x 51.041.155).",
+ "o_que_falta": "Natureza do local de votação 1635 (seção única de 40 eleitores; não há tabela de locais de 2014 no disco) e a ata da junta da zona 57 no 2º turno de 2014, que diria se a seção foi instalada sem comparecimento ou não foi instalada; colunas de seções não instaladas do munzona bruto; detalhe de votação por seção de 2014.",
+ "nao_conferido": "Se a seção foi instalada e ninguém compareceu ou se não foi instalada no 2º turno (a referência a trata como abstenção, diferente do tratamento dado às localidades do exterior sem seção, mas a coluna que distingue não está no disco); o tipo do local de votação; o registro de comparecimento no cadastro em 2014 (sem arquivo de perfil de 2014).",
+ "altera_publicado": false,
+ "errata": ""
+}

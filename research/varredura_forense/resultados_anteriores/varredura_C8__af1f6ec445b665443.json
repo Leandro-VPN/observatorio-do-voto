@@ -1,0 +1,697 @@
+{
+ "camada": "C8",
+ "checagens": [
+  {
+   "id": "C8-01",
+   "status": "feita",
+   "resultado_resumo": "Scan hierárquico (município → micro → meso → região imediata → intermediária), 200 permutações, semente 20261105. M5: 1 grupo acima do limite em 2026 (intermediária BA 2907 Irecê, t −4,82 com limite 4,79; 2022 t −1,67) e 1 em 2022 (intermediária PE 2603 Serra Talhada, t −4,58 com limite 4,29; 2026 t +1,92). É o esperado por acaso em 4 níveis × 2 anos. M1 com nulo de seções: 3 grupos-nível acima em 2026 e 4 em 2022, todos a mesma região de São Paulo (meso 3515, imediata 350001, intermediária 3501; micro 35061 só em 2022). O efeito é de +0,010 a +0,019 pp, igual nos dois anos. A dispersão entre municípios da mesma micro não passa o limite em nenhum ano (2026 máx 1,91 com limite 6,56; 2022 máx 1,81 com limite 6,20). O nulo com prédio como bloco não serve como referência: o M1 é centrado no prédio, então os 86–215 grupos acima por nível nesse nulo são artefato do nulo (|média| ≤ 0,25 pp, 2026 igual a 2022).",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m5_scan_grupos.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m5_scan_limites.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m5_municipios_isolados_2026.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m5_municipios_isolados_2022.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m1_scan_grupos_acima.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m1_scan_limites.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m1_dispersao_municipios_na_micro.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_geografia.csv"
+   ],
+   "numeros_chave": "M5 2026: limites p95 micro 6,93, meso 4,38, imediata 6,10, intermediária 4,80; máx |t| 6,06 (micro AM 13004 Juruá, abaixo do limite). M5 2022: 1 grupo acima. Municípios isolados com |r_std| ≥ 4: 99 em 2026 e 84 em 2022. Sem geografia IBGE: 60 em 2026 e 51 em 2022 (exterior). M1 com nulo de seções, 2026: zona lim 4,15 / máx 1,45; município 4,25 / 3,53; micro 3,90 / 3,81; meso 3,15 / 3,97 (SP). M1 2022: micro 3,65 / 3,70, meso 3,30 / 3,67. Desvio-padrão da média municipal do M1: 0,10 pp, contra 2,09 pp por seção."
+  },
+  {
+   "id": "C8-02",
+   "status": "feita",
+   "resultado_resumo": "Geração da urna (cert_emissor) e faixa de 1.000 números de certificado testadas dentro do prédio (chave uf|município|zona|local), com permutação do atributo dentro da zona. Pleitos: 2022 T2 (366.736 urnas, 11 UFs), 2026 T1 (384.987) e amostra 2026 T2 (28.823, 14 UFs). Resultado: nenhum efeito sobre o resultado em nenhum dos três pleitos (p de permutação 0,89, 0,96 e 0,95 para geração; 0,98, 0,15 e 0,14 para faixa de série). As médias por geração dentro do prédio ficam abaixo de 0,002 pp. Processo: dentro da zona, a urna antiga (AC URNA) tem mais habilitação manual (2022: 10,96% contra 4,49%; 2026 T1: 9,89% contra 6,1%) e mais contingência (2022: 5,6% contra 1,3%; 2026 T1: 1,39% contra 0,31% e 0,53%). Dentro do prédio a diferença por geração some, mas há poucos prédios mistos (156 em 2022 T2). A faixa de série fica acima do limiar BH em 9 de 17 testes de processo. Sem as seções com contingência, manual continua acima nos dois anos; encerramento e voto tardio deixam de passar.",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-02_tecnico_vs_geografia_resumo.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-02_geracao_por_nivel.csv",
+    "F:\\votos\\research\\varredura_forense\\quarentena\\rows-C8-C8-02.json"
+   ],
+   "numeros_chave": "Gerações 2022 T2: AC URNA 219.687, AC UE2020 147.041, 8 sem certificado (quarentena). 2026 T1: UE2022 153.359, UE2020 152.860, AC URNA 78.766, 2 sem certificado. Prédios mistos por geração: 156 (2022 T2), 3.186 (2026 T1), 147 (amostra 2026 T2). 0 stems inválidos. Contingência × faixa de série com efeito fixo de prédio: estatística 9.568 contra p95 de 861 (2022) e 6.557 contra 679 (2026 T1)."
+  },
+  {
+   "id": "C8-03",
+   "status": "feita",
+   "resultado_resumo": "CEFT 2026 T1 (384.987 seções, 1.996 máquinas) e 2022 T2 (366.736; sem campo de máquina), 11 UFs. Atributos testados dentro do prédio: máquina de geração de mídia, dia da carga e turno da carga, ambos da urna esperada. Desfechos: share_a, manual, tardio e encerramento (só seções sem troca), contingência e troca (todas). 52 rejeições BH em 330 testes, em quatro famílias. (1) Máquina × troca/contingência (MA, PR em 2026): vínculo mecânico, porque a máquina registrada é a da urna efetivada; as máquinas destacadas têm 0% de troca. (2) Dia/turno da carga × contingência: 25 rejeições, todas em 2022 T2. Em SP a contingência sobe de 0,9% (carga em 21/09) para 60,6% (29/09) enquanto a troca no CEFT fica entre 0,8% e 2,1%; em 2026 T1, 0 rejeições. (3) Turno × share_a: rejeitado no teste bruto em 6 de 16 combinações UF-pleito. Com controle da ordem da seção no prédio e do número de aptos, ficam 8 de 16 (inclui as UFs de contraste). RJ e SP têm o mesmo sinal em 2022 e 2026. BA (+0,17 pp) e MA (+0,62 pp) passam só em 2026 T1. (4) Turno × manual/tardio/encerramento: 16 de 132 testes; quase todos deixam de passar com o controle de ordem, exceto MA e SC em 2026. 99,88% dos nomes de máquina ZUFnnn trazem a zona da própria seção, ou seja, máquina = cartório.",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_ceft_maquina_carga_resumo.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_maquinas_t_dentro_predio.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_turno_carga_controle_ordem_secao.csv"
+   ],
+   "numeros_chave": "2026 T1: 34 de 198 testes com p < 0,05; 2022 T2: 54 de 132; BH total 52. Máquinas em mais de uma zona: 34 de 1.996. Trocas no CEFT: 2.380 (2026 T1) e 6.270 (2022 T2). Turno × share_a com controle (manhã − tarde): RJ 2026 −0,37 pp, RJ 2022 −0,23; SP 2026 −0,09, SP 2022 −0,10; PE 2022 +0,42; MG 2022 −0,16; BA 2026 +0,17; MA 2026 +0,62 (todos com p ≤ 0,01)."
+  },
+  {
+   "id": "C8-04",
+   "status": "feita",
+   "resultado_resumo": "Scan de processo no 2º turno, país inteiro (seções com ≥ 50 aptos, sem ZZ), nos níveis zona, município, micro e meso, com permutação de seções dentro da UF. 2026 e 2022 têm a mesma especificação. Manual: 1.964 grupos acima em 2026, dos quais 1.337 também acima em 2022 (estrutural). Contingência: 53 grupos em 2026 contra 241 em 2022; só 15 coincidem. Encerramento ≥ 19h: 50 grupos em 2026 contra 1 em 2022. 2026 tem 6.342 seções encerradas ≥ 19h contra 20 em 2022; as maiores são zona BA 5 (t 80), SP 381 (77), PB 76 (56), RJ 238 (53), RJ 65 e SP 1. Votos após 17h: 64 grupos em 2026 (zona SP 381 t 35,8; município SP 71072 t 28,6), sem controle de 2022 nesta base. Resíduo M1 das seções com o atributo contra as sem, na mesma zona com excesso: contingência 2026 −0,145 pp, 0 de 17 zonas com |t| ≥ 4; contingência 2022 −0,095 pp, 0 de 69; tardio 2026 −0,067 pp, 0 de 21.",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_scan_processo_acima_limite.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_scan_processo_limites.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_scan_processo_zonas_2026.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_residuo_trocadas_zonas_excesso.csv",
+    "F:\\votos\\research\\varredura_forense\\c8\\c8_04_grupos.parquet"
+   ],
+   "numeros_chave": "Limites p95 em 2026: contingência zona 6,24 (máx 13,24, GO z49); manual zona 5,19 (máx 26,6) e meso 3,32 (máx 45,3, Metropolitana de Fortaleza; 2022 −65,1); tardio_19h zona 25,96 (máx 80,2). Grupos acima: 2.131 em 2026, dos quais 1.352 também em 2022; 779 só em 2026; 1.926 só em 2022."
+  },
+  {
+   "id": "C8-08",
+   "status": "feita",
+   "resultado_resumo": "Locais 'alta' contra a taxa da UF (binomial com BH): 4 zonas e 4 municípios acima. Zonas: Rio z179 (8 de 31; esperado 0,6), Feira de Santana z157 (9 de 31), Camaçari z171 (8 de 29), Lauro de Freitas z180 (9 de 41). Teixeira de Freitas z183 (p 1,2e-3) e Araripina z84 (p 0,012) não passam o BH. Prédios alta contra os demais do mesmo município no 2T 2026 (451 prédios): sem diferença de resultado (Δ fatia A T1→T2 +0,025 pp, t 0,4; M1 médio +0,003, t 0,7). Diferenças de processo e de composição: Δ comparecimento +1,33 pp (t 16,4), eleitores com 60+ anos −2,8 pp (t −9,7), baixa escolaridade +2,1 pp (t 4,0), manual no 2T −0,4 pp (t −3,8). A lista de 471 locais de alta habilitação manual da cadência tem 22 linhas repetidas; seus 449 locais únicos estão todos entre os 451 locais 'alta', então não é confirmação independente.",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-08_concentracao_locais_alta_por_zona.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-08_concentracao_locais_alta_por_municipio.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-08_predios_alta_vs_mesmo_municipio_2026t2.csv",
+    "F:\\votos\\research\\varredura_forense\\quarentena\\rows-C8-C8-08.json"
+   ],
+   "numeros_chave": "29.032 locais, 451 alta; zonas BH 4 e municípios BH 4. Δ comparecimento dos prédios alta 3,60 pp contra 1,51 pp dos demais."
+  },
+  {
+   "id": "C8-09",
+   "status": "feita",
+   "resultado_resumo": "Autocorrelação de 1ª ordem entre seções vizinhas na ordem do número de certificado (proxy de série), na mesma zona e em prédios diferentes, com desfecho centrado no prédio; janelas de 20 séries; nulo = embaralhar a ordem dentro da zona. Resultado (res_pp/share_a): nada nos três pleitos (ρ +0,0008, +0,0028 e −0,0026; p 0,995, 0,83 e 0,995). Processo: contingência correlaciona ao longo da série nos três pleitos (ρ +0,093, +0,066 e +0,075). Manual sem contingência correlaciona em 2022 (ρ +0,034) e não em 2026 T1 (+0,001). Encerramento sem contingência não correlaciona.",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-09_autocorrelacao_serie.csv"
+   ],
+   "numeros_chave": "6 rejeições BH em 30 testes (15 desfechos × 2 estatísticas). IC95 de permutação para ρ por volta de (−0,010; −0,002)."
+  },
+  {
+   "id": "C8-11",
+   "status": "feita",
+   "resultado_resumo": "As 152 exceções de relógio cruzadas com o CEFT e a integridade. 74 são troca de urna no CEFT (60 em 2022 T1). 58 são carga no próprio dia sem troca, com o CEFT confirmando a mesma data (38 em 2022 T1, 16 em 2022 T2, 4 em 2026 T1; cargas entre 06:08 e 08:13). 11 têm BU emitido 0,1 a 25 min depois do recebimento no TSE. 5 encerraram depois da meia-noite (2022 T1, BA/MA/PA). 1 urna teve o relógio reiniciado (CE 15474 z22 s231 2022 T2: BU e assinatura datados de 2009-01-01). 3 não têm CEFT (2026 T2, PA). O número da urna no log é igual a NR_URNA_EFETIVADA em 149 de 152 casos. Das 75 cargas no dia em 2022 T1 (PR 30, SP 23, BA 22), 56 são troca. 26 zonas têm 2 ou mais exceções (a maior é PR z75, com 12, todas troca).",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-11_relogio_excecoes_x_ceft.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-11_excecoes_por_zona.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-11_excecoes_por_maquina.csv"
+   ],
+   "numeros_chave": "Classes: troca 74; carga no dia confirmada 58; recebimento TSE antes da urna 11; fora da data 5; sem CEFT 3; ordem interna (2009) 1. Assinatura fora do dia: 13. Máquinas com 2 ou mais exceções: 2."
+  },
+  {
+   "id": "C8-12",
+   "status": "feita",
+   "resultado_resumo": "Exterior: 59 postos em 2026 e 51 em 2022 (51 comparáveis; os 8 sem par recebem NOT_COMPARABLE). Resíduo M5 ponderado de −1,13 pp em 2026 contra −0,52 pp em 2022; restrito aos postos com par, −1,21 pp. Desvio-padrão entre postos 2,2 pp; correlação por posto entre 2022 e 2026 de 0,39; os 5 maiores postos respondem por 48% do desvio. Maiores postos: Tóquio −3,58 (2022 −2,20), Nagóia −2,96 (−5,78), Sydney −3,44 (−0,12), Buenos Aires −3,05, Barcelona −2,76 (+0,15). Pequenos extremos: Caracas −9,24 (242 votos, sem par), Ciudad del Este −8,07 (2022 −9,47), Ramallah +6,61 (sem par).",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-12_exterior_postos.csv"
+   ],
+   "numeros_chave": "Soma de n2: 354.428 em 2026 e 278.318 em 2022. 3 postos com |resíduo| ≥ 5 pp."
+  },
+  {
+   "id": "C8-10",
+   "status": "feita",
+   "resultado_resumo": "Correlação por zona dos excessos entre P2022b, M2024, M2024b, P2026 e o 2T 2026 nacional (11 UFs, 1.949 zonas). Manual é estrutural: Spearman entre anos de +0,36 a +0,77, e +0,98 entre 2026 T1 e T2. Contingência se repete só dentro do mesmo ano (T1×T2: +0,72 em 2024 e +0,81 em 2026); entre anos fica entre +0,03 e +0,25 (2022 T2 × 2026 T2: +0,04). Encerramento tem persistência moderada (+0,30 a +0,71 entre anos; 2026 T1 × T2 só +0,17, porque o 2T 2026 mede ≥ 19h). Máquina de carga em 2024 T1: 0 rejeições BH dentro do prédio em 132 testes; 29 rejeições com efeito fixo de zona (máquina = cartório).",
+   "arquivos": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-10_correlacao_zonas_entre_eleicoes.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-10_zonas_t_por_eleicao.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-10_ceft_maquina_2024t1_resumo.csv"
+   ],
+   "numeros_chave": "Top 5% em ambos: manual P2026 × P2026b 82 contra 4,9 esperados; contingência P2022b × P2026b 6 contra 4,9; encerramento P2022b × P2026b 41 contra 4,9."
+  },
+  {
+   "id": "C8-05",
+   "status": "nao_feita",
+   "motivo": "Depende da passada pesada e de nova versão do protocolo das janelas (permutação de cerca de 7 h em janelas_horario.py, vedada aqui).",
+   "resultado_resumo": "A passada deve acrescentar os níveis micro, meso e imediata (códigos em C8-01_geografia.csv) a Agrupamentos e repetir clusters e permutação nas janelas 10:45–18:45, 08:00–10:45, 12:00–17:00 e 10:30–17:15.",
+   "arquivos": []
+  },
+  {
+   "id": "C8-06",
+   "status": "nao_feita",
+   "motivo": "A parte pesada depende da passada de logs.",
+   "resultado_resumo": "A passada deve contar, por seção, as linhas 'Solicita digital. Tentativa [n]', 'Falha na captura da digital', 'ERROR opening the biometric reader' e as habilitações manuais não associadas (A-002), nas 27 UFs do 2T 2026 e nas 11 do 2T 2022. Deve gravar n_atendimentos, n_com_2+_tentativas, n_manual_nao_associado e n_erros_leitor.",
+   "arquivos": []
+  },
+  {
+   "id": "C8-07",
+   "status": "nao_feita",
+   "motivo": "Depende da passada de logs.",
+   "resultado_resumo": "A passada deve ler as ~100 primeiras linhas de cada logd.dat e extrair Identificação do Modelo de Urna, Versão da aplicação, Versão do UEFI e o 3º campo (série em 2026) por seção. Depois, repetir efeito_dentro_predio por modelo e versão.",
+   "arquivos": []
+  }
+ ],
+ "achados": [
+  {
+   "id_sugerido": "C8-04-A4",
+   "titulo": "Encerramento a partir das 19h agrupado por zona no 2T 2026, sem par em 2022",
+   "pleito": "2026-t2 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "BA, PB, PE, RJ, SP",
+   "escopo": "50 grupos acima do limite; 6.342 seções encerradas ≥ 19h em 2026 contra 20 em 2022",
+   "tipo": "cluster de processo",
+   "efeito": "Zona BA 5 t +80,2, SP 381 +77,3, PB 76 +56,3, RJ 238 +53,4, RJ 65 +53,2, SP 1 +51,8 (limite p95 da zona 25,96); em 2022, 0 desses grupos acima. Resíduo M1 das seções tardias contra as demais nas 21 zonas com excesso: −0,067 pp, nenhuma zona com |t| ≥ 4.",
+   "efeito_num": 80.2,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo; o resultado das seções tardias não difere das vizinhas da mesma zona.",
+   "artefato_excluido": "Seções com < 50 aptos e ZZ fora; zona com chave uf+zona; permutação de seções dentro da UF; t2_enc_min da base (mesma régua em 2022).",
+   "controles": "2022 T2 com a mesma especificação: 1 grupo acima (micro); C8-10: encerramento por zona 2026 T1 × T2 Spearman +0,17.",
+   "hipoteses": [
+    "Orientação por zona ou cartório para cancelar o encerramento e aguardar",
+    "Fila real no fim do dia em zonas grandes",
+    "Falha de transmissão ou procedimento local"
+   ],
+   "status_sugerido": "INEXPLICADO",
+   "dados_externos": "Atas das mesas e registros de ocorrência por zona (TRE) sobre prorrogação",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_scan_processo_acima_limite.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_residuo_trocadas_zonas_excesso.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-04-A1",
+   "titulo": "Votos após 17h agrupados por zona no 2T 2026 (mesmas zonas do encerramento tardio)",
+   "pleito": "2026-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "AM, BA, PB, RJ, RO, SC, SP",
+   "escopo": "64 grupos (20 zonas, 1 município, 13 micros, 30 mesos)",
+   "tipo": "cluster de processo",
+   "efeito": "Zona SP 381 t +35,8 (limite 7,68); município SP 71072 t +28,6 (limite 17,1); micro São Paulo +24,2; zona RJ 238 +17,3.",
+   "efeito_num": 35.8,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Mesma base e permutação de C8-04",
+   "controles": "NOT_COMPARABLE: secoes_2022.parquet não tem votos por hora; o controle de 2022 existe só para os grupos de anomalias_logs.",
+   "hipoteses": [
+    "Mesma causa do encerramento ≥ 19h",
+    "Fila no fim do dia"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Votos por hora por seção em 2022 T2 (passada de logs 2022)",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_scan_processo_acima_limite.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-03-A3",
+   "titulo": "Turno da carga da urna × fatia de A dentro do prédio: continua acima do limiar depois de controlar a ordem da seção",
+   "pleito": "2026-t1 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "BA, MA, MG, PE, RJ, SP",
+   "escopo": "16 combinações UF-pleito, 15.927 a 103.088 seções cada",
+   "tipo": "cluster técnico (carga) × resultado",
+   "efeito": "Manhã − tarde com controle de ordem e tamanho: RJ 2026 −0,37 pp (2022 −0,23); SP 2026 −0,09 (2022 −0,10); MA 2026 +0,62 (2022 +0,07, não passa); BA 2026 +0,17 (2022 −0,01, não passa); PE 2022 +0,42; MG 2022 −0,16. Todos com p ≤ 0,01 e BH.",
+   "efeito_num": 0.62,
+   "materialidade_min": 0,
+   "materialidade_max": 20833,
+   "margem_referencia": "Margem da UF no 1T 2026 e no 2T 2022. O teto supõe |coef| × seções × 150 votos e é uma ordem de grandeza.",
+   "artefato_excluido": "Só urnas sem troca no CEFT; carga da urna esperada; efeito fixo de prédio; permutação do turno dentro da zona; controle de rank da seção no prédio e de log(aptos).",
+   "controles": "2022 T2 lado a lado: RJ e SP repetem o sinal (estrutural). BA e MA passam só em 2026 T1.",
+   "hipoteses": [
+    "A ordem da carga segue a ordem das seções e a idade do eleitorado de forma não linear",
+    "Composição residual",
+    "Acaso de família (11 UFs × 3 atributos × 6 desfechos × 2 pleitos)"
+   ],
+   "status_sugerido": "INEXPLICADO",
+   "dados_externos": "Perfil do eleitorado de 2026 por seção (idade e escolaridade)",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_turno_carga_controle_ordem_secao.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_ceft_maquina_carga_resumo.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-01-A2",
+   "titulo": "Região intermediária BA 2907 (Irecê): média do resíduo M5 acima do limite de permutação em 2026",
+   "pleito": "2026-t2 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "BA",
+   "escopo": "29 municípios; 261.714 votos",
+   "tipo": "cluster territorial (M5)",
+   "efeito": "−1,50 pp (t −4,82; limite p95 4,79) em 2026; 2022 −0,34 pp (t −1,67)",
+   "efeito_num": -1.5,
+   "materialidade_min": 1968,
+   "materialidade_max": 3936,
+   "margem_referencia": "Margem nacional do 2T 2026; o M5 é previsão por composição do 1T, não margem.",
+   "artefato_excluido": "M5 treinado nas outras UFs; permutação de municípios dentro da UF; 200 permutações",
+   "controles": "2022 com a mesma especificação não passa. O único grupo de 2022 acima é outro (PE 2603). Esperado ao acaso: ~0,4 grupo em 4 níveis × 2 anos.",
+   "hipoteses": [
+    "Gradiente regional real não capturado pelo M5",
+    "Heterogeneidade do modelo por UF",
+    "Acaso de família (passa por 0,03)"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Perfil do eleitorado de 2026 por seção; malha de vizinhança IBGE",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m5_scan_grupos.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m5_scan_limites.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-03-A2",
+   "titulo": "Data da carga da urna esperada × contingência no log (2022 T2): sobe de 0,9% para 60,6% com a data, enquanto a troca no CEFT fica plana",
+   "pleito": "2022-t2 / 2026-t1",
+   "cargo": "PRESIDENTE",
+   "uf": "BA, CE, MA, MG, PA, PE, PR, RJ, RS, SC, SP",
+   "escopo": "25 de 88 testes UF × atributo × desfecho, todos em 2022 T2",
+   "tipo": "cluster de processo (carga)",
+   "efeito": "SP: contingência por dia de carga 0,9% (21/09), 2,3% (24/09), 9,8% (27/09), 17,1% (28/09), 60,6% (29/09, 236 seções); troca no CEFT entre 0,8% e 2,1%. Estatística dentro do prédio de SP: 4.243 contra p95 de 40.",
+   "efeito_num": 4243,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Data da carga da urna esperada (anterior à troca). Contingência = log identificado só pelo nome do arquivo (make_fiscalizacao_study: identity_status PARSED_FILENAME).",
+   "controles": "2026 T1 com o mesmo desenho: 0 rejeições",
+   "hipoteses": [
+    "Urnas carregadas no fim de setembro são recargas, cujo log o leitor identifica pelo nome do arquivo",
+    "Cartórios que carregam tarde trocam mais urnas"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Registro de recarga por urna (atas de carga dos TREs)",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_ceft_maquina_carga_resumo.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-02-A2",
+   "titulo": "Urnas da geração antiga (AC URNA) concentram contingência e habilitação manual dentro da mesma zona, em 2022 e 2026",
+   "pleito": "2022-t2 / 2026-t1 / 2026-t2 (amostra)",
+   "cargo": "PRESIDENTE",
+   "uf": "11 UFs",
+   "escopo": "366.736 urnas (2022 T2), 384.987 (2026 T1), 28.823 (amostra 2026 T2)",
+   "tipo": "cluster técnico (processo)",
+   "efeito": "Média bruta. Contingência AC URNA × nova: 5,6% × 1,3% (2022); 1,39% × 0,31%/0,53% (2026 T1). Manual: 10,96% × 4,49% (2022); 9,89% × 6,1% (2026 T1). Com efeito fixo de zona: p 0,005 em todos. Dentro do prédio: p 0,03 a 0,95 (156 a 3.186 prédios mistos).",
+   "efeito_num": 6409,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Vínculo urna→seção pelos 13 dígitos do stem (0 inválidos); 10 urnas sem certificado em quarentena",
+   "controles": "Mesmo sinal em 2022 T2 e 2026 T1",
+   "hipoteses": [
+    "Leitor biométrico antigo falha mais",
+    "Urnas antigas alocadas a prédios com eleitorado mais idoso ou rural",
+    "Na contingência a urna registrada é a substituta"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Modelo exato e leitor por urna (C8-07, C8-06); critério de alocação do TRE",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-02_tecnico_vs_geografia_resumo.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-02_geracao_por_nivel.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-02-A3",
+   "titulo": "Faixa de número de série (blocos de 1.000) associada a manual e contingência dentro do prédio",
+   "pleito": "2022-t2 / 2026-t1 / 2026-t2 (amostra)",
+   "cargo": "PRESIDENTE",
+   "uf": "11 UFs",
+   "escopo": "9 de 17 testes de processo acima do limiar BH",
+   "tipo": "cluster técnico (série × processo)",
+   "efeito": "Manual 2022: 5.433 contra p95 de 857 (740 graus de liberdade); sem as seções com contingência, 3.703 contra 882. Manual 2026 T1: 988 contra 733; sem contingência, 926 contra 755. Encerramento e voto tardio deixam de passar sem contingência. Resultado sem efeito.",
+   "efeito_num": 6.3,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Efeito fixo de prédio; permutação na zona; variante sem a urna substituta",
+   "controles": "2022 e 2026 lado a lado",
+   "hipoteses": [
+    "Faixa de série = modelo UE2009–2015 com leitor diferente",
+    "Urnas de reserva em faixas próprias",
+    "Séries contíguas carregadas juntas"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Modelo por urna (C8-07); lote e fornecimento",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-02_tecnico_vs_geografia_resumo.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-04-A2",
+   "titulo": "Contingência agrupada por zona no 2T 2026 (53 grupos), menos que em 2022 (241) e em lugares diferentes",
+   "pleito": "2026-t2 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "AL, BA, CE, ES, GO, MA, MG, MS, PB, PE, PR, RJ, RS, SC",
+   "escopo": "53 grupos em 2026; 15 também acima em 2022",
+   "tipo": "cluster de processo",
+   "efeito": "Zona GO 49 t +13,2 (2022 −0,2); micro São Luís +11,2 (2022 −8,1); limite da zona 6,24. Resíduo M1 das seções com contingência − sem: −0,145 pp (17 zonas, nenhuma com |t| ≥ 4); 2022 −0,095 pp (69 zonas).",
+   "efeito_num": 13.2,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Contingência pelos bins (nested logs); seções < 50 aptos e ZZ fora",
+   "controles": "2022 T2; C8-10: contingência entre anos Spearman +0,03 a +0,25, dentro do ano +0,72/+0,81",
+   "hipoteses": [
+    "Evento local do ano (lote ou cartório)",
+    "Urnas e cartórios do mesmo ano"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Registro do TRE de urnas de contingência por zona",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_scan_processo_acima_limite.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_residuo_trocadas_zonas_excesso.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-08-A1",
+   "titulo": "Prédios de prioridade alta: comparecimento sobe mais do 1T para o 2T 2026 que nos demais prédios do município, sem diferença de resultado",
+   "pleito": "2026-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "11 UFs",
+   "escopo": "451 prédios marcados contra 72.876 outros",
+   "tipo": "cluster de processo × composição",
+   "efeito": "Δ comparecimento +1,33 pp (t 16,4); 60+ anos −2,8 pp (t −9,7); baixa escolaridade +2,1 pp (t 4,0); Δ fatia A +0,025 pp (t 0,4); M1 +0,003 (t 0,7)",
+   "efeito_num": 1.333,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Sem efeito no resultado",
+   "artefato_excluido": "Prédio como unidade; efeito fixo de município",
+   "controles": "Perfil 2022 na mesma tabela",
+   "hipoteses": [
+    "Seleção pelo comportamento do 1T 2026 (regressão à média)",
+    "Composição mais jovem e com menor escolaridade"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Perfil do eleitorado de 2026 por seção",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-08_predios_alta_vs_mesmo_municipio_2026t2.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-08-A4",
+   "titulo": "Locais de prioridade alta concentrados em 4 zonas acima do acaso",
+   "pleito": "2022-t1 a 2026-t1",
+   "cargo": "PRESIDENTE/PREFEITO",
+   "uf": "RJ, BA",
+   "escopo": "Rio z179 8/31; Feira z157 9/31; Camaçari z171 8/29; Lauro de Freitas z180 9/41",
+   "tipo": "cluster de processo",
+   "efeito": "Binomial contra a taxa da UF: p 5,6e-8 a 1,3e-6; Teixeira de Freitas z183 (p 1,2e-3) e Araripina z84 (p 0,012) não passam o BH",
+   "efeito_num": 4,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Teste binomial com BH",
+   "controles": "Persistência multiano já documentada; C8-10 manual estrutural",
+   "hipoteses": [
+    "Logística do cartório",
+    "Composição"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Registro de ocorrências do TRE por zona",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-08_concentracao_locais_alta_por_zona.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C8-02-A1",
+   "titulo": "Geração da urna e faixa de série × resultado dentro do prédio: nenhuma diferença acima do limiar (refaz o teste de SP em 11 UFs)",
+   "pleito": "2022-t2 / 2026-t1 / 2026-t2 (amostra)",
+   "cargo": "PRESIDENTE",
+   "uf": "11 UFs",
+   "escopo": "327.743 urnas com resíduo (2022 T2), 384.985 (2026 T1), 27.150 (amostra)",
+   "tipo": "cluster técnico (resultado), negativo",
+   "efeito": "p de permutação 0,886 / 0,960 / 0,945 (geração) e 0,980 / 0,149 / 0,144 (série); médias dentro do prédio ≤ 0,0016 pp",
+   "efeito_num": 0.0016,
+   "materialidade_min": 0,
+   "materialidade_max": 1355,
+   "margem_referencia": "Margem nacional",
+   "artefato_excluido": "Efeito fixo de prédio; permutação na zona",
+   "controles": "2022 e 2026 lado a lado",
+   "hipoteses": [
+    "Poucos prédios mistos limitam o poder do teste de geração"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "Modelo exato por urna (C8-07)",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-02_tecnico_vs_geografia_resumo.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-03-A1",
+   "titulo": "Máquina de geração de mídia × troca/contingência: vínculo mecânico do campo do CEFT",
+   "pleito": "2026-t1",
+   "cargo": "PRESIDENTE",
+   "uf": "MA, PR",
+   "escopo": "4 de 22 testes; 115 e 216 máquinas",
+   "tipo": "artefato de vínculo",
+   "efeito": "Máquinas com |t| ≥ 4 têm 0% de troca: a máquina do CEFT é a da urna efetivada; 99,88% dos nomes trazem a zona da própria seção",
+   "efeito_num": 100.9,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Máquina × resultado, manual e tardio: 0 rejeições",
+   "controles": "2024 T1: 0 rejeições BH dentro do prédio",
+   "hipoteses": [
+    "Vínculo mecânico"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "Máquina da urna esperada",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_maquinas_t_dentro_predio.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-03-A4",
+   "titulo": "Data e turno da carga × manual, tardio e encerramento dentro do prédio",
+   "pleito": "2026-t1 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "BA, MG, PA, PR, RJ, RS, SC, SP",
+   "escopo": "16 de 132 testes",
+   "tipo": "cluster de processo (carga)",
+   "efeito": "Ex.: BA 2026 turno × tardio 60,8 contra p95 de 3,0. Com controle de ordem, manual só continua em MA (+0,33 pp) e SC (+0,31 pp) em 2026.",
+   "efeito_num": 60.8,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Urna esperada sem troca; efeito fixo de prédio",
+   "controles": "2022 e 2026",
+   "hipoteses": [
+    "Ordem da seção e idade do eleitorado",
+    "Outra leva de urnas"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Modelo por urna; perfil de 2026",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_ceft_maquina_carga_resumo.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-03_turno_carga_controle_ordem_secao.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-09-A1",
+   "titulo": "Ordem do número de série: contingência (e manual em 2022) autocorrelacionados entre prédios; resultado não",
+   "pleito": "2022-t2 / 2026-t1 / 2026-t2 (amostra)",
+   "cargo": "PRESIDENTE",
+   "uf": "11 UFs (14 na amostra)",
+   "escopo": "6 de 30 testes BH",
+   "tipo": "cluster técnico (série)",
+   "efeito": "ρ contingência +0,093 / +0,066 / +0,075; manual sem contingência +0,034 (2022) e +0,001 (2026 T1); resultado +0,0008 / +0,0028 / −0,0026",
+   "efeito_num": 0.093,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Desfecho centrado no prédio; só pares de prédios diferentes",
+   "controles": "Três pleitos",
+   "hipoteses": [
+    "Urnas de reserva em séries contíguas",
+    "Faixa de série = modelo"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Lote e modelo por urna",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-09_autocorrelacao_serie.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-01-A1",
+   "titulo": "Resíduo M1 agregado na região de São Paulo acima do limite em 2026 e 2022, com efeito desprezível",
+   "pleito": "2026-t2 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "SP",
+   "escopo": "Meso 3515, imediata 350001, intermediária 3501 (e micro 35061 em 2022); cerca de 50 mil seções",
+   "tipo": "cluster territorial (M1)",
+   "efeito": "t +3,97 a +4,02 em 2026 e +3,65 a +3,79 em 2022; médias de +0,010 a +0,019 pp",
+   "efeito_num": 4.02,
+   "materialidade_min": 0,
+   "materialidade_max": 2166,
+   "margem_referencia": "Margem nacional",
+   "artefato_excluido": "Nulo de seções; o nulo com prédio como bloco é artefato (M1 centrado no prédio)",
+   "controles": "2022 igual",
+   "hipoteses": [
+    "Estrutura do modelo M1 na metrópole"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Nenhum",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m1_scan_grupos_acima.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-01-A3",
+   "titulo": "Região intermediária PE 2603 (Serra Talhada) acima do limite só em 2022 (controle)",
+   "pleito": "2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "PE",
+   "escopo": "25 municípios; 301.439 votos",
+   "tipo": "cluster territorial (M5)",
+   "efeito": "2022 −0,63 pp (t −4,58; limite 4,29); 2026 +0,41 (t 1,92)",
+   "efeito_num": -0.63,
+   "materialidade_min": 621,
+   "materialidade_max": 1242,
+   "margem_referencia": "Margem nacional",
+   "artefato_excluido": "Igual a C8-01-A2",
+   "controles": "Lado a lado",
+   "hipoteses": [
+    "Acaso de família"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Malha IBGE",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-01_m5_scan_grupos.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-04-A3",
+   "titulo": "Habilitação manual agrupada por região, estrutural (2022 = 2026)",
+   "pleito": "2026-t2 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "todas",
+   "escopo": "1.964 grupos em 2026; 1.337 também em 2022",
+   "tipo": "cluster de processo",
+   "efeito": "Meso Metropolitana de Fortaleza −45,3 (2022 −65,1); Jaguaribe +43,0; Sertão Alagoano +40,8",
+   "efeito_num": 45.3,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Processo",
+   "artefato_excluido": "Mesma especificação",
+   "controles": "C8-10: Spearman entre anos +0,36 a +0,77",
+   "hipoteses": [
+    "Perfil do eleitorado e prática do cartório"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "Perfil de 2026",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-04_scan_processo_acima_limite.csv",
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-10_correlacao_zonas_entre_eleicoes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-12-A1",
+   "titulo": "Exterior: resíduo M5 de −1,13 pp em 2026 contra −0,52 pp em 2022",
+   "pleito": "2026-t2 / 2022-t2",
+   "cargo": "PRESIDENTE",
+   "uf": "ZZ",
+   "escopo": "59 postos, 354.428 votos",
+   "tipo": "cluster territorial (exterior)",
+   "efeito": "Desvio-padrão 2,2 pp; correlação com 2022 de 0,39; 5 postos = 48% do desvio (Tóquio −3,58, Nagóia −2,96, Sydney −3,44, Buenos Aires −3,05, Barcelona −2,76)",
+   "efeito_num": -1.13,
+   "materialidade_min": 0,
+   "materialidade_max": 3995,
+   "margem_referencia": "Cerca de 0,3% dos votos",
+   "artefato_excluido": "Postos sem par marcados NOT_COMPARABLE",
+   "controles": "2022 por posto",
+   "hipoteses": [
+    "M5 treinado no Brasil não representa o exterior",
+    "Mudança de comparecimento"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Perfil do eleitorado no exterior",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-12_exterior_postos.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-11-A1",
+   "titulo": "58 urnas carregadas no próprio dia da eleição sem troca registrada no CEFT",
+   "pleito": "2022-t1 / 2022-t2 / 2026-t1",
+   "cargo": "PRESIDENTE",
+   "uf": "BA, CE, MA, MG, PA, PR, RS, SC, SP",
+   "escopo": "58 seções em 43 zonas (38 em 2022 T1, 16 em 2022 T2, 4 em 2026 T1)",
+   "tipo": "exceção técnica (carga)",
+   "efeito": "Cargas entre 06:08 e 08:13; a urna abriu depois da carga em todos os casos",
+   "efeito_num": 58,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Sem materialidade",
+   "artefato_excluido": "CEFT confirma urna e data; urna do log = CEFT em 149 de 152",
+   "controles": "Três pleitos",
+   "hipoteses": [
+    "Recarga da mesma urna"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Atas de carga e recarga",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-11_relogio_excecoes_x_ceft.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-11-A2",
+   "titulo": "12 urnas com relógio interno incoerente",
+   "pleito": "2022-t2 / 2026-t1",
+   "cargo": "PRESIDENTE",
+   "uf": "CE, MA, MG, PA, PR, RS",
+   "escopo": "12 seções",
+   "tipo": "exceção técnica (relógio)",
+   "efeito": "CE 15474 z22 s231: BU datado de 2009-01-01; 11 BUs emitidos 0,1 a 25 min depois do recebimento no TSE",
+   "efeito_num": 12,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Sem materialidade",
+   "artefato_excluido": "Urna confere com o CEFT",
+   "controles": "relogio_resumo",
+   "hipoteses": [
+    "Deriva ou reinício do relógio"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Log de ajuste de hora",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\varredura_forense\\C8\\C8-11_relogio_excecoes_x_ceft.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C8-08-A3",
+   "titulo": "A lista de 471 locais de alta habilitação manual (cadência) repete os locais 'alta' da varredura",
+   "pleito": "2026-t1",
+   "cargo": "PRESIDENTE",
+   "uf": "11 UFs",
+   "escopo": "449 locais únicos (22 linhas repetidas)",
+   "tipo": "consistência de dados",
+   "efeito": "Os 449 locais únicos estão todos entre os 451 locais 'alta'",
+   "efeito_num": 22,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Sem materialidade",
+   "artefato_excluido": "Duplicatas em quarentena",
+   "controles": "Não se aplica",
+   "hipoteses": [
+    "Derivação da lista"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "Nenhum",
+   "fonte": [
+    "F:\\votos\\relatorios\\verificacoes\\cadencia\\locais_alta_habilitacao_manual.csv"
+   ],
+   "prioridade": 3
+  }
+ ],
+ "scripts": [
+  "F:\\votos\\scripts\\varredura_forense_c8.py"
+ ],
+ "testes": [
+  "F:\\votos\\tests_report\\test_varredura_forense_c8.py"
+ ],
+ "testes_passaram": true,
+ "ruff_ok": true,
+ "pendencias_para_passadas": [
+  "C8-05: estender os níveis de janelas_horario a micro e meso e rodar a permutação (nova versão do protocolo).",
+  "C8-06: contar por seção as tentativas de digital, as falhas de leitor e a habilitação manual não associada nos logs (27 UFs no 2T 2026 e 11 em 2022).",
+  "C8-07: extrair modelo, versão e UEFI do cabeçalho dos logs e repetir efeito_dentro_predio.",
+  "Votos por hora por seção em 2022 T2, para dar controle a C8-04-A1.",
+  "Integridade de todas as urnas do 2T 2026, para C8-02 e C8-09 no país inteiro."
+ ],
+ "notas": "Script retomado e corrigido: chave de prédio = uf|município|zona|local; estatística entre grupos centrada; BH em todas as famílias; variante sem contingência; carga da urna esperada; achados consolidados por família. Intermediários de C8-04 em F:\\votos\\research\\varredura_forense\\c8\\ com recibos. Execuções: C8-02 788 s, C8-03 556 s, C8-04 698 s, C8-01 380 s. Nenhum processo passou de cerca de 400 MB."
+}

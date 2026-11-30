@@ -243,3 +243,36 @@ def test_ler_ultimo_voto_e_indicadores(tmp_path, monkeypatch):
     f = C3._indicadores('P2022').set_index('section')
     assert f.loc[1, 'primeiro_voto'] == pd.Timestamp('2022-10-02 08:01:58') and pd.isna(f.loc[2, 'primeiro_voto'])
     assert not f.loc[1, 'troca_urna'] and f.loc[2, 'troca_urna']  # identidade só pelo nome do arquivo = troca
+
+
+def test_c3_06_ajuste_desconta_eleitores_de_um_cargo_so_e_usa_taxa_da_geracao():
+    """Seção com 60 curtos que são 60 eleitores de um cargo só deixa de exceder; seção com excesso real continua; a taxa de
+    base vem só das seções sem eleitor de um cargo só, por geração."""
+    n_base = 60
+    por_sec = pd.DataFrame({
+        'municipality': 1, 'zone': 1, 'section': range(1, 2 * n_base + 4),
+        'geracao': ['UE2013'] * n_base + ['UE2022'] * n_base + ['UE2013', 'UE2013', 'UE2022'],
+        'n': [300] * (2 * n_base) + [300, 300, 300],
+        'n_abaixo': [0] * (n_base - 3) + [1, 1, 1] + [1] * 40 + [0] * (n_base - 40) + [60, 25, 4]})
+    por_sec['bh_5pct'] = por_sec['n_abaixo'] >= 4
+    so = pd.Series([0] * (2 * n_base) + [60, 0, 0])
+    d, nums = C3.ajuste_cedula_e_geracao(por_sec, so)
+    r = d.set_index('section')
+    a, b, c = 2 * n_base + 1, 2 * n_base + 2, 2 * n_base + 3
+    assert r.loc[a, 'n_aj'] == 240 and r.loc[a, 'n_abaixo_aj'] == 0 and not r.loc[a, 'bh_aj_5pct']
+    assert r.loc[b, 'bh_aj_5pct']                                   # 25 curtos de cédula completa em urna de taxa baixa
+    assert abs(r.loc[b, 'taxa_base_geracao'] - (3 + 25) / (300 * (n_base + 1))) < 1e-12
+    assert r.loc[c, 'taxa_base_geracao'] > r.loc[b, 'taxa_base_geracao']
+    assert nums['secoes_com_eleitor_de_um_cargo_so'] == 1 and nums['eleitores_de_um_cargo_so'] == 60
+    assert nums['secoes_bh_regua_unica'] == 3 and nums['das_bh_regua_unica_continuam_no_ajustado'] >= 1
+    sem_bu, _ = C3.ajuste_cedula_e_geracao(por_sec, pd.Series([np.nan] * len(por_sec)))
+    assert sem_bu['p_aj'].isna().all() and not sem_bu['bh_aj_5pct'].any()
+
+
+def test_hora_de_brasilia_noronha_e_amazonas():
+    # Noronha (desloc −1): 9h05 locais são 8h05 de Brasília, dentro do horário normal de abertura; Manaus (desloc +1):
+    # 8h10 locais são 9h10 de Brasília; exterior sem fuso fica nulo
+    t = pd.Series(pd.to_datetime(['2026-10-25 09:05:00', '2026-10-25 08:10:00', '2026-10-25 09:30:00', '2026-10-25 10:00:00']))
+    h = C3.hora_de_brasilia(t, pd.Series([-1.0, 1.0, 0.0, None]))
+    assert abs(h[0] - (8 + 5 / 60)) < 1e-9 and abs(h[1] - (9 + 10 / 60)) < 1e-9 and h[2] == 9.5 and np.isnan(h[3])
+    assert list(h >= 9) == [False, True, True, False]

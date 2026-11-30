@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C4-02-stems-sem-bu-2026t1",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Reli os índices dos zips oficiais de urna do 1º turno de 2026 das 11 UFs que têm remote-inventory.json no HD (BA, CE, MA, MG, PA, PE, PR, RJ, RS, SC, SP; 384.987 stems): só 2 stems não têm bu.dat, ambos de MG — o03220mg4123800390168 e o03220mg5007500470041 —, e ambos têm exatamente busa.dat, imgbusa.dat, logsa.jez, rdv.dat e sa.vsc. Bateu com o script. Não há nenhum stem com membro de apuração que também tenha bu.dat, nem stem sem bu.dat que não tenha membro de apuração. As duas seções foram apuradas pelo sistema de apuração (SA): a CEFT de MG marca origem do voto 'Sistema de apuração' só para elas (2 de 52.062), e o BWEB de presidente e de governador as traz com junta/turma apuradoras 1/1 e sem abertura/encerramento, com 281 e 278 comparecimentos. A hipótese de urna de contingência que não concluiu não se sustenta: o stem não tem log.jez nem vota.vsc de urna, tem os arquivos do SA, e a seção tem resultado totalizado igual à diferença entre o oficial e a soma dos BUs. Identidade das seções: as duas seções são MG município 41238 (Belo Horizonte), zona 39, seção 168 e MG município 50075 (Piedade dos Gerais), zona 47, seção 41. São exatamente as mesmas seções dos ids C4-01-MG-41238, C4-01-MG-50075, C4-02-stems-sem-bu-2026t1, C5-10-A, C1-A02 e das 2 seções de MG de C4-02-2026-t1-esperada-sem-bu (mesma chave município/zona/seção em todas as fontes: BWEB de presidente e de governador, CEFT, índice do zip, BU do 2º turno). Nas outras 17 UFs (sem índice do zip no HD) a conferência é só por contagem: relatorios/disco/inventario_zips_pais.csv mostra stems sem BU apenas em MG (2) e no exterior (29). Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2 stems sem bu.dat nos zips de urna de 2026-t1 (11 UFs com índice), os 2 com membros de apuração em separado",
+  "refeito": "2 stems sem bu.dat em 384.987 (MG: 52.062 stems, 260.311 membros); membros dos dois: busa.dat;imgbusa.dat;logsa.jez;rdv.dat;sa.vsc; 0 nas outras 10 UFs",
+  "bateu": true,
+  "como": "Script próprio (fora do repositório) lendo research/estados/<UF>/2026-t1/remote-inventory.json e research/bahia-presidente-2022-2026/2026-t1/remote-inventory.json: campo members[].name separado em stem (o + 5 dígitos + UF + 13 dígitos) e tipo; conjunto de tipos por stem; stems sem 'bu.dat' e stems com tipo de apuração. Contagem conferida com relatorios/disco/inventario_zips_pais.csv (MG: urnas 52.062, bu_arquivos 52.060, outros_arquivos 9 = leiame + 4×2) e com research/varredura_forense/bu/secoes_2026-t1.parquet (52.060 BUs de MG)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Nome de membro lido de pasta local ou regex que perde algum tipo",
+   "teste": "Leitura direta de members[].name do remote-inventory.json com regex própria; contagem de membros fora do padrão.",
+   "resultado": "Em cada uma das 11 UFs só 1 membro fora do padrão (leiame.pdf); os 2 stems aparecem com 5 membros cada."
+  },
+  {
+   "hipotese": "Seção com bu.dat em outro stem (duplicata)",
+   "teste": "Busca das chaves 41238/39/168 e 50075/47/41 em secoes_2026-t1.parquet pelo conteúdo do BU e pelo nome do stem.",
+   "resultado": "Nenhum BU binário do 1º turno para essas seções; 499.176 BUs, 499.176 seções distintas."
+  },
+  {
+   "hipotese": "Stem de outro turno",
+   "teste": "Prefixo do stem.",
+   "resultado": "o03220 = pleito do 1º turno; os stems o03221 das mesmas seções (2º turno) têm bu.dat comum."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Seção apurada pelo sistema de apuração (SA): o resultado é publicado como busa.dat",
+   "previsao": "Membros busa.dat/logsa.jez/sa.vsc e nenhum bu.dat/log.jez/vota.vsc; CEFT com origem 'Sistema de apuração'; BWEB com junta apuradora preenchida; seção com resultado totalizado.",
+   "o_que_os_dados_mostram": "Confirmado nos quatro pontos (índice do zip; research/ceft/2026-t1/MG.parquet, DS_ORIGEM_VOTO; research/estados/MG/2026-t1/bu.parquet e research/bu/2026-t1/MG_GOVERNADOR.parquet, NR_JUNTA_APURADORA=1, DT_ABERTURA vazia, 281 e 278 comparecimentos).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Urna de contingência que não concluiu, com RDV/log publicados",
+   "previsao": "Stem com rdv.dat e log.jez de urna, sem resultado totalizado ou com resultado vindo de outra urna com bu.dat.",
+   "o_que_os_dados_mostram": "Não há log.jez de urna nem vota.vsc no stem; há logsa.jez e sa.vsc (arquivos do SA) e a seção tem resultado próprio no BWEB.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) Falha de coleta",
+   "previsao": "bu.dat listado no índice e ausente da base.",
+   "o_que_os_dados_mostram": "O índice não lista bu.dat para esses stems.",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022 (índices relidos por mim): 2022-t1, 12 UFs com índice, 10 stems sem .bu, todos com busa/imgbusa/logsajez/vscsa (BA 1, CE 2, MG 2, PE 1, PR 1, RS 1, SP 2); 2022-t2, 10 UFs, 7 stems (PA 4, PE 1, RS 1, SC 1). Em todos os casos o conjunto 'sem .bu' é igual ao conjunto 'com membro de apuração' e igual às seções com origem 'Sistema de apuração' na CEFT. 2026-t2 (nomes em relatorios/verificacoes/varredura_forense/C1/C1-10_2026t2_outros_nomes.csv): 29 stems do exterior com busa.dat, nenhum em MG.",
+ "materialidade": "São arquivos, não votos adicionais: as 2 seções somam 559 comparecimentos (281 + 278; 13: 233, 22: 242), já incluídos no total oficial. Margem 13−22 do 1º turno: MG −588.612; país sem exterior −2.238.452.",
+ "o_que_falta": "Conteúdo dos busa.dat das duas seções e índice (central directory) dos zips de 2026-t1 das 17 UFs sem remote-inventory.json, para nomear os stems do exterior.",
+ "nao_conferido": "Nas 17 UFs sem índice do zip no HD só há contagem por UF (inventario_zips_pais.csv), não nomes de membros: os 29 stems sem BU do exterior no 1º turno não foram nomeados. Não li o conteúdo de nenhum busa.dat.",
+ "altera_publicado": false,
+ "errata": ""
+}

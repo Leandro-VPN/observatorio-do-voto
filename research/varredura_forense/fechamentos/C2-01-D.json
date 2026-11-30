@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C2-01-D",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Abri os três pacotes e contei, em 25/10, as linhas 'Voto confirmado para [Presidente]' e 'O voto do eleitor foi computado': PB 21750/2/254 304 × 303, BA 34711/21/178 234 × 233, PI 11533/3/216 259 × 258. O BU registra 304, 234 e 259, ou seja, um voto a mais que as linhas 'computado' e igual às linhas 'confirmado', nas três. Em cada log há um único 'Voto confirmado' sem 'computado' (12:36:30, 08:49:04 e 11:06:23) e a linha seguinte é 'Início das operações do logd', com 'Urna ligada em 25/10/2026 às' 12:38:56, 09:03:09 e 11:09:25. Duas previsões adicionais da explicação se confirmam: logo depois do reinício a urna responde 'O eleitor identificado já votou' (PB 13:03:58, BA 09:07:35, PI 11:13:39), e esses são os únicos alertas desse tipo no dia em cada log; e o tipo de habilitação do eleitor do voto sem 'computado' é exatamente o tipo em que o BU tem um a mais que o log (PB e PI biométrica, BA sem biometria). O voto foi gravado antes da queda e a linha de log não chegou a ser escrita. Há uma quarta seção de natureza parecida que não está em dossiê: RS 89060/17/191 (90 no log × 92 no BU).",
+ "reproducao": {
+  "numero_principal": "3 seções com um voto a menos no log (3 votos)",
+  "refeito": "PB 304 confirmados / 303 computados / BU 304; BA 234 / 233 / BU 234; PI 259 / 258 / BU 259",
+  "bateu": true,
+  "como": "Leitura direta de research/segundo_turno_2026/logs/<UF>/<stem>-log.jez (é onde os pacotes de 2026-t2 estão no disco) (o03221pb2175000020254, o03221ba3471100210178, o03221pi1153300030216): contagem das duas mensagens em 25/10, localização do 'Voto confirmado' sem 'computado' antes do próximo, e leitura das linhas antes e depois. BU: research/varredura_forense/bu/secoes_2026-t2.parquet (comparecimento_bu, hab_0/1/2). Tipo de habilitação: research/varredura_forense/logs/secoes_2026-t2.parquet (dif_bio_bu, dif_manual_bu, dif_sem_bio_bu)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o leitor teria perdido uma linha 'computado' (codificação, linha quebrada)",
+   "teste": "contagem independente das duas mensagens por busca de bytes e leitura do trecho",
+   "resultado": "depois do 'Voto confirmado' a linha seguinte do arquivo é o reinício do logd; não há linha truncada nem rejeitada"
+  },
+  {
+   "hipotese": "o voto a mais do BU seria de outro eleitor, votado depois do reinício",
+   "teste": "linhas após o reinício e tipo de habilitação em que o BU excede o log",
+   "resultado": "a primeira identificação após o reinício recebe 'O eleitor identificado já votou'; o excesso do BU está no mesmo tipo de habilitação do eleitor do voto sem 'computado' (PB dif_bio_bu −1, PI dif_bio_bu −1, BA dif_sem_bio_bu −1)"
+  },
+  {
+   "hipotese": "pacote ou BU diferentes dos assinados",
+   "teste": "SHA-512 do pacote e do BU bruto contra C2-01_manifestos.csv",
+   "resultado": "iguais nas três (pacotes 8ab282ceea958e1e…, ef805fdd10dbd14f…, 8b58bb53a5e3bd0e…; BUs 025ed8db2e7cc5b5…, c23eaa07ba60a5f3…, 0c3174cf6a023a49…; prefixo de 16 hex)"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "o voto foi gravado na mídia antes da queda da urna e a linha 'computado' não chegou a ser escrita no log",
+   "previsao": "BU = 'computado' + 1 = 'confirmado'; reinício logo após o 'Voto confirmado'; depois do reinício o eleitor consta como já tendo votado; o excesso do BU está no tipo de habilitação daquele eleitor",
+   "o_que_os_dados_mostram": "as quatro previsões se confirmam nas três seções; PB: 'Urna operando com bateria interna' e 'Bateria interna com carga crítica' no religamento; BA: alerta de bateria crítica 13 s antes do voto",
+   "sustenta": true
+  },
+  {
+   "hipotese": "voto contado duas vezes no BU",
+   "previsao": "o eleitor seria habilitado de novo depois do reinício",
+   "o_que_os_dados_mostram": "a urna recusa a nova identificação ('já votou')",
+   "sustenta": false
+  },
+  {
+   "hipotese": "erro do critério 'voto = linha computado' em geral",
+   "previsao": "diferenças espalhadas pelo país, sem relação com reinício",
+   "o_que_os_dados_mostram": "26.384 seções tiveram 2 ou mais ligamentos no dia e 26.377 fecham log = BU; as 7 que não fecham têm todas 2 ou mais ligamentos",
+   "sustenta": false
+  }
+ ],
+ "controles": "2026-t2, base de logs da varredura (secoes_2026-t2.parquet): 499.169 seções com log = BU; 26.384 com 2 ou mais ligamentos no dia, das quais 26.377 iguais. Quarta seção de natureza parecida, sem dossiê: RS 89060/17/191 — o log da urna original 02320374 para em 09:02:34, retoma em 09:38:59 e termina em 'Voto confirmado' às 09:42:39 (16 confirmados, 15 computados); a contingência tem 75; BU 92; faltam 2 votos (dif_bio_bu −1, dif_manual_bu −1).",
+ "materialidade": "3 votos em 3 seções (169×127, 148×83, 174×80), todos presentes no BU. Margens do 2º turno: PB 928.849, BA 3.876.497, PI 1.128.130; margem nacional do 2º turno de 2026: 4.430.099 votos (64.255.787 × 59.825.688; soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_2026-t2_<UF>.csv, 499.178 seções). Com a seção do RS seriam 5 votos em 4 seções.",
+ "o_que_falta": "Nada para as três seções. Para RS 89060/17/191, um dossiê próprio; o voto sem nenhuma linha de log (intervalo de 09:02:34 a 09:38:59) só a ata da seção ou o log interno da urna original esclareceria.",
+ "nao_conferido": "Não contei 'Voto confirmado' × 'computado' no país inteiro (exigiria reler todos os pacotes): não sei quantas vezes há 'confirmado' sem 'computado' em seções que fecham com o BU. RDV = BU lido de C2-01_dossie_secoes.csv, não refeito. Assinatura e cadeia lidas de tabelas de integridade research/integridade/resultado/segundo_turno_2026_<UF>.parquet e resultado_t2_demais_ufs/segundo_turno_2026_<UF>.parquet, não refeitas.",
+ "altera_publicado": true,
+ "errata": "O achado e o status das três seções não mudam. Acréscimo: na base atual (secoes_2026-t2.parquet, status_bu) há uma sétima seção DIFERENTE que não está no dossiê C2-01 nem no registro: RS 89060/17/191, log 90 × BU 92. A checagem C2-01 fala em oito seções com log ≠ BU; com esta são nove casos examinados."
+}

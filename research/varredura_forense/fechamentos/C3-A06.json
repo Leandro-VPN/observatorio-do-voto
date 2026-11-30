@@ -1,0 +1,76 @@
+{
+ "id_sugerido": "C3-A06",
+ "status_final": "EXPLICADO",
+ "status_anterior": "INEXPLICADO",
+ "resumo": "O número foi refeito do zero em DuckDB sobre relatorios/verificacoes/cadencia/atendimentos.parquet e bateu exatamente: piso p0,1 = 23 s, 7.186 atendimentos abaixo do piso em 7.200.359, 247 seções com excesso (binomial por seção, BH a 5%), 3.071 atendimentos nelas, fração mediana 2,47% e máxima 36,0% (SC 81795/19/804). O 'tempo de cabine' é o intervalo entre as linhas 'Eleitor foi habilitado' e 'O voto do eleitor foi computado', ou seja, cobre a cédula inteira: a régua de 23 s compara eleitores com 6 votos e eleitores com 1 voto. Em 228 das 247 seções o BU registra eleitores aptos só para a eleição presidencial (aptos da eleição 6257 > aptos da eleição 6259; comparecimento de presidente > de governador): somam 3.105 eleitores só-presidente contra 2.986 atendimentos abaixo de 23 s (diferença mediana por seção 0; igualdade exata em 113 seções; Pearson 0,97 nas 25.812 seções). A leitura direta de 8 logs dessas seções confirmou: 492 dos 493 atendimentos abaixo de 23 s têm uma única linha 'Voto confirmado para [Presidente]'; a mediana de cabine desses eleitores é 12 s contra 48 s dos demais da mesma seção. O mesmo padrão aparece em 3 logs de 2022-T1. No prédio SP 71072/258/1449, as 6 seções com 21%–23% são exatamente as 6 com 63–69 eleitores só-presidente; as outras 26 seções do prédio têm 0 e fração média de 0,036% (o '3,6% nas vizinhas' do registro é a média que inclui as outras cinco seções do mesmo tipo). Sobra um resíduo de 19 seções com 85 atendimentos (4 a 6 por seção), todos de cédula completa (6 votos) em 15–22 s, todos em urnas UE2020/UE2022, cuja taxa de base abaixo de 23 s é 4 a 8 vezes a das UE2013/UE2015; com a taxa de base por município e modelo nenhuma dessas seções continua acima do limiar. Esse resíduo fica como plausível-explicável (cauda inferior da cédula completa), não como confirmado. Nada aqui indica irregularidade por si só: o achado decorre de a régua única ignorar o tamanho da cédula.",
+ "reproducao": {
+  "numero_principal": "3.071 atendimentos abaixo de 23 s em 247 seções (BH 5%); fração mediana 2,5%, máxima 36% (SC 81795/19/804, mínimo 5 s); prédio SP 71072 zona 258 com 6 seções entre 21% e 23%",
+  "refeito": "piso p0,1 = 23 s; 7.186 de 7.200.359 abaixo do piso (taxa 0,0998%); 247 seções BH; 3.071 atendimentos nelas; mediana 2,47%; máxima 36,02% (85 de 236, mínimo 5 s); SP 71072/258/1449: seções 24, 25, 30, 351, 530, 555 com 21,2% a 23,4%",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) em relatorios/verificacoes/cadencia/atendimentos.parquet, colunas municipality, zone, section, t_hab, t_voto: cabine = t_voto - t_hab onde t_hab >= 0 (2.882 linhas sem t_hab ficam fora; nenhum negativo); quantile_disc(cabine, 0.001) = 23; GROUP BY seção com n e n_abaixo = count(cabine < 23); taxa = 7186/7200359; p = binom.sf(n_abaixo-1, n, taxa) (scipy); BH a 5% implementado à parte (não usa o código do script). Junção por (municipality, zone, section) com research/varredura_forense/bu/secoes_2026-t1.parquet (e6257_aptos, e6259_aptos, e6257_c1_comparecimento, e6259_c3_comparecimento e brancos/nulos por cargo; 499.176 seções, sem duplicata de chave, todas as 25.812 com BU) e com research/varredura_forense/logs/logs_2026-t1.parquet (modelo_urna, votos_por_cargo; depth=0, papel='secao'). Observação de universo: secoes_cadencia.parquet tem 25.813 linhas, 1 sem atendimento; o teste roda em 25.812."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Definição/unidade: a régua de 23 s mistura cédulas de tamanhos diferentes",
+   "teste": "Leitura de scripts/cadencia_lib.py (t_hab = linha 'Eleitor foi habilitado'; t_voto = linha 'O voto do eleitor foi computado') e contagem das linhas 'Voto confirmado para [cargo]' dentro de cada atendimento em 27 logs de 2026-T1 (parser próprio)",
+   "resultado": "Confirmado como causa do achado. O intervalo cobre todos os cargos da cédula (Dep. Federal, Dep. Estadual, Senador, Senador, Governador, Presidente = 6 votos) ou só Presidente (1 voto). Nas 8 seções abertas com eleitores só-presidente: 531 atendimentos de 1 voto (mediana 12 s, p95 24 s; 39 deles com 23 s ou mais) e 1.945 de 6 votos (mínimo 22 s, mediana 48 s). O piso global de 23 s é, na prática, o piso da cédula de 6 votos."
+  },
+  {
+   "hipotese": "Parser: atendimento curto por linha perdida, reinício ou suspensão",
+   "teste": "Nos 27 logs, para cada atendimento abaixo de 23 s (578), contei cargos confirmados e linhas 'Atribuido voto nulo por suspensão'",
+   "resultado": "Não é artefato de parser. 492 têm exatamente 1 voto confirmado ([Presidente]) e 86 têm os 6; nenhum tem voto nulo por suspensão. A contagem de atendimentos de 1 voto por log é igual ao BU (comparecimento presidente − governador) nas 8 seções: 62, 74, 51, 38, 97, 44, 96, 69. O n_abaixo do meu parser é igual ao do script em cada uma das 8 seções e, nas 19 do resíduo, na soma (85)."
+  },
+  {
+   "hipotese": "Junção/vínculo de seção (log de outra seção, seção agregada)",
+   "teste": "n de atendimentos do log contra comparecimento do BU; diferença presidente − governador pelo log (votos_por_cargo em logs_2026-t1.parquet) contra a do BU",
+   "resultado": "n do log = comparecimento do BU em 91,2% das 25.812 seções (2.278 diferem; 18 das 247). A diferença presidente − governador do log é igual à do BU em 98,8% das seções (difere em 298; 4 das 247). Sem sinal de troca de seção nas listadas."
+  },
+  {
+   "hipotese": "Tipo de seção (presídio, exterior, urna reserva)",
+   "teste": "tipo_urna_ds do BU e nome do local (place_name em secoes_cadencia.parquet) nas 247",
+   "resultado": "As 247 são tipo 'secao' (nenhuma reservaSecao). Nenhum nome de local com termos de unidade prisional ou socioeducativa; 28 das 247 não têm nome de local no arquivo. Exterior (ZZ) não está na amostra, que só tem 11 UFs (BA, CE, MA, MG, PA, PE, PR, RJ, RS, SC, SP). São seções comuns que receberam eleitores aptos só para presidente."
+  },
+  {
+   "hipotese": "Piso único para modelos de urna diferentes",
+   "teste": "Taxa abaixo de 23 s por modelo_urna nas 25.169 seções sem eleitor só-presidente",
+   "resultado": "UE2013 0,016%, UE2015 0,009%, UE2020 0,066%, UE2022 0,075%; por UF e modelo vai de 0,02% a 0,13% (Salvador, 665 seções, todas UE2022: 0,18%). A taxa única de 0,1% não vale como referência por seção; isso explica o resíduo (ver hipóteses), não o grosso do achado."
+  },
+  {
+   "hipotese": "Fuso/relógio",
+   "teste": "A medida é uma diferença dentro do mesmo atendimento e do mesmo log",
+   "resultado": "Não se aplica; não há intervalo negativo (0 de 7.200.359)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Eleitores aptos só para presidente (situação compatível com voto em trânsito de outra UF) votam um único cargo e por construção ficam abaixo do piso da cédula de 6 votos",
+   "previsao": "(1) n_abaixo por seção ≈ comparecimento de presidente − comparecimento de governador no BU, que por sua vez segue aptos 6257 − aptos 6259, grandeza fixada antes da votação; (2) nos logs, os atendimentos curtos têm só 'Voto confirmado para [Presidente]'; (3) abaixo de ~11 s não existe atendimento em seção sem esses eleitores; (4) o mesmo ocorre em outro pleito",
+   "o_que_os_dados_mostram": "(1) 228 das 247 seções têm eleitores só-presidente (todas com aptos 6257 > aptos 6259) contra 415 das 25.565 demais; soma 3.105 contra 2.986 atendimentos curtos; resíduo n_abaixo − só-presidente com mediana 0 (igualdade em 113 seções, −1 em 48, +1 em 28; extremos −15 e +3); regressão n_abaixo ~ só-presidente com inclinação 0,94 e Pearson 0,97. (2) 492 de 493 nos 8 logs abertos. (3) Nas 25.169 seções sem só-presidente (7.012.849 atendimentos) o mínimo é 11 s e só 79 ficam abaixo de 17 s; nas 643 seções com só-presidente (187.510 atendimentos) há 3.136 abaixo de 17 s, com moda em 10 s. (4) 2022-T1, 3 logs (DF 97012/14/407, AP 6050/2/766, PR 75353/177/792): 360, 288 e 263 atendimentos abaixo de 23 s, todos de eleitor só-presidente; mínimo dos demais 24–26 s.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Eleitores que votam rápido em todos os cargos (branco, nulo ou legenda em sequência)",
+   "previsao": "Atendimentos curtos com os 6 cargos confirmados; seções com mais atendimentos curtos têm mais brancos e nulos nos cargos proporcionais e majoritários",
+   "o_que_os_dados_mostram": "Não explica as 228 seções (lá os curtos têm 1 cargo, e branco+nulo de presidente é 4,3% contra 5,2% nas demais). É compatível com o resíduo de 19 seções: os 85 atendimentos curtos têm os 6 cargos confirmados em 15–22 s; nessas 19 seções branco+nulo é 7,8% (presidente), 12,8% (governador), 14,2% (dep. federal), contra 5,2%, 10,2% e 8,5% nas demais. Nas 25.169 seções sem só-presidente, branco+nulo de dep. federal sobe de 8,2% (0 curtos) para 10,6% (≥1) e 13,4% (≥3). É associação por seção; o voto individual não é observável, então não fica confirmada.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Voto encerrado pelo mesário com o eleitor ausente da cabine ou desistência",
+   "previsao": "Atendimentos curtos com linhas de suspensão ('Atribuido voto nulo por suspensão', 'Eleitor votou parcialmente e em seguida foi suspenso') ou com menos cargos confirmados que a cédula; sem relação com aptos por eleição",
+   "o_que_os_dados_mostram": "Nos 578 atendimentos curtos dos 27 logs abertos não há nenhuma linha de voto nulo por suspensão; os atendimentos com suspensão que aparecem nesses logs com cédula incompleta (3) têm cabine de 193 s ou mais. A quantidade de curtos segue os aptos só-presidente do BU, o que esta hipótese não prevê.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Forma de registro do log em algum modelo de urna ou prédio",
+   "previsao": "O excesso seguiria o modelo da urna ou o prédio, não o cadastro de aptos",
+   "o_que_os_dados_mostram": "No prédio SP 71072/258/1449 as 32 seções usam UE2022; só as 6 com eleitores só-presidente têm excesso. As 228 seções se distribuem por UE2022 (85), UE2020 (71), UE2015 (61) e UE2013 (11). O modelo só importa para a taxa de base da cédula completa (resíduo de 19 seções, todas UE2020/UE2022).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Teste por seção refeito descontando os eleitores só-presidente (n_abaixo − só-presidente, com taxa de base 0,051% medida nas 25.169 seções sem eles): sobram 19 seções (as mesmas 19 sem só-presidente), 85 atendimentos; com taxa de base por modelo de urna sobram 7 (37 atendimentos); com taxa por município e modelo, 0. Grupos da cadência: seções BH por grupo — G1 5 de 664 (0,75%), G2 127 de 14.929 (0,85%), G3 30 de 3.221 (0,93%), G4 aleatório 74 de 5.000 (1,48%), local_alta 24 de 3.963 (0,61%); a proporção acompanha a de seções com 3 ou mais eleitores só-presidente (G1 5, G2 154, G3 39, G4 84). Não há concentração no G1; o G4, que é a amostra aleatória, tem a maior taxa. Outro pleito: a base por atendimento (atendimentos.parquet) só existe para 2026-T1, então a mesma contagem por seção não pôde ser refeita em 2022 nem em 2026-T2. Controles possíveis: (i) 3 logs de 2022-T1 abertos (acima), mesmo padrão; (ii) mediana por log do intervalo habilitação→voto (t_hab_voto_med_s em logs_<pleito>.parquet) por fração de eleitores só-presidente do BU: 2022-T1 51,5 s (0%), 48 s (até 5%), 44 s (5–20%), 39 s (20–50%), 15 s (acima de 50%; 100 seções); 2026-T1, país inteiro: 55, 51, 47, 42 e 16 s. Estrutura no país pelo BU: 2026-T1 tem 17.233 seções (3,46%) com eleitores só-presidente, 165.584 comparecidos (182.612 aptos); 2022-T1 tem 18.566 seções (3,94%) e 182.760 comparecidos. Resultado (presidente, 1º turno, relatorios/verificacoes/virada_1t_2t_2026/secoes_t1_t2.parquet): branco+nulo de presidente nas 247 = 4,59% contra 5,22% nas demais (o controle do script, reproduzido pelo BU); nas 176 seções BH com só-presidente e ao menos 2 vizinhas sem esses eleitores no mesmo prédio, a diferença para as vizinhas é em média +1,65 pp na fatia do número 13, −1,07 pp na do número 22 e −0,22 pp em branco+nulo (comparecimento como base), com |diferença| mediana de 0,83 desvio-padrão do próprio prédio; a diferença cresce pouco com a fração de só-presidente (Spearman 0,19 para o 13; −0,06 para o 22). É o esperado quando parte do eleitorado da seção vem de outro cadastro; não dá para separar o voto desses eleitores.",
+ "materialidade": "Os eleitores só-presidente registram um único voto, para presidente: no máximo 3.105 votos de presidente nas 247 seções (BU: comparecimento presidente − governador), dos quais 2.986 com cabine abaixo de 23 s; o resíduo são 85 cédulas completas em 19 seções. Na amostra inteira são 3.777 eleitores só-presidente em 643 seções; no país, 165.584 em 17.233 seções (2026-T1). São votos de eleitores aptos, contados no BU; o achado não aponta voto a mais nem a menos. Margem de referência que consta no registro (não recalculada aqui): 4.401.534 em 2026-T2.",
+ "o_que_falta": "Cadastro do TSE de eleitores com voto em trânsito ou transferência temporária por seção em 2026 (confirmaria que os 'aptos só para presidente' do BU são essa categoria; o BU dá a quantidade, não o motivo). Para o resíduo de 19 seções: nada que os dados públicos resolvam no nível do eleitor (o voto é secreto); a extração por atendimento com o número de cargos e de teclas no país inteiro (passada C3-04/C3-05) permitiria um piso por tamanho de cédula e por modelo.",
+ "nao_conferido": "Não reli os 25.812 logs: a identificação direta de cargos por atendimento foi feita em 27 logs de 2026-T1 (8 seções com eleitores só-presidente e as 19 do resíduo) e 3 de 2022-T1, no limite de 30 pacotes; para as outras 220 seções a atribuição se apoia na coincidência entre a contagem de curtos e o BU, não na leitura do log. Não conferi por fonte externa que os aptos só para presidente são eleitores em trânsito. Não recalculei a margem de 2026-T2 citada no registro nem os grupos G1..G4 (usei as marcações de secoes_cadencia.parquet). Não verifiquei se as métricas publicadas do estudo de cadência (cabine mediana, frac_rapido) mudam ao separar os eleitores de 1 voto; eles são 3.777 em 7,2 milhões de atendimentos da amostra, mas chegam a 41% em uma seção. Não conferi as 35 seções de habilitação (habilitação − identificação) que o registro menciona junto: ficam fora deste fechamento. As 2.278 seções em que o número de atendimentos do log difere do comparecimento do BU não foram investigadas aqui.",
+ "altera_publicado": false,
+ "errata": ""
+}
