@@ -1,0 +1,65 @@
+{
+ "id_sugerido": "C5-12-A",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz o histograma da razão entre os votos do candidato A (13) no 2º e no 1º turno por seção (faixas de 0,005) a partir de research/padroes_2t/base_<ano>.parquet, com modelo e simulação reescritos e outra semente. A contagem observada bateu (2022: 11.944 seções na faixa 1,050–1,055; 2026: 1.611 na faixa 1,030–1,035) e a simulada ficou igual à do script dentro do ruído (9.134,4 contra 9.137,4; 2.319,0 contra 2.286,4). O 'pico' de 2022 não é uma faixa que se destaca das vizinhas: a faixa tem menos seções que três faixas próximas (12.711 em 1,045; 12.219 em 1,035; 12.023 em 1,055) e fica no centro da distribuição, que em 2022 está em torno de 1,05 porque o candidato A teve 5,4% mais votos no 2º turno (mediana por seção 1,058). O que há é diferença de largura: a referência do script usa dispersão com piso phi=1 e o observado tem phi livre de 0,43, de modo que o simulado é mais espalhado (desvio do log da razão de 0,095 contra 0,076) e o observado tem mais seções em todo o miolo (+38.277 entre o P25 e o P75) e menos nas caudas (−38.274). Com uma referência de mesma dispersão (resíduos padronizados observados permutados dentro da UF), o z da faixa cai de 6,1 para 5,05 e fica dentro do que a própria estatística produz sem sinal nenhum (máximo por réplica simulada de 3,0 a 5,4). Em 2026 a distribuição está centrada em 1,21 e é mais larga, a faixa 1,030–1,035 fica na cauda esquerda (observado abaixo do simulado), e com a referência de mesma dispersão o z dessa faixa é 0,07; o z=5,00 restante vem de faixas com 5 seções, em que a estatística devolve a própria contagem. O comparecimento do 2º turno foi maior que o do 1º em 2022 (+0,46%) e em 2026 (+2,36%), mas isso só desloca o centro da distribuição; não cria faixa destacada. A aritmética de contagens inteiras existe (a mediana de votos de A no 1º turno é 115, e o passo da razão, 1/115, é maior que a faixa de 0,005) e aparece tanto no observado quanto no simulado. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2022: z do pico 6,74, 11.944 seções contra 9.137,4 simuladas na razão 1,050–1,055. 2026: z do pico 5,00, 1.611 contra 2.286,4 na razão 1,030–1,035. max_z_serie da razão em 2014; 2018; 2022; 2026: 5,31; 5,99; 6,74; 5,00.",
+  "refeito": "2022: 423.290 seções no modelo, 423.152 com 20 ou mais votos de A no 1º turno; faixa 1,050–1,055 com 11.944 observadas e 9.134,4 simuladas (referência do script, outra semente), z 6,11; maior z do histograma 6,62 (faixa 0,975) numa execução e 6,90 (faixa 0,985) em outra; 5 a 7 faixas com z>5 conforme a execução. 2026: 451.873 no modelo; faixa 1,030–1,035 com 1.611 observadas e 2.319,0 simuladas, z 4,51; maior z 5,00 em faixa com 5 seções (1,965). 2018: faixa 3,545 com 137 contra 112,8, z 5,85. 2014: faixa 1,995 com 782 contra 744,8, z 5,45.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (uf, municipality, zone, voting_place, section, t1_A, t1_B, t2_A, t2_B, t1_comp, t2_comp): seções com A+B ≥ 30 nos dois turnos e 3 ou mais no local; fatia prevista pelo 1º turno da seção mais a mudança das outras seções do local (logit); simulação beta-binomial com phi = max(phi livre, 1), 10 réplicas, semente própria; histograma de t2_A/t1_A com as mesmas bordas (np.arange(0,5; 4; 0,005)) e a mesma estatística de pico (mediana móvel de 21 faixas). As contagens observadas são determinísticas e bateram exatamente com C5-12_picos.csv (coluna obs); as simuladas e os z dependem da semente (colunas sim e z_pico)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A referência simulada é mais espalhada que o observado (piso phi=1) e o excedente é do miolo inteiro, não de uma faixa",
+   "teste": "(a) Largura do observado e do simulado; soma de observado − simulado entre o P25 e o P75 da razão e fora; (b) referência de mesma dispersão: resíduos padronizados observados permutados entre seções da mesma UF, mesma estatística.",
+   "resultado": "(a) 2022: phi livre 0,428; desvio do log da razão 0,0756 observado e 0,0951 simulado; miolo +38.276,6 seções, caudas −38.274,4; nas 13 faixas de 1,020 a 1,080 o observado supera o simulado em todas (de +21% a +31%). 2026: phi livre 0,462; 0,0905 contra 0,1048; miolo +28.105,6. (b) 2022: faixa 1,050 com 11.944 contra 10.928,0, z 5,05 (era 6,11); nenhuma faixa com z>6 e uma com z>5. 2026: faixa 1,030 com 1.611 contra 1.743,2, z 0,07."
+  },
+  {
+   "hipotese": "A estatística de pico não é calibrada (o z máximo de centenas de faixas passa de 5 sem sinal)",
+   "teste": "Cada réplica simulada tratada como observado contra a média das outras nove; z máximo por réplica.",
+   "resultado": "Referência do script — 2022: 3,3 a 4,9 (nenhuma faixa acima de 5; o observado tem 5); 2026: 3,2 a 11,0 (6 de 10 réplicas com máximo ≥ 5,0); 2018: 4,8 a 10,2; 2014: 3,3 a 5,0. Referência de mesma dispersão — 2022: 3,0 a 5,4 (1 de 10 réplicas acima do 5,05 observado); 2026: 2,8 a 6,2. O z=5,00 de 2026 está dentro do que a simulação produz sozinha com qualquer das referências; o de 2022 só passa do nulo com a referência de piso phi=1."
+  },
+  {
+   "hipotese": "Faixas com poucas seções geram z alto pela forma da estatística",
+   "teste": "Faixas de 2026 com z=5,00.",
+   "resultado": "Faixa 1,965–1,970 com 5 seções observadas e 0,6 a 1,1 simuladas: com mediana móvel ≤ 1 o denominador é 1 e o z é a própria contagem. Os ranks 2 e 3 de 2026 em C5-12_picos.csv (z 5,0 com obs 5) são esse caso."
+  },
+  {
+   "hipotese": "Arredondamento/aritmética de contagens inteiras em seções pequenas",
+   "teste": "Passo da razão (1/votos de A no 1º turno) contra a largura da faixa; razões exatas; histograma com faixas de 0,02; repetição só com 200 ou mais votos de A no 1º turno.",
+   "resultado": "Mediana de votos de A no 1º turno: 115 (2022) e 101 (2026), passo de 0,009 a 0,010 contra faixa de 0,005; 2022 tem 15.412 seções com razão exatamente 1,0 (todas na faixa 0,995–1,000, por causa da borda em ponto flutuante) e 733 na faixa seguinte. O reticulado existe e aparece igual no simulado, que usa as mesmas contagens. Com faixas de 0,02 o histograma de 2022 é unimodal e liso (47.204; 48.413; 44.985 em torno de 1,04–1,06). Nos pleitos de controle os picos são razões exatas: 782 seções com razão exatamente 2,0 em 2014 e 3.996 em 2018 (faixa 1,995); 78/22 em 2018 (faixa 3,545). Só com 200 ou mais votos de A no 1º turno (23.575 seções em 2022), a única faixa acima do nulo é a que contém a razão 1,0 (1.518 contra 1.329,4 a 1.347,3), que é o centro da distribuição dessas seções; em 2026 (12.174 seções) nenhuma faixa passa do nulo (máximo 3,0 a 3,2)."
+  },
+  {
+   "hipotese": "Efeito de comparecimento diferente entre os turnos",
+   "teste": "Razão de comparecimento 2º/1º turno no país e por seção; correlação com a razão de votos de A.",
+   "resultado": "Comparecimento 2º/1º turno na base: 0,979 (2014); 0,988 (2018); 1,005 (2022); 1,024 (2026). Razão de votos de A: 1,260; 1,501; 1,054; 1,193. Por seção, mediana da razão de comparecimento 1,006 (2022) e 1,025 (2026); correlação entre os logs das duas razões 0,46 nos dois anos. O comparecimento desloca e alarga a distribuição, mas a posição do 'pico' de 2022 (1,05) é o centro da distribuição de A, não uma faixa ligada ao comparecimento."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Referência mais dispersa que o observado: o 'pico' é o miolo da distribuição, onde o observado tem mais seções que o simulado",
+   "previsao": "Excedente contíguo em todas as faixas centrais e déficit nas caudas; some ou cai para dentro do nulo com referência de mesma dispersão; a faixa do pico coincide com o centro da distribuição do ano.",
+   "o_que_os_dados_mostram": "2022: centro em 1,058 (razão nacional 1,054), excedente em todas as faixas de 1,020 a 1,080, miolo +38.277 e caudas −38.274; com dispersão igualada o z vai de 6,1 para 5,05, dentro da faixa do nulo (3,0 a 5,4). 2026: a faixa listada (1,030) está na cauda, com observado menor que o simulado, e o z vai de 4,5 para 0,07.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Por que 2026 não tem pico equivalente",
+   "previsao": "Distribuição de 2026 com outro centro e mais larga: menos seções por faixa no miolo e z menor para a mesma diferença relativa (o z cresce com a raiz da contagem).",
+   "o_que_os_dados_mostram": "2026: mediana 1,214, intervalo P25–P75 de 1,145 a 1,289 (2022: 1,013 a 1,110); faixas centrais com cerca de 8.000 a 10.000 seções contra 11.000 a 12.700 em 2022; razão entre a dispersão simulada e a observada de 1,16 em 2026 e 1,26 em 2022. Com a referência do script, as faixas centrais de 2026 têm z entre −1,5 e 2,4.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Amontoamento de proporções repetidas em 2022 (seções com a mesma razão além do esperado)",
+   "previsao": "Faixa isolada acima das vizinhas, concentrada em poucos pares de contagem, UFs ou tamanhos, e que persiste com referência de mesma dispersão.",
+   "o_que_os_dados_mostram": "A faixa não está acima das vizinhas no observado; C5-12_picos.csv registra 183 pares distintos, o mais comum (100/95) com 223 das 11.944 seções, em 2.921 municípios; com dispersão igualada o z fica dentro do nulo.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra e mesma fonte, referência do script com outra semente: z máximo 5,45 (2014, faixa da razão exata 2,0); 8,21 (2018, mesma faixa, 3.996 seções com razão exatamente 2,0) e 5,85 na faixa 3,545 listada no registro; 6,62 a 6,90 (2022); 5,00 (2026). z máximo de uma réplica simulada contra as outras: 3,3 a 5,0 (2014); 4,8 a 10,2 (2018); 3,3 a 4,9 (2022); 3,2 a 11,0 (2026). Com dispersão igualada: 4,08 (2014); 5,78 (2018); 5,05 (2022); 5,00 (2026), contra nulos de 3,9 a 5,8; 4,1 a 13,1; 3,0 a 5,4; 2,8 a 6,2. phi livre: 1,353; 1,247; 0,428; 0,462.",
+ "materialidade": "Não envolve votos: a medida é o número de seções numa faixa de 0,005 da razão. Em 2026 a faixa listada tem 1.611 seções, menos que o simulado. Nenhuma diferença de votos decorre do achado; contra a margem do 2º turno de 2026 (4.430.099) a materialidade é zero.",
+ "o_que_falta": "Nenhum dado externo. Para a camada: trocar a referência do C5-12 por uma de dispersão calibrada (phi livre ou permutação) e calibrar o z máximo por réplicas; usar faixas mais largas que o passo do reticulado ou restringir a seções com muitos votos.",
+ "nao_conferido": "Não reproduzi a sequência de sorteios do script (semente = ano, via padroes_lib): a simulada da faixa de 2022 saiu 9.134,4 contra 9.137,4 e o z 6,11 contra 6,74; a faixa de z máximo muda com a semente (0,975; 0,985; 1,050). Os nulos de réplica contra réplica têm só 10 réplicas, de modo que a posição do 5,05 de 2022 no nulo de mesma dispersão (1 em 10 acima) é aproximada. A referência por permutação ainda é um pouco mais larga que o observado (0,0787 contra 0,0756), o que deixa um excedente de 4% a 9% nas faixas centrais. Não refiz a série da fatia nem as tabelas por UF e por faixa de tamanho (C5-12_picos_por_uf.csv, C5-12_picos_por_faixa_n2.csv), nem conferi as 15.452 linhas de C5-12_secoes_no_pico_principal.csv.",
+ "altera_publicado": false,
+ "errata": "No registro, 'z do pico' de 2026 (5,00 na faixa 1,030–1,035, com observado abaixo do simulado) não indica excesso de seções: com referência de mesma dispersão o z dessa faixa é 0,07, e os outros dois picos de 2026 com z=5,0 são faixas com 5 seções. As bordas das faixas em C5-12_picos.csv são de ponto flutuante acumulado (por exemplo 2,0000000000000013): razões exatas como 1,0; 1,05 e 2,0 caem na faixa imediatamente abaixo do valor nominal (a faixa rotulada 1,995–2,000 contém a razão exatamente 2,0)."
+}

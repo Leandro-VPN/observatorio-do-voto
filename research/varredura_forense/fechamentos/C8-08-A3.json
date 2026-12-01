@@ -1,0 +1,40 @@
+{
+ "id_sugerido": "C8-08-A3",
+ "status_final": "ARTEFATO",
+ "status_anterior": "ARTEFATO",
+ "resumo": "Confirmado por dois caminhos. Pelos dados: relatorios/verificacoes/cadencia/locais_alta_habilitacao_manual.csv tem 471 linhas e 449 chaves únicas (uf, municipality, zone, voting_place); as 449 estão todas entre os 451 locais de prioridade alta de relatorios/fiscalizacao/varredura/locais_risco.csv, e nenhuma está fora. Pelo código: scripts/verifica_cadencia.py (linhas 59-61) lê locais_risco.csv, filtra prioridade_observacao == 'alta' e só então soma as habilitações manuais das seções desses locais. É o mesmo critério contado duas vezes, não uma segunda lista independente. As 22 linhas a mais vêm do agrupamento incluir o nome do local: 17 chaves aparecem com 2 a 4 nomes diferentes (13 com 2, 3 com 3, 1 com 4). Os 2 locais de prioridade alta ausentes são do PR (75663 z146 local 1090; 77895 z40 local 1040). A distribuição por UF 'igual' (BA 159 linhas / 144 locais; PE 148 / 143) é a mesma lista. O nome do arquivo sugere seleção por habilitação manual alta, o que não é o caso: os locais foram escolhidos pela pontuação de prioridade (quase toda por votação tardia) e a lista apenas descreve as liberações manuais neles (7,1% dos votos, perto da média geral).",
+ "reproducao": {
+  "numero_principal": "471 linhas, 449 locais únicos, 22 repetidas; 449 de 449 são 'alta' na varredura (451 locais)",
+  "refeito": "471 linhas; 449 únicos; 22 repetidas; cruzamento: 449 nos dois, 2 só na varredura, 0 só na cadência; por UF linhas/únicos/alta: BA 159/144/144; PE 148/143/143; RJ 46/46/46; PA 44/44/44; MA 27/26/26; CE 26/25/25; MG 12/12/12; SP 5/5/5; PR 2/2/4; RS 2/2/2",
+  "bateu": true,
+  "como": "pandas: leitura dos dois CSVs (sep ';', decimal ','), drop_duplicates e merge outer com indicador pela chave (uf, municipality, zone, voting_place); leitura de scripts/verifica_cadencia.py."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "as linhas repetidas são locais diferentes com o mesmo número",
+   "teste": "comparação de place_name e municipality_name dentro de cada chave repetida",
+   "resultado": "mesmo município em todas; o que muda é place_name (por exemplo BA 30660 z175 local 1112 aparece como 'COLÉGIO ESTADUAL JORGE AMADO' com 6 seções e 'ESCOLA MUNICIPAL PAULO FREIRE' com 5). Não verifiquei se são dois endereços com o mesmo número de local ou nomes de cadastros de anos diferentes"
+  },
+  {
+   "hipotese": "a cadência tem critério próprio de habilitação manual",
+   "teste": "leitura do código que gera o arquivo e comparação do manual desses locais com os demais",
+   "resultado": "critério = prioridade alta da varredura; habilitação manual sobre comparecimento nesses prédios 7,6% em 2026-t2, contra 7,8% nos demais (dentro do município −0,41 p.p.)"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "a cadência partiu dos locais de prioridade alta da varredura e agrupou por local e nome, repetindo o local",
+   "previsao": "conjunto idêntico (a menos de locais sem log) e repetições só onde o nome varia",
+   "o_que_os_dados_mostram": "449 de 449; repetições só em 17 chaves com mais de um nome; 2 locais do PR ausentes; soma de seções 3.800 contra 3.964 nos 451 prédios da base de 2026",
+   "sustenta": true
+  }
+ ],
+ "controles": "Não se aplica (consistência de derivação). A comparação dos prédios com os demais do município dá os mesmos números para as duas listas (delta_comp_pp +1,324 com a cadência e +1,333 com a varredura, lidos do CSV do script).",
+ "materialidade": "Sem materialidade em votos: é uma lista de locais. O efeito é de leitura: as duas listas não podem ser citadas como confirmação uma da outra.",
+ "o_que_falta": "Nada externo. Internamente: agrupar a lista da cadência só pela chave do local e renomear o arquivo/coluna para 'locais de prioridade alta: liberações manuais'.",
+ "nao_conferido": "Não verifiquei por que os 2 locais do PR não entram na cadência (o código exige seção com log na base da cadência; não abri essa base). Não verifiquei a origem dos nomes diferentes para a mesma chave. Busca por '471 locais' e pelo nome do arquivo em site/ e docs/ não achou ocorrência, mas não li os relatórios em PDF.",
+ "altera_publicado": false,
+ "errata": "Onde o registro ou notas internas tratarem os '471 locais de alta habilitação manual' como conjunto distinto dos 451 locais de prioridade alta, corrigir: são 449 dos mesmos 451 locais, com 22 linhas repetidas por variação do nome do local; e não foram selecionados por habilitação manual.",
+ "titulo_corrigido": "A lista de 471 locais 'de alta habilitação manual' (cadência) é o mesmo conjunto dos 451 locais de prioridade alta da varredura (449 em comum, 22 linhas repetidas), selecionados por votação ou encerramento tardio e não por habilitação manual",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

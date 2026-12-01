@@ -1,0 +1,60 @@
+{
+ "id_sugerido": "C5-11-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz o teste das vizinhas (diferença ≥ 5 p.p. e |z| ≥ 2 contra as outras seções do prédio, ou do município quando a seção é a única do prédio) nos oito pleitos a partir da base por seção e os números bateram: 2026-t2 com 8.967 seções acima e 5.811 abaixo para A em 497.649 (2,97%; 60,7% acima), e as oito taxas entre 2,80% e 3,07%. A taxa é propriedade do teste: sorteando a fatia de cada seção de uma normal com a média e o desvio-padrão reais do próprio prédio, 2,36% das seções do nível local passam, contra 2,61% observados em 2026-t2 (2,34 contra 2,59 em 2022; 2,38 contra 2,43 em 2014). A assimetria vem de dois grupos que se repetem em todos os pleitos: as seções únicas no prédio, comparadas com o município (21.892 seções em 2026, em média 5,1 p.p. acima do município para A, 77,7% das marcadas acima; entre 5,1 e 8,6 p.p. nos oito pleitos), e a seção de maior número do prédio (2.251 marcadas acima contra 865 esperadas ao acaso; sem elas o lado acima no nível local é 52,0%). As seções marcadas são as mesmas entre turnos e entre anos: das 14.778 de 2026-t2, 14.762 têm diferença do mesmo sinal no 1º turno (13.347 com 5 p.p. ou mais; 2 com 5 p.p. ou mais no sentido oposto) e, das 12.292 com par em 2022-t2, 12.037 têm o mesmo sinal. 2026 não destoa dos pleitos de controle em taxa nem em assimetria. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026-t2: 8.967 seções acima e 5.811 abaixo das vizinhas para A em 497.651 seções (2,97%; 60,7% do lado acima). Fatia que passa nos 8 pleitos: 3,05; 2,85; 2,80; 3,07; 2,92; 3,00; 2,91; 2,97%.",
+  "refeito": "2026-t2: 8.967 acima e 5.811 abaixo em 497.649 seções (2,970%; 60,68% acima); por nível: local 6.199/4.836 em 423.365 (56,2% acima), local com poucos pares 312/272 em 52.392, município 2.456/703 em 21.892 (77,7% acima). Oito pleitos (2014-t1 a 2026-t2): 3,05; 2,85; 2,80; 3,07; 2,92; 3,00; 2,91; 2,97%; lado acima 56,9; 59,2; 61,1; 61,6; 62,1; 62,3; 59,4; 60,7%; só nível local 44,8; 49,6; 48,4; 54,3; 56,6; 57,3; 53,3; 56,2%.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (uf, municipality, zone, section, voting_place, t*_aptos, t*_comp, t*_A, t*_validos): seções do país com aptos ≥ 50, comparecimento > 0 e válidos > 0; fatia de A sobre válidos; média das outras seções do prédio ponderada por válidos (ou do município, se a seção é a única do prédio); variância entre as outras seções do prédio (≥ 3 pares) ou do município; z = diferença / raiz(variância + erro binomial²); marcada com |diferença| ≥ 5 p.p. e |z| ≥ 2. Conta reescrita por mim; comparada com relatorios/verificacoes/varredura_forense/C5/C5-11_vizinhas_agregado.csv (variante 'todas como comuns', recorte 27 UFs, colunas real_a_acima e real_a_abaixo)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A taxa de cerca de 3% é a taxa de falso positivo do próprio teste",
+   "teste": "Nulo que respeita a dispersão real do prédio: em cada prédio com 4 ou mais seções, fatia sorteada de uma normal com a média e o desvio-padrão observados no prédio (5 réplicas), mesmo teste.",
+   "resultado": "Nível local, 2026-t2: 2,36% passam no sorteio contra 2,61% observados; 2022-t2: 2,34 contra 2,59; 2014-t2: 2,38 contra 2,43. Cerca de nove décimos da taxa do nível local saem do teste sem nenhuma seção diferente das vizinhas. O lado acima no sorteio é 50,2%, contra 56,2% observado: a assimetria não sai do teste."
+  },
+  {
+   "hipotese": "A assimetria do lado acima para A vem do nível de comparação (seção única no prédio comparada com o município)",
+   "teste": "Contagem por nível e média da diferença de todas as seções únicas (marcadas ou não) nos oito pleitos.",
+   "resultado": "2026-t2: nível município com 14,4% de marcadas e 77,7% acima; nível local com 2,61% e 56,2%. As 21.892 seções únicas ficam em média 5,09 p.p. acima do município para A (67,4% com diferença positiva); nos oito pleitos a média vai de 5,09 a 8,63 p.p. A fatia de A nas seções únicas é 63,8% contra 50,4% nas de prédios com 4 ou mais seções; mediana de aptos 227 contra 333."
+  },
+  {
+   "hipotese": "No nível local, a assimetria vem da seção de maior número do prédio (a mais nova)",
+   "teste": "Entre as marcadas do nível local, quantas são a seção de maior número do prédio, contra o esperado ao acaso (soma de 1/número de seções do prédio).",
+   "resultado": "2026-t2: 2.251 das 6.199 marcadas acima e 1.190 das 4.836 abaixo são a de maior número (esperado 865 e 710); sem elas, o lado acima cai para 52,0%. 2022-t2: 2.137 e 1.017 (812 e 639); 2018-t2: 2.163 e 896; 2014-t2: 931 e 1.108, com o sentido invertido — em 2014 o lado acima do nível local é 49,6%."
+  },
+  {
+   "hipotese": "Diferença de universo ou de fonte",
+   "teste": "Mesma conta em fonte diferente da do script (base por seção em vez de BWEB).",
+   "resultado": "Contagens iguais nos oito pleitos; 2 seções a menos no universo de 2026 (497.649 contra 497.651)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "A diferença contra as vizinhas é da composição do eleitorado da seção (localidade isolada; seção mais nova do prédio)",
+   "previsao": "As mesmas seções têm a diferença no mesmo sentido no 1º turno e em 2022; a correlação da diferença entre turnos e anos é alta.",
+   "o_que_os_dados_mostram": "Das 14.778 marcadas de 2026-t2: 14.762 com o mesmo sinal em 2026-t1, 13.347 com 5 p.p. ou mais no mesmo sentido, 7.911 também marcadas, 2 com 5 p.p. ou mais no sentido oposto. Contra 2022-t2: 12.292 com par, 12.037 com o mesmo sinal, 9.477 com 5 p.p. ou mais, 26 no sentido oposto. Correlação da diferença em todas as seções: 0,888 entre turnos de 2026 (0,897 em 2022), 0,757 com 2022-t2, 0,568 com 2018-t2; no nível município 0,970, 0,915 e 0,818.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "A marcação reflete algo próprio do 2º turno de 2026",
+   "previsao": "Marcadas sem diferença no 1º turno; resultado do 2º turno fora do previsto pelo 1º.",
+   "o_que_os_dados_mostram": "16 das 14.778 têm sinal diferente no 1º turno. Nas 11.207 marcadas que entram no modelo da mudança (prédio com 3 ou mais seções), o saldo A−B contra o previsto pelo próprio 1º turno é de +4.170 votos líquidos (99.531 em valor absoluto), contra +84.265 e 552.987 quando a comparação é com as vizinhas.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "2026 destoa dos pleitos de controle",
+   "previsao": "Taxa ou assimetria de 2026 fora da faixa dos outros pleitos.",
+   "o_que_os_dados_mostram": "Taxa de 2026-t2 (2,97%) dentro da faixa 2,80–3,07; lado acima (60,7%) abaixo de 2018-t2 (61,6%) e 2022-t2 (62,3%). Saldo contra as vizinhas nas marcadas: +157.747 (2014), +248.639 (2018), +250.160 (2022), +232.560 (2026).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra e mesma fonte nos oito pleitos. 2ºs turnos 2014; 2018; 2022; 2026 — seções 427.701; 453.349; 470.846; 497.649; marcadas 12.181; 13.924; 14.148; 14.778 (2,85; 3,07; 3,00; 2,97%); lado acima 59,2; 61,6; 62,3; 60,7%; nível município: 83,3; 84,3; 78,9; 77,7% acima; nível local: 49,6; 54,3; 57,3; 56,2%. Nulo normal com a dispersão do prédio (nível local): 2,38; —; 2,34; 2,36% contra 2,43; 2,69; 2,59; 2,61% observados (2018 não simulado).",
+ "materialidade": "As 14.778 seções marcadas de 2026-t2 têm 3.531.684 comparecimentos e 3.420.202 votos válidos. O saldo A−B delas em relação à fatia das vizinhas é de +232.560 votos líquidos e 827.783 em valor absoluto (5,2% e 18,7% da margem de 4.430.099); 147.167 do líquido vêm das 3.159 seções únicas comparadas com o município e 83.867 das 11.035 do nível local. Esse saldo não é um contrafactual: a mesma diferença existe no 1º turno e em 2022 (2022-t2: +250.160 líquidos e 808.675 absolutos em 14.148 seções, com margem de 2.139.645). Contra o previsto pelo próprio 1º turno, nas 11.207 marcadas com modelo da mudança, o saldo é de +4.170 líquidos e 99.531 absolutos (0,09% e 2,2% da margem); as 3.571 restantes (seções únicas ou em prédios pequenos) não têm essa previsão.",
+ "o_que_falta": "Classificação de comportamento por log nas 16 UFs restantes (a variante 'manual aproximado' não foi refeita aqui) e a caracterização das localidades das seções únicas (rural/urbana) para dar nome à diferença de 5 p.p. contra o município.",
+ "nao_conferido": "Não refiz a variante com comportamento 'manual aproximado' nem os recortes de 11 e 16 UFs linha a linha (só os totais das 27 UFs e por nível). O nulo normal foi simulado em 2014, 2022 e 2026 (5 réplicas), não em 2018. A previsão pelo 1º turno não cobre 3.571 das marcadas. Não abri log nem BU de seções individuais.",
+ "altera_publicado": false,
+ "errata": "O registro diz que a materialidade não é calculável por falta de votos nos CSVs; pela base por seção, as 14.778 marcadas de 2026-t2 somam 3.420.202 votos válidos e saldo de +232.560 (líquido) e 827.783 (absoluto) em relação às vizinhas, com a ressalva de que a diferença é a mesma do 1º turno e de 2022. Universo de 2026 na base: 497.649 seções (2 a menos que no CSV)."
+}

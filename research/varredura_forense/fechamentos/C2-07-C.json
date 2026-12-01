@@ -1,0 +1,62 @@
+{
+ "id_sugerido": "C2-07-C",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refeita a tabela por geração (certificado do manifesto e, por caminho independente, modelo declarado no log) nas seções fora da contingência com votos log = BU. As taxas batem com o CSV do script, mas o título não: a razão urnas antigas/novas é 2,7 (2022-t1), 5,3 (2022-t2), 2,3 (2024-t1), 1,4-1,5 (2026-t1) e 0,5-0,8 (2024-t2, invertida); não é '2,5 a 5 vezes em todos os pleitos'. A discordância em si é o artefato do C2-07-A: com o leitor da passada ela é 0 em todas as gerações e pleitos (0 de 1.541.881 seções). O que varia por geração é a frequência, no log, da sequência que o leitor antigo contava errado (pedido manual seguido de suspensão do eleitor ou de cancelamento na captura da digital do mesário), e ela tem dois componentes medidos: (a) a taxa de habilitação manual, 1,6 a 2,4 vezes maior nas urnas antigas (11,6% × 4,9% em 2022-t1; 9,7% × 5,9% em 2026-t1); (b) em 2022 e 2024-t1, mais ocorrências sem suspensão nas urnas antigas (0,53% × 0,04% das seções sem suspensão em 2022-t1; 0,10% × 0,11% em 2026-t1, sem diferença). A razão não some por completo dentro do mesmo prédio nem condicionando à taxa manual: cai para 1,0 em 2026-t1 e para 1,3-1,7 em 2022 e 2024-t1 quando se estratifica pela taxa manual da seção; dentro de prédios com as duas gerações (104 a 162 prédios por pleito) fica entre 1,6 e 3,6, com poucas seções. A assimetria 1º × 2º turno de 2022 acompanha a suspensão de eleitor: 17,9%/16,4% das seções com suspensão no 1º turno contra 4,9%/5,1% no 2º. Nada disso é divergência entre log e BU.",
+ "reproducao": {
+  "numero_principal": "AC URNA 2,59% × UE2020 0,95% (P2022); 0,51% × 0,10% (P2022b); 0,93% × 0,41%/0,41% (M2024); 1,30% × 0,91%/0,88% (P2026); 1.488.885 seções limpas",
+  "refeito": "Limpa+agregada (1.541.881 seções com um só modelo no log): AC URNA 2,636% × UE2020 0,958% (P2022); 0,523% × 0,098% (P2022b); 0,920% × 0,418%/0,406% (M2024); 0,057% × 0,105%/0,064% (M2024b); 1,308% × 0,935%/0,879% (P2026). Razões antigas/novas: 2,75; 5,34; 2,23; 0,70; 1,44. Com o leitor da passada: 0 discordantes em todas as células.",
+  "bateu": true,
+  "como": "DuckDB: secoes_indicadores_<eid>.parquet (discorda = manual_sequence_votes <> manual_bu; fora de PARSED_FILENAME; vote_events = attendance) junto por chave a logs_<pleito>.parquet (modelo_urna, cancelamentos, suspensos, cat_manual; papel 'secao') e a bu/secoes_<pleito>.parquet (voting_place, manual do BU, comparecimento); geração também por cert_emissor de relatorios/integridade/integridade_todas_urnas.parquet (junção por nome do pacote). A diferença de décimos para o CSV do script vem de eu incluir as agregadas (não refiz a marca de agregação). Razões condicionadas: Mantel-Haenszel em pandas, estratos = 20 quantis da taxa manual do BU, 20 quantis de pedidos manuais por comparecimento, número de cancelamentos, zona, prédio."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A discordância por geração é o mesmo artefato do leitor antigo (C2-07-A)",
+   "teste": "Contar, por geração e pleito, as seções em que o leitor da passada difere do BU",
+   "resultado": "0 em todas as 13 células (5 pleitos × AC URNA/AC UE2020/AC UE2022), 1.541.881 seções. Confirmado: não há discordância log × BU em geração nenhuma."
+  },
+  {
+   "hipotese": "A geração vem trocada pela fonte (certificado × modelo)",
+   "teste": "Refazer com modelo_urna do cabeçalho do log",
+   "resultado": "Mesmo desenho: P2022 UE2009 3,51%, UE2010 3,44%, UE2011 2,12%, UE2013 2,18%, UE2015 1,65%, UE2020 0,96%; P2026 UE2013 1,36%, UE2015 1,30%, UE2020 0,94%, UE2022 0,88%; M2024 UE2013 2,55%, UE2015 0,68%, UE2020 0,42%, UE2022 0,41%."
+  },
+  {
+   "hipotese": "Defeito de papel em pacotes aninhados (membros_da_secao)",
+   "teste": "Ver quantas das seções usadas têm mais de um membro no pacote",
+   "resultado": "Usei só seções com um único modelo declarado; 182 das 13.995 discordantes têm mais de um membro e fecham na passada. Não participa."
+  },
+  {
+   "hipotese": "Título do achado ('2,5 a 5 vezes, em todos os pleitos')",
+   "teste": "Calcular a razão em cada pleito com os números do próprio CSV C2-07_por_geracao_urna.csv",
+   "resultado": "2,74 (P2022); 5,27 (P2022b); 2,27-2,30 (M2024); 0,47-0,78 (M2024b, invertida, com 57 seções discordantes); 1,42-1,48 (P2026). O título não vale para 2024-t2 nem para 2026-t1."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "A razão é só composição: urnas antigas ficam em lugares com mais habilitação manual / mais falha de biometria",
+   "previsao": "A razão some (≈1) ao estratificar pela taxa manual da seção, ou dentro do mesmo prédio/zona",
+   "o_que_os_dados_mostram": "Estratificando por 20 quantis da taxa manual do BU: 1,32 (P2022), 1,74 (P2022b), 1,64 (M2024), 1,00 (P2026), 0,48 (M2024b). Por zona: 2,30; 4,11; 1,50; 1,35; 0,25. Dentro de prédios com as duas gerações (127, 155, 104, 113 prédios; 1.176 a 1.622 seções): 1,59; 2,80; 3,61; 2,53. Some só em 2026-t1 pela taxa manual; não some dentro do prédio.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Dois componentes: taxa manual maior nas urnas antigas × suspensão de eleitor (igual entre gerações) e, em 2022/2024-t1, mais 'cancelamento na captura da digital do mesário' seguido de voto nas urnas antigas",
+   "previsao": "Nas seções com suspensão a razão acompanha a razão das taxas manuais; nas seções sem suspensão a diferença entre gerações é grande em 2022 e some em 2026 (quando UE2009-2011 saíram de uso)",
+   "o_que_os_dados_mostram": "Com suspensão: 12,3% × 5,7% (P2022; taxas manuais 11,6% × 4,9%), 10,1% × 7,1% (P2026; 9,7% × 5,9%). Sem suspensão: 0,534% × 0,038% (P2022), 0,340% × 0,014% (P2022b), 0,357% × 0,094% (M2024), 0,103% × 0,108% (P2026). Por mil habilitações manuais, a diferença não contada foi 1,01 × 0,73 (P2022), 0,20 × 0,08 (P2022b), 0,45 × 0,28 (M2024), 0,60 × 0,63 (P2026). Compatível; o motivo de as urnas antigas registrarem mais cancelamento na captura da digital do mesário não foi verificado.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Assimetria 1º × 2º turno de 2022 vem da suspensão de eleitor (5 cargos no 1º turno)",
+   "previsao": "Seções com suspensão são várias vezes mais frequentes no 1º turno, nas duas gerações",
+   "o_que_os_dados_mostram": "17,9% (antigas) e 16,4% (novas) das seções com suspensão no 1º turno × 4,9% e 5,1% no 2º; no catálogo nacional de mensagens, 'Eleitor votou parcialmente e em seguida foi suspenso' 56.202 × 8.198 linhas. Compatível; não decompus seção a seção.",
+   "sustenta": true
+  }
+ ],
+ "controles": "Cinco pleitos, mesma regra. Leitor da passada: 0 discordantes por geração em todos. Taxa manual do BU por geração (antigas × novas): 11,55% × 4,86% (P2022), 10,56% × 4,39% (P2022b), 8,69% × 5,86% (M2024), 7,58% × 5,23% (M2024b), 9,69% × 5,92% (P2026).",
+ "materialidade": "Nenhum voto envolvido: contadores de habilitação do leitor antigo em seções com votos log = BU (soma 15.047 habilitações em 1.541.881 seções). Não depende de margem.",
+ "o_que_falta": "Para explicar o componente (b): documentação do leitor biométrico e do fluxo de captura da digital do mesário por modelo de urna; contagem, por seção, de cada variante de 'Habilitação cancelada…' (a base por log só tem o total).",
+ "nao_conferido": "Não separei, seção a seção, as três variantes de cancelamento (a base tem cancelamentos e suspensos agregados); a divisão com/sem suspensão é aproximação por seção. A comparação dentro do prédio usa poucos prédios mistos e tem intervalo largo (não calculei intervalo de confiança). Não refiz a marca de seção agregada. Não testei 2026-t2 no leitor antigo (não existe nos indicadores).",
+ "altera_publicado": false,
+ "errata": "Corrigir o título do achado no registro: a razão entre gerações é 2,3 a 5,3 em 2022-t1, 2022-t2 e 2024-t1, 1,4-1,5 em 2026-t1 e menor que 1 em 2024-t2; e a 'discordância' é do leitor antigo, não entre log e BU.",
+ "titulo_corrigido": "Discordância de habilitação manual do leitor antigo 2,3 a 5,3× maior em urnas UE2009-2015 (AC URNA) que em UE2020/UE2022 em 2022-t1, 2022-t2 e 2024-t1 (1,4 a 1,5× em 2026-t1; menor que 1 em 2024-t2); assimetria 2022 T1 × T2 persiste na classe limpa",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

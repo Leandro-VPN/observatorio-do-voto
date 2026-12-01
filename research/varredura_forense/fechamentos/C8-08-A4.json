@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C8-08-A4",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "A contagem foi refeita e bate: com o binomial contra a taxa da UF sobre os 29.032 locais com comportamento, 4 das 3.846 zonas passam em BH 5% (RJ Rio de Janeiro z179 8 de 31, p 5,6e-08; BA Feira de Santana z157 9 de 31; BA Camaçari z171 8 de 29; BA Lauro de Freitas z180 9 de 41). O teste supõe prédios independentes com a mesma taxa na UF, o que não vale: a prioridade alta é quase toda votação/encerramento tardio, e a fila é agrupada por zona e persistente (correlação por zona da fração de seções tardias entre 2022-t1 e 2026-t1: 0,69). Com o esperado calculado pelos critérios de cada prédio (fila de 2022-t1 e 2026-t1, votos depois das 17h, tamanho), as quatro zonas têm 1,9; 4,0; 3,0 e 4,5 locais esperados contra 8, 9, 8 e 9 observados, e nenhuma zona passa em BH 5% (p de Poisson 0,0007 a 0,04): sobra um excesso de 2 a 4 vezes que os critérios lineares não reproduzem. Sobre a pergunta do parque de urnas: sim, em 2026-t1 as quatro zonas operam 100% com urnas da geração antiga (AC URNA), contra 22% nas duas UFs; mas isso não explica a concentração, porque em 2022 três delas (RJ 179, BA 171, BA 180) tinham 100% de urnas UE2020 e já estavam entre as de mais fila (59%, 36% e 46% das seções tardias, contra 17% e 24% nas UFs), e a habilitação manual não é o que pontua. São zonas de seções grandes (374 a 414 aptos por seção contra 319 e 341 nas UFs) e eleitorado jovem (14,5% a 16,0% de 60+ contra 19,6% e 25,6%). A causa da fila nessas zonas (logística do cartório ou composição) não foi separada; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "4 zonas com BH 5% no binomial contra a taxa da UF: RJ 60011 z179 8/31 (p 5,6e-08); BA 35157 z157 9/31 (9,9e-08); BA 34134 z171 8/29 (8,0e-07); BA 36854 z180 9/41 (1,3e-06) (C8-08_concentracao_locais_alta_por_zona.csv)",
+  "refeito": "4 de 3.846 zonas; mesmas quatro, mesmas contagens e mesmos p (5,62e-08; 9,95e-08; 7,99e-07; 1,35e-06); taxas por UF BA 2,733%, RJ 1,784%, PE 6,441%; 451 locais de prioridade alta em 302 zonas",
+  "bateu": true,
+  "como": "pandas + scipy sobre relatorios/fiscalizacao/varredura/locais_risco.csv (prioridade_observacao, uf, municipality, zone): binom.sf(alta−1, locais, taxa da UF) e BH próprio. Parque de urnas: cert_emissor de relatorios/integridade/integridade_todas_urnas.parquet (2026-t1 e 2022-t2) por seção. Fila: f_late, f_last19, f_close, late_share, close_min de relatorios/fiscalizacao/secoes_indicadores_P2026.parquet e P2022.parquet. Esperado pelos critérios: regressão logística por prédio (73.327 prédios das 11 UFs) de 'alta' sobre late_share, close_min, nº de seções tardias, log de votos após as 17h (2022-t1 e 2026-t1), nº de seções e aptos por seção (AUC 0,980), somando a probabilidade prevista na zona."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o denominador (só locais com comportamento) cria a concentração",
+   "teste": "contagem sobre todos os prédios da zona na base de 2026",
+   "resultado": "8 de 39, 9 de 36, 8 de 39 e 9 de 42 prédios: a concentração continua (taxa de prédios marcados nas 11 UFs: 451 de 73.327, 0,6%)"
+  },
+  {
+   "hipotese": "o nulo binomial com prédios independentes é anticonservador",
+   "teste": "esperado por zona a partir dos indicadores de fila e tamanho de cada prédio; BH sobre 4.365 zonas",
+   "resultado": "esperados 1,85; 4,03; 2,99; 4,51; nenhuma zona em BH 5%; p nominais 0,0007; 0,022; 0,012; 0,041. O modelo não inclui os pontos de resultado da pontuação (em média 22 dos 55 pontos dos locais de prioridade alta)"
+  },
+  {
+   "hipotese": "zonas com parque de urnas antigas (manual alto) explicam a marcação",
+   "teste": "geração por zona em 2026-t1 e 2022-t2; fila nas mesmas zonas em 2022; efeito da troca de geração na mesma seção",
+   "resultado": "2026-t1: 100% AC URNA nas quatro (UF 22%; municípios: Feira, Camaçari e Lauro de Freitas 100%, Rio 59%). 2022: 0% em RJ 179, BA 171 e BA 180 e 100% em BA 157, com fração de seções tardias de 0,588; 0,360; 0,457 e 0,344. Na mesma seção, nova→antiga entre 2022-t1 e 2026-t1 acrescenta 2,2 p.p. à fração tardia (t 4,2) e 4,3 min ao encerramento (t 8,5): pequeno diante de 29% a 54% de seções tardias nessas zonas. Marca de manual: 0,7% a 6,3% das seções em 2026-t1 e 0% a 0,4% em 2022-t1"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "a fila é um traço persistente do lugar (seções grandes, eleitorado jovem, zona urbana periférica), e a pontuação herda o agrupamento por zona",
+   "previsao": "as mesmas zonas já tinham fila em 2022 com outro parque de urnas; seções maiores e eleitorado mais jovem que a UF; excesso some ou cai muito com o esperado pelos critérios",
+   "o_que_os_dados_mostram": "posto das zonas na UF pela fração de seções tardias: RJ 179 12º de 183 em 2026 e 7º em 2022; BA 157 19º de 429 e 107º; BA 171 64º e 94º; BA 180 87º e 52º; aptos por seção 414, 374, 375, 397; 60+ 14,9%, 15,5%, 14,5%, 16,0%; esperado pelos critérios cobre de um quarto a metade do observado",
+   "sustenta": true
+  },
+  {
+   "hipotese": "parque de urnas antigas na zona",
+   "previsao": "a fila acompanharia a geração: zonas com urna nova em 2022 não teriam fila",
+   "o_que_os_dados_mostram": "três das quatro tinham urna nova em 2022 e fila igual ou maior",
+   "sustenta": false
+  },
+  {
+   "hipotese": "logística do cartório (distribuição de eleitores por seção, número de mesários, horário)",
+   "previsao": "exigiria registro do TRE por zona",
+   "o_que_os_dados_mostram": "não testável com os dados locais; compatível com seções de 374 a 414 aptos",
+   "sustenta": false
+  }
+ ],
+ "controles": "Por município o mesmo teste dá 4 em BH 5% (Feira de Santana 17 de 115; Rio de Janeiro 42 de 888; Lauro de Freitas 9 de 41; Camaçari 10 de 54), lido do CSV do script. Persistência por zona entre 2022-t1 e 2026-t1 (3.225 zonas com 20+ seções): correlação 0,69 para a fração de seções tardias e 0,20 para a marca de manual.",
+ "materialidade": "Variável de processo (lista de locais para observação), sem contagem de votos. As quatro zonas somam 1.354 seções e 34 locais de prioridade alta. Para os 451 prédios de prioridade alta a variação da fatia do 13 entre os turnos de 2026 não difere da dos demais do município (+0,03 p.p.; EP 0,06 a 0,09; ver C8-08-A1).",
+ "o_que_falta": "Registro de ocorrências e de horário de encerramento do TRE por zona; critério de distribuição de eleitores por seção nessas zonas.",
+ "nao_conferido": "Não refiz o teste por município (só reli o CSV). O esperado pelos critérios é um modelo meu, linear nos indicadores e sem os componentes de resultado da pontuação; o excesso remanescente de 2 a 4 vezes não foi explicado. Não verifiquei a geografia (bairros) das zonas. Geração da urna pelo emissor do certificado. Não abri logs nem BUs brutos.",
+ "altera_publicado": false,
+ "errata": "No registro, a hipótese 'composição (idade/escolaridade/biometria)' deve ser lida com o sinal certo: as quatro zonas têm eleitorado mais jovem que a UF; e a coluna 'uf' do achado lista seis UFs, mas as quatro zonas são de BA (3) e RJ (1)."
+}

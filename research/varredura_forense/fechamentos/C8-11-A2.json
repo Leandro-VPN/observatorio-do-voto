@@ -1,0 +1,66 @@
+{
+ "id_sugerido": "C8-11-A2",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a lista no BWEB bruto e bateu: em 2022-t2 (28 UFs) 7 seções com recebimento no TSE anterior à emissão do BU mais 1 com emissão em 01/01/2009, e em 2026-t1 (11 UFs) 4, total de 12, as mesmas do CSV C8-11, todas sem troca de urna. São as 11 do fechamento C4-10-tse-antes-urna mais São Benedito (C3-A03). Testei para cada uma 'relógio da urna fora de hora' contra 'boletim antes do fim da votação'. A segunda não se sustenta em nenhuma: o último voto do log é anterior ao recebimento em 11 das 12 (a exceção, RS 88994/131/8, tem o padrão de relógio 1 h adiantado e BU final) e os votos do log são iguais ao comparecimento do BWEB nas 12 (2.402). A primeira se confirma no log em 7: o relógio foi adiantado à mão, na carga ou depois, mais que o intervalo negativo, medido até contra a assinatura do BU, que é o limite físico da transmissão (MG 53414/262/90 +3.593 s; PA 4235/35/87 +1.084 s; PR 75850/6/39 líquido +590 s; PR 75850/6/58 líquido +554 s; MA 7404/69/295 +538 s; PA 4057/16/10 +291 s), e o CE tem o relógio reiniciado depois do encerramento (C3-A03). Em Guaraqueçaba (PR 75850, zona 6) as duas urnas com intervalo negativo, das 27 da zona, têm ajustes manuais nos mesmos dias (22/09 e 20/10/2022), de valores parecidos: é um padrão do cartório. Em 4 urnas de Curitiba o salto não cobre o intervalo até a assinatura: faltam 11 s em PR 75353/4/319 (+158 s contra -169 s), 44 s em 75353/176/484, 85 s em 75353/2/95 e 103 s em 75353/174/427 (2026-t1); os dois primeiros cabem na resolução de 1 min da hora digitada, os dois últimos exigiriam deriva ou erro da referência do cartório que não foi medido. Para RS 88994/131/8 a hora digitada não pode ser aferida. Por esses 5, o conjunto fica em PLAUSIVEL-EXPLICAVEL. Nenhum voto em disputa.",
+ "reproducao": {
+  "numero_principal": "12 urnas com relógio interno incoerente em 2022-t2 e 2026-t1: 11 com recebimento no TSE antes da emissão do BU (de -0,12 a -25,47 min) e 1 com data reiniciada (CE, 2009)",
+  "refeito": "2022-t2: 7 com recebimento < emissão (MG 53414/262/90 -685 s; PA 4235/35/87 -134; PR 75353/4/319 -134; 75850/6/39 -29; 75353/176/484 -10; 75353/2/95 -41; 75850/6/58 -45) e 1 com emissão em 2009 (CE 15474/22/231); 2026-t1: 4 (MA 7404/69/295 -52 s; PA 4057/16/10 -33; PR 75353/174/427 -7; RS 88994/131/8 -1.528). Total 12; com as 28 UFs de 2022 não aparece nenhum caso a mais. Fora do universo do C8: 2024-t1 3 e 2024-t2 2.",
+  "bateu": true,
+  "como": "research/bu/<pleito>/<UF>_PRESIDENTE.parquet (2022) e <UF>_GOVERNADOR.parquet (2026-t1, 11 UFs), uma linha por seção com max de DT_BU_RECEBIDO, DT_EMISSAO_BU, DT_ENCERRAMENTO, QT_COMPARECIMENTO e NR_URNA_EFETIVADA (formatos dd/mm/aaaa e aaaa-mm-dd); condição DT_BU_RECEBIDO < DT_EMISSAO_BU + desloc_h (desloc_h de relatorios/verificacoes/fechamento_2026t2/secoes_fechamento_recebimento.parquet, 0 nas 12) ou ano da emissão diferente do pleito. Votos e horários: votos_dia, primeiro_voto, ultimo_voto de research/varredura_forense/logs/logs_<pleito>.parquet. Hora digitada: linhas SCUE 'Data e hora que foi digitada pelo operador' e ADH 'Ajuste de Data e Hora ... foi digitada pelo operador' de 8 pacotes abertos aqui (PR 75353/2/95, 75353/176/484, 75850/6/58 e PA 4235/35/87 de 2022-t2; PR 75353/174/427, MA 7404/69/295 e PA 4057/16/10 de 2026-t1; CE 15474/22/231 de 2022-t2) e, para MG 53414/262/90, PR 75353/4/319, PR 75850/6/39 e RS 88994/131/8, nos fechamentos C3-A02 e C4-10-tse-antes-urna."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Troca de urna depois da carga (CEFT)",
+   "teste": "Coluna urna_bate_ceft do CSV C8-11 e número interno no BWEB contra o número de série do log.",
+   "resultado": "urna_bate_ceft verdadeiro nas 12; os logs abertos declaram a seção esperada e não têm log aninhado de outra urna."
+  },
+  {
+   "hipotese": "Fuso",
+   "teste": "desloc_h dos 12 municípios.",
+   "resultado": "0 em todos (CE, MA, MG, PA, PR, RS)."
+  },
+  {
+   "hipotese": "Universo de 11 UFs incompleto",
+   "teste": "Mesma regra nas 28 UFs do BWEB de 2022.",
+   "resultado": "Nenhum caso a mais em 2022-t2 nem em 2022-t1 (0). O BWEB de 2026-t1 em disco só tem 11 UFs."
+  },
+  {
+   "hipotese": "O indicador aproximado de salto (usado no C4-10) não vê ajustes posteriores à carga",
+   "teste": "Leitura do log das urnas que o C4-10 dava como sem salto.",
+   "resultado": "Confirmado em PR 75850/6/58: -29 s na carga de 22/09/2022, ajuste de -578 s no mesmo dia (15:58:38 para 15:49:00) e de +1.161 s em 20/10/2022 (15:01:39 para 15:21:00), líquido +554 s contra intervalo de -45 s. Nas outras três de Curitiba (75353/2/95, 176/484, 174/427) não há ajuste depois da carga."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Relógio da urna adiantado por ajuste manual (na carga ou depois)",
+   "previsao": "O log registra hora digitada à frente do relógio anterior em valor maior que o intervalo negativo; urnas do mesmo cartório com o mesmo procedimento.",
+   "o_que_os_dados_mostram": "Entre parênteses, recebimento menos emissão e recebimento menos assinatura. Confirmado em 6: MG 53414/262/90 +3.593 s (-685 / -800 s); PA 4235/35/87 +1.084 s na carga de 23/09/2022, 13:16:56 para 13:35:00 (-134 / -293 s); PR 75850/6/39 +2, -607 e +1.195 s (-29 / -58 s); PR 75850/6/58 -29, -578 e +1.161 s (-45 / -82 s); MA 7404/69/295 +538 s na carga de 30/09/2026, 10:16:02 para 10:25:00 (-52 / -102 s); PA 4057/16/10 +291 s na carga de 22/09/2026 (-33 / -95 s). Parcial: PR 75353/4/319 +158 s (-134 / -169 s), cobre a emissão e não a assinatura por 11 s. Não confirmado em 3: PR 75353/2/95 -109 s na carga (-41 / -85 s), PR 75353/176/484 -5 s (-10 / -44 s), PR 75353/174/427 -6.958 s na carga de 26/09/2026, relógio 15:25:58 e hora digitada 13:30:00 (-7 / -103 s); nenhum ajuste posterior nesses logs. A hora digitada só tem hora e minuto (até 59 s de arredondamento) e as urnas ficaram de 8 a 43 dias entre a carga e a eleição; isso cobre 176/484 e 4/319, mas 2/95 e 174/427 pedem 85 e 103 s de desvio, que não foi medido.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Relógio reiniciado (data padrão) depois do encerramento",
+   "previsao": "Log em data correta até um desligamento depois do encerramento e em 01/01/2009 depois; votos do log = BU.",
+   "o_que_os_dados_mostram": "CE 15474/22/231: desligada pela chave às 17:10:42, religada como 01/01/2009 00:09:48, BU às 00:16:19; 255 votos = 255 no BWEB (fechamento C3-A03).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Relógio 1 h adiantado",
+   "previsao": "Primeiro voto perto das 09:00 e encerramento perto das 18:00 no relógio da urna.",
+   "o_que_os_dados_mostram": "MG 53414/262/90: hora digitada 1 h à frente (14:50:00 com relógio em 13:50:07), primeiro voto 09:01:31; RS 88994/131/8: primeiro voto 09:01:20, encerramento 18:03:46, recebimento 17:39:37 (data corrigida no log sem mudar a hora; não aferível).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Boletim transmitido antes do fim da votação",
+   "previsao": "Último voto do log depois do recebimento e comparecimento do BU menor que os votos.",
+   "o_que_os_dados_mostram": "Último voto anterior ao recebimento em 11 das 12 (PR 75353/2/95 17:00:33 contra 17:05:12; 176/484 16:54:48 contra 17:06:28; 75850/6/58 16:57:16 contra 17:02:56; PA 4235/35/87 15:44:27 contra 17:06:02; PR 75353/174/427 17:12:41 contra 17:16:33; MA 16:52:16 contra 17:10:29; PA 4057/16/10 17:05:16 contra 17:09:54). Na RS 88994/131/8 o último voto (17:57:41 no relógio da urna) é posterior ao recebimento, mas o BWEB traz os 279 comparecimentos do log. Votos do log = QT_COMPARECIMENTO nas 12.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Recebimento < emissão no BWEB: 2022-t1 0 de 472.028 seções; 2022-t2 7; 2024-t1 3; 2024-t2 2; 2026-t1 4. Emissão em outro ano: só o CE em 2022-t2. Nas zonas de Curitiba de 2022-t2 muitas seções foram recebidas logo depois da emissão (zona 4: 73 de 400 entre 0 e 300 s; zona 2: 30 de 391; zona 176: 6 de 396), onde um desvio de segundos no relógio já aparece; em Guaraqueçaba (75850/6) 7 de 27 entre 0 e 300 s e 2 negativas. As mesmas urnas no 1º turno de 2022 (mesma carga) tiveram recebimento de +139 s (PR 75353/176/484) a +10.505 s depois da emissão; com o recebimento mais lento do 1º turno o teste tem pouco poder.",
+ "materialidade": "Nenhum voto em disputa: 2.402 comparecimentos nas 12 seções (1.478 nas 8 de 2022-t2, 924 nas 4 de 2026-t1), iguais aos votos do log. Referência: margem nacional de 2022-t2 de 2.139.645 votos (registro).",
+ "o_que_falta": "Aferição do relógio de referência usado nas cargas dos cartórios de Curitiba em 2022 e 2026; definição do carimbo DT_BU_RECEBIDO e de qual relógio ele vem; atas das seções RS 88994/131/8 e PR 75353/174/427.",
+ "nao_conferido": "Não abri de novo os logs de MG 53414/262/90, PR 75353/4/319, PR 75850/6/39 e RS 88994/131/8 (uso as medidas dos fechamentos C3-A02 e C4-10). A deriva do relógio entre a carga e a eleição não foi medida em nenhuma urna. O relógio anterior da urna e a hora digitada não têm aferição externa. Não conferi o CEFT por conta própria (usei a coluna do CSV C8-11).",
+ "altera_publicado": false,
+ "errata": "Sem correção neste registro. Nota ao fechamento C4-10-tse-antes-urna: PR 75850/6/58 não é caso 'sem salto'; o log tem ajuste de +1.161 s em 20/10/2022 (líquido +554 s contra intervalo de -45 s), o que reduz para 4 os casos sem salto naquele dossiê."
+}

@@ -1,0 +1,67 @@
+{
+ "id_sugerido": "C2-15-A",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Os 816 logs batem com o scan (research/contingencia/_scan_voto_nao_registrado.csv), mas a divisão do achado não se sustenta. O scan lê o log inteiro, e o log do pacote de 2º turno de 2024 traz também o 1º turno. Em 518 dos 816 a primeira ocorrência é de 06/10/2024 (1º turno), e em 504 desses só há ocorrência nesse dia. A classificação 'antes da abertura' comparou esse horário de 06/10 com a abertura de 27/10. A base consolidada (logs_2024-t2.parquet, coluna voto_nao_registrado, só o dia do pleito) dá 442 pacotes e 764 linhas no país em 27/10, 351 pacotes nas 9 UFs. São 312 dos 816 mais 39 pacotes em que o erro só aparece num logd.dat aninhado de urna substituída, que o scan não leu. Em 27/10, nas 9 UFs, os eventos do scan são 171 código 8044 antes da primeira 'Urna pronta para receber votos' do log e 127 durante a votação (9350: 106; 5315: 20; 5316: 1). Os 518 de 06/10 estão no log do 1º turno da mesma urna (mesmo serial), e o log do 1º turno tem a contagem nos 518. A previsão benigna se confirma onde dá para testar: votos do log = comparecimento do BU em 816/816 (e no 1º turno em 518/518) e em 442/442 na base nacional. Nos 127 durante a votação há religamento da urna depois do erro em 127/127, mediana de 3,1 min. Em 12 pacotes lidos, o erro vem 0 a 13 s depois de 'Eleitor foi habilitado'. Segue-se 'Urna desligada pela chave', religamento, 'Urna pronta', nova identificação, habilitação e voto computado, 5 a 13 min depois. No dia, habilitados − votos = 1 em 11 dos 12 pacotes, ou seja, uma habilitação sem voto, a do erro. Nos 2 pacotes de 8044 lidos também havia eleitor habilitado antes do erro, então '8044 na inicialização' não significa 'sem eleitor'. Não dá para confirmar que quem vota depois do reinício é o mesmo eleitor: o log mascara o identificador ('(Título de eleitor)'). Igualdade de votos log = BU não testa isso, porque os dois contam só os votos computados pela mesma urna.",
+ "reproducao": {
+  "numero_principal": "816 logs de 77.186 (1,06%) em 2024-t2 com 'O voto do eleitor NÃO foi registrado': 689 na inicialização e 127 durante a votação; log = BU em 816/816",
+  "refeito": "816 logs, 689 + 127, a partir do CSV do scan: bateu. Por data: 518 com primeira ocorrência em 06/10/2024 (todos classificados 'antes da abertura'; 14 também têm ocorrência em 27/10) e 298 em 27/10 (171 antes da primeira 'Urna pronta' do log, todos 8044; 127 durante a votação). Base consolidada, só 27/10: 442 pacotes, 764 linhas no país; 351 pacotes nas 9 UFs = 312 do scan + 39 só em logd.dat aninhado (SP 26, PA 4, RS 4, MG 3, PR 1, RJ 1; todos de contingência). Votos do log = BU: 816/816 (base consolidada) e 442/442. Pelo critério do achado (o log inteiro), o 816 é reproduzível; pelo dia do 2º turno, o número correto nas 9 UFs é 351.",
+  "bateu": false,
+  "como": "C2-15_erros_8044_2024t2_por_log.csv (816 linhas = scan) com dia_erro = first[:10]; logs_2024-t2.parquet (papel 'secao', por stem: sum(voto_nao_registrado), sum(votos_dia), ligamentos_dia_instantes, chave_desligada, abertura = primeira 'Urna pronta' do dia, n_pronta_para_votos, contingencia, modelo_urna, depth); bu/secoes_2024-t2.parquet (comparecimento_bu, comp_cargos_max); 1º turno: logs_2024-t1.parquet (voto_nao_registrado, votos_dia, primeiro/ultimo_voto, serial) e bu/secoes_2024-t1.parquet (data_hora_abertura, comparecimento_bu) pela chave uf/município/zona/seção; geração: integridade 2024-t2 (cert_emissor) e modelo_urna. 14 pacotes lidos com auditabr.logs.read_log_members (12 sorteados entre os 127 na proporção dos códigos, semente 20261129; 2 entre os 171). Scripts em %TEMP%\\fech_c2c\\c215_a.py a c215_g.py e c215_pacotes.py."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "O log do pacote de 2º turno traz o 1º turno, e o scan conta eventos de 06/10 como 'antes da abertura' de 27/10",
+   "teste": "Separar os 816 pela data da primeira ocorrência e procurar os de 06/10 no log do 1º turno da mesma seção",
+   "resultado": "Confirmado. 518 têm a primeira ocorrência em 06/10 (mediana de 30.235 min, cerca de 21 dias, antes da abertura de 27/10). Os 518 casam com o log do 1º turno da mesma seção, com o mesmo serial de urna, e lá voto_nao_registrado > 0 em 518/518. Votos do log do 1º turno = BU do 1º turno em 518/518. No relógio de 06/10 são 369 antes da abertura do BU do 1º turno (8044), 147 durante a votação (9350: 135; 5315: 9; 5316: 1; 8044/9350: 2) e 2 entre a abertura e o 1º voto."
+  },
+  {
+   "hipotese": "O scan lê só o logd.dat externo e perde o erro na urna substituída",
+   "teste": "Comparar os pacotes da base consolidada com voto_nao_registrado > 0 nas 9 UFs com a lista do scan",
+   "resultado": "39 pacotes ficam fora do scan. Em todos o erro está só no logd.dat aninhado (depth > 0), e todos são de contingência com 2 membros. Votos do log = BU nos 39."
+  },
+  {
+   "hipotese": "'Antes da abertura' (171 em 27/10) quer dizer sem eleitor envolvido",
+   "teste": "Comparar a hora do erro com a primeira 'Urna pronta para receber votos' do log e ler 2 pacotes",
+   "resultado": "Nos 171 o erro vem 4,9 a 62 min antes da primeira 'Urna pronta' do dia (mediana 15,3 min). Em 165 há 'Mudança do estado da chave: URNA DESLIGADA' (coluna chave_desligada) e em 171/171 a urna é religada depois do erro (168 em até 10 min). A abertura do BU é a do religamento, nunca mais de 2 min depois da 'pronta' do log. Nos 2 pacotes lidos (SP 70718/273/327 e SP 71072/397/393) a urna aguardava identificação desde antes das 8h. Houve 'Eleitor foi habilitado' 4 e 23 s antes do 8044 ('MarcaUltimoVoto: Ainda não foi marcado o início da aquisição'), e habilitados − votos = 1 no dia. Esses casos envolvem eleitor habilitado com a urna ainda sem a abertura registrada; não são só erros de inicialização."
+  },
+  {
+   "hipotese": "Classificação de fase com fuso misturado",
+   "teste": "Origem dos carimbos",
+   "resultado": "A hora do erro (log) e a abertura e o encerramento do BU são do relógio da urna, em hora local. O erro de fase não vem do fuso, vem da data: 06/10 × 27/10."
+  },
+  {
+   "hipotese": "Taxa por geração inflada pelos eventos do 1º turno",
+   "teste": "Refazer a taxa só com 27/10 (base consolidada, país)",
+   "resultado": "AC UE2020 5,09‰ (166/32.629), AC UE2022 5,12‰ (261/50.944), AC URNA 1,09‰ (15/13.818); por modelo UE2015 1,05‰, UE2020 5,00‰, UE2022 4,93‰, UE2013 0/97. A razão nova/antiga é de cerca de 4,7, não de 5 a 6, e as taxas absolutas são menos da metade das do CSV do script (11,2‰ e 12,6‰ contavam também o 1º turno)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Falha de mídia externa (9350) ou do teclado (5315/5316) durante o voto: o voto em curso não é gravado, a urna é desligada e religada e a votação continua",
+   "previsao": "Religamento logo depois do erro; uma habilitação sem voto computado (a do erro) e nova habilitação seguida de voto depois do religamento; votos do log = BU",
+   "o_que_os_dados_mostram": "127/127 religam depois do erro (mediana 3,1 min; 125 em até 10 min; máximo 11,2). Nos 12 pacotes, o erro vem 0 a 13 s depois da habilitação, as linhas WHAT dizem 'Erro na Mídia Externa - Mídia não está presente' (9350), 'msteOpenSession ERROR' (5315) e 'msteEnableKeypad ERROR' (5316), e o próximo voto computado vem 5 a 13 min depois. Habilitados − votos = 1 em 11 dos 12 (2 no pacote com 2 suspensões). Votos log = BU em 816/816.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "O mesmo eleitor é rehabilitado e vota depois do reinício",
+   "previsao": "A primeira habilitação depois do religamento é do mesmo eleitor",
+   "o_que_os_dados_mostram": "Não testável com o dado público: o log registra só '(Título de eleitor)', sem o número. Há sempre nova habilitação e voto depois do religamento, mas não se distingue o mesmo eleitor do próximo da fila. Votos log = BU não discrimina, porque as duas contagens excluem o voto não gravado.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Voto contado no BU sem registro no log, ou o contrário",
+   "previsao": "Votos do log ≠ comparecimento do BU nas seções com o evento",
+   "o_que_os_dados_mostram": "0 diferenças em 816 (2º turno), 518 (1º turno) e 442 (base nacional de 27/10).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Base consolidada de 27/10/2024 no país: 442 pacotes com o evento em 97.391 (0,45%), 764 linhas, todos com votos log = BU; fora das 9 UFs, 91 pacotes (GO 23, AM 15, PB 11, RO 9, MS 7, MT 6, TO 5, ES 5, SE 4, RN 4, MA 2). 1º turno de 2024: os 518 eventos de 06/10 estão no log do 1º turno com log = BU. Catálogo nacional de mensagens de 2024-t2 (catalogo_mensagens_2024-t2.csv): 764 linhas em 442 logs, igual à base.",
+ "materialidade": "No máximo um voto por linha de erro. 27/10/2024: 764 linhas em 442 seções de 50 municípios (127 durante a votação, mais 171 com 8044 na primeira habilitação do dia, nas 9 UFs do scan). Em 37 municípios com BU por candidato local (research/bu/2024-t2/<UF>_PREFEITO.parquet), a maior razão linhas/margem é 6/687 = 0,9% (SP, município 69698); as demais ficam abaixo de 0,35%. Fortaleza: 32 linhas contra margem de 10.838. Em 13 municípios de AM, ES, GO, MS, MT, PB, RN, RO, SE e TO (131 linhas, no máximo 21 em Manaus) a margem não foi conferida, por falta do BU por candidato no disco. O limite supõe que nenhum eleitor afetado votou depois do reinício, o que os dados não permitem afirmar nem negar.",
+ "o_que_falta": "Significado oficial dos códigos 8044, 9350, 5315 e 5316 e o procedimento do mesário depois de 'voto NÃO registrado'. Ata da seção ou registro de ocorrência que diga se o eleitor afetado votou depois do reinício. O log publicado não traz o identificador.",
+ "nao_conferido": "Li 14 pacotes (12 dos 127 e 2 dos 171); nos demais, o religamento vem da coluna ligamentos_dia_instantes e não da sequência completa. Não li nenhum pacote dos 518 de 06/10 nem dos 39 aninhados. Não classifiquei a fase dos 91 pacotes fora das 9 UFs nem dos 39 aninhados. Não conferi a margem nos 13 municípios sem BU por candidato local. Não verifiquei o caso de 2026-t2 (12 marcadas) nem os 65 logs 'ambíguos' citados nos controles do registro.",
+ "altera_publicado": false,
+ "errata": "Corrigir o registro: dos 816 logs, 518 têm o evento em 06/10/2024 (1º turno, registro herdado no log do pacote de 2º turno); só 298 do scan, mais 39 em logs aninhados, são de 27/10 (351 nas 9 UFs; 442 no país). Os '689 na inicialização' são 518 do 1º turno + 171 de 27/10 com código 8044 antes da primeira 'Urna pronta' do log, e nos casos lidos havia eleitor habilitado. O '5–6× por geração' passa a cerca de 4,7× (5,1‰ × 1,1‰) contando só 27/10. 'Confirmar que o eleitor afetado é rehabilitado' não é verificável com o log publicado.",
+ "titulo_corrigido": "'O voto do eleitor NÃO foi registrado' em 816 logs dos pacotes de 2024 T2: 518 são registros do 1º turno herdados no log; 298 são de 27/10 (mais 39 em logs aninhados), todos com log = BU; taxa cerca de 4,7× maior em UE2020/UE2022 que nas urnas antigas",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

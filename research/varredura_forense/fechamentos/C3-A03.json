@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C3-A03",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz por caminho próprio e bateu: no BWEB bruto de 2022-t2 a seção CE 15474/22/231 (São Benedito, urna 1028264) tem abertura 30/10/2022 08:00:01, encerramento 17:00:41, emissão do BU 01/01/2009 00:16:19 e recebimento 18:56:23; a assinatura do BU é 20090101T001819, com hash e assinatura do BU conferidos. O log da urna (pacote aberto) mostra a sequência: encerramento confirmado às 17:00:41, registro de mesários, 'Urna desligada pela chave' às 17:10:42 e fechamento do log às 17:10:50; a linha seguinte é 'Urna ligada em 01/01/2009 às 00:09:48', a aplicação de votação do 2º turno retoma o registro de mesários, inicia o encerramento às 00:16:18, gera o BU às 00:16:19 e os arquivos de resultado até 00:17:16. O relógio voltou à data padrão num desligamento feito depois do fim da votação; o log não está todo em data antiga (só as 115 linhas finais, de 9.568, são de 2009). Não houve troca de urna: o mesmo número interno aparece nos dois turnos do BWEB e o certificado é ueao01028264 nos dois. Os 255 votos do log em 30/10 são iguais ao comparecimento do BWEB (255) e nenhum voto foi registrado depois do reinício. É o único caso nos dados: emissão em ano diferente do pleito em 1 de 472.028 seções de 2022-t2 e em nenhuma dos outros BWEB nem dos 499.178 BUs de 2026-t2. Nenhum voto em disputa.",
+ "reproducao": {
+  "numero_principal": "1 seção (CE 15474/22/231, urna 1028264, 2022-t2) com emissão do BU em 2009-01-01 00:16:19 e assinatura em 00:18:19; abertura 08:00:01 e encerramento 17:00:41 normais; recebimento 18:56:23",
+  "refeito": "Os mesmos valores: DT_EMISSAO_BU 01/01/2009 00:16:19, DT_ENCERRAMENTO 30/10/2022 17:00:41, DT_BU_RECEBIDO 30/10/2022 18:56:23, QT_COMPARECIMENTO 255; assinado_em 20090101T001819 (bu_hash_ok e bu_assinatura_ok verdadeiros). Contagem nacional: 1 seção com emissão fora do ano do pleito em 2022-t2 (472.028 seções, 28 UFs), 0 em 2022-t1, 2024-t1, 2024-t2 e 2026-t1, 0 de 499.178 BUs em 2026-t2.",
+  "bateu": true,
+  "como": "BWEB: research/bu/2022-t2/CE_PRESIDENTE.parquet (e 2022-t1), colunas DT_ABERTURA, DT_ENCERRAMENTO, DT_EMISSAO_BU, DT_BU_RECEBIDO, QT_COMPARECIMENTO, NR_URNA_EFETIVADA, DT_CARGA_URNA_EFETIVADA, filtrando CD_MUNICIPIO 15474, NR_ZONA 22, NR_SECAO 231. Assinatura: relatorios/integridade/integridade_todas_urnas.parquet (assinado_em, bu_hash_ok, bu_assinatura_ok, cert_cn) pelo log_nome o00407-1547400220231. Log: research/varredura_forense/logs/logs_2022-t2.parquet (dias, votos_por_dia, ultima_linha, retrocessos, maior_retrocesso_s) e o pacote research/estados/CE/2022-t2/logs/o00407-1547400220231.logjez lido com auditabr.logs.read_log_members (linhas 9446 a 9567). Controle nacional: uma linha por seção no BWEB de cada pleito (research/bu/<pleito>/*_PRESIDENTE, *_PREFEITO ou *_GOVERNADOR), contando year(DT_EMISSAO_BU) diferente do ano do pleito; em 2026-t2, data_hora_emissao de research/varredura_forense/bu/secoes_2026-t2.parquet; ultima_linha em outro ano nos logs depth 0 de logs_<pleito>.parquet. Não usa o CSV da quarentena nem a linha do tempo C3-01."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de parser ou de formato de data",
+   "teste": "Mesmo instante em três fontes independentes: BWEB (DT_EMISSAO_BU), BU assinado (assinado_em) e o próprio log da urna.",
+   "resultado": "As três trazem 01/01/2009: emissão 00:16:19 no BWEB e no log ('Gerando relatório [BU] [INÍCIO]'), assinatura 00:18:19, última linha do log 01/01/2009 00:17:16. Não é erro de leitura."
+  },
+  {
+   "hipotese": "Troca de urna ou log de outra urna/seção",
+   "teste": "Número interno no BWEB dos dois turnos, certificado do BU, logs aninhados e seção declarada no log depois do reinício.",
+   "resultado": "NR_URNA_EFETIVADA 1028264 nos dois turnos, carga de 23/09/2022 11:47 nos dois; cert_cn ueao01028264 em 2022-t1 e 2022-t2; um único log (depth 0, sem contingência). Depois do reinício a urna declara Município 15474, Zona 0022, Seção 0231 e 2º turno."
+  },
+  {
+   "hipotese": "Dado de outro turno misturado",
+   "teste": "Votos do log por dia contra o comparecimento do BWEB de cada turno.",
+   "resultado": "O log é cumulativo (mesma carga nos dois turnos): 242 votos em 02/10/2022 (= QT_COMPARECIMENTO do 1º turno, 242) e 255 em 30/10/2022 (= 255 do 2º turno). O BU de 2009 é o do 2º turno."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Relógio da urna voltou à data padrão (01/01/2009) num desligamento depois do encerramento",
+   "previsao": "Log com datas corretas até um desligamento posterior ao encerramento, seguido de religamento em 01/01/2009; BU gerado depois do religamento; votos do log iguais ao BU; nenhuma linha de 2009 antes do desligamento.",
+   "o_que_os_dados_mostram": "Confirmado: 17:00:41 encerramento confirmado; 17:00:59 'Registrando mesários após a votação'; 17:10:42 'Urna desligada pela chave'; 17:10:50 'Fechando o arquivo de Log'; 01/01/2009 00:10:41 'Urna ligada em 01/01/2009 às 00:09:48'; 00:11:46 'Bateria interna com carga plena'; 00:16:18 'Inicio do Encerramento'; 00:16:19 BU. Um único retrocesso no log, de 436.381.209 s (2022-10-30 17:10:50 para 2009-01-01 00:10:41). A bateria principal estava carregada; quem perdeu a hora foi o relógio. A mesma urna não teve datas antigas no 1º turno (dias do log de 2022-t1: 23/09, 01/10 e 02/10).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Relógio zerado desde a carga (log inteiro em data antiga)",
+   "previsao": "Todas as linhas do log, inclusive abertura e votos, em 2009.",
+   "o_que_os_dados_mostram": "Não: carga em 23/09/2022, votação dos dois turnos com datas corretas e só as 115 linhas finais (9453 a 9567) em 2009.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "BU emitido antes do fim da votação ou com comparecimento parcial",
+   "previsao": "Votos registrados depois da emissão, ou comparecimento do BU menor que os votos do log.",
+   "o_que_os_dados_mostram": "Último voto 16:46:43, encerramento 17:00:41, desligamento 17:10:42; nenhuma linha de voto depois do reinício; 255 votos no log = 255 no BWEB.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Emissão do BU em ano diferente do pleito: 2022-t1 0 de 472.028 seções; 2022-t2 1 de 472.028 (esta); 2024-t1 0 de 376.598 (11 UFs); 2024-t2 0 de 77.186 (10 UFs); 2026-t1 0 de 384.987 (11 UFs); 2026-t2 0 de 499.178 BUs. Última linha do log (depth 0) em outro ano: 1 de 471.983 logs em 2022-t2 (esta) e 0 nos outros cinco pleitos. Há logs com alguma linha datada antes de 2020 (coluna dias: 76 em 2022-t1, 176 em 2022-t2, 14 em 2024-t1, 45 em 2026-t1, 50 em 2026-t2), mas nenhum outro com BU ou última linha em ano antigo.",
+ "materialidade": "Nenhum voto em disputa: 255 comparecimentos, iguais nos votos do log e no BWEB. Referência: margem nacional de 2022-t2 de 2.139.645 votos (registro).",
+ "o_que_falta": "Ata da seção (registro do desligamento e do religamento depois do encerramento) e registro de manutenção da urna 1028264 (bateria do relógio).",
+ "nao_conferido": "A hora oficial do religamento e da emissão: depois do reinício o relógio conta a partir de 01/01/2009 e o log não traz outra referência, então o intervalo real entre emissão e recebimento não pode ser medido. Não abri o log de 2022-t1 dessa urna (usei só a coluna dias do parquet) nem conferi o RDV. Não verifiquei em que ponto ficam as linhas antigas dos outros logs com datas anteriores a 2020.",
+ "altera_publicado": false,
+ "errata": ""
+}

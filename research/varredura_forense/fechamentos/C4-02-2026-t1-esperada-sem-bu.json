@@ -1,0 +1,66 @@
+{
+ "id_sugerido": "C4-02-2026-t1-esperada-sem-bu",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a contagem lendo os 28 cs.json (517.179 seções; 17.931 agregadas, todas sem BU próprio) contra as chaves dos BUs binários do 1º turno (499.176): sobram 72 seções não agregadas sem BU — MG 2, exterior 29 com hora de recebimento e exterior 41 sem —, igual ao script. Ressalva de método: o cs.json é a lista do 2º turno (cdp 3221, gerado em 25/10/2026 23:22:31) e a 'hora de recebimento' é do 2º turno; para o 1º turno ela não prova recebimento. MG (2 seções): EXPLICADO — são seções apuradas pelo sistema de apuração (SA) no 1º turno, com busa.dat no zip, origem 'Sistema de apuração' na CEFT, junta apuradora no BWEB e 559 comparecimentos que fecham exatamente a diferença dos dois municípios; no BWEB do 1º turno têm DT_BU_RECEBIDO de 04/10/2026 22:20:43 e 22:43:05. As 2 seções de MG deste achado (41238/39/168, Belo Horizonte, e 50075/47/41, Piedade dos Gerais) são exatamente as mesmas dos ids C4-01-MG-41238, C4-01-MG-50075, C4-02-stems-sem-bu-2026t1, C5-10-A e C1-A02. Exterior (29 seções): compatível com SA, sem confirmação por nome no 1º turno — o zip do 1º turno tem 1.310 stems e 1.281 BUs, com 29 stems a mais que só têm RDV e 116 membros fora do padrão (4 por stem, a assinatura dos stems de SA), mas os nomes desses stems não estão no HD; no 2º turno as mesmas 29 seções são os 29 stems com busa.dat. O perfil oficial de comparecimento do 1º turno (por localidade) confere com a soma dos BUs em todas as 117 localidades do exterior que só têm seções com BU e registra eleitorado nas 29 localidades dessas seções (2.053 aptos, 1.094 comparecimentos), todas com 30 aptos ou mais. Exterior (41 seções sem recebimento): sem arquivo de nenhum tipo nos dois turnos; ficam em 40 localidades com no máximo 29 aptos cada (423 no total), abaixo do menor eleitorado de seção do exterior presente no BWEB de 2022 (30), o que é compatível com seção não instalada, mas não dá para confirmar. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "31 seções da lista oficial com hora de recebimento e sem BU no zip do 1º turno (MG 2, ZZ 29); outras 41 (ZZ) sem recebimento e sem BU",
+  "refeito": "72 seções não agregadas da lista sem BU binário no 1º turno: MG 2 e ZZ 29 com da/ha preenchidos, ZZ 41 sem; 17.931 agregadas (nsp) sem BU próprio e 0 com BU próprio; 0 BU fora da lista",
+  "bateu": true,
+  "como": "Script próprio: leitura de research/segundo_turno_2026/config/<UF>-cs.json (abr[].mu[].zon[].sec[]: ns, da, ha, nsp, nsa) e anti-junção em DuckDB com research/varredura_forense/bu/secoes_2026-t1.parquet (uf, municipality, zone, section lidos do conteúdo do BU). Contagens de arquivos em relatorios/disco/inventario_zips_pais.csv (ZZ 2026-t1: urnas 1.310, bu 1.281, rdv 1.310, log 1.281, assinatura 1.281, outros 117). Exterior oficial do 1º turno: membro perfil_comparecimento_abstencao_2026_ZZ.csv de research/eleitorado/perfil_comparecimento/perfil_comparecimento_abstencao_2026.zip (gerado em 13/10/2026), somado por CD_MUNICIPIO, descontando QT_COMPARECIMENTO_TTE e QT_ABSTENCAO_TTE."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Lista de referência de outro turno",
+   "teste": "Campos cdp, dg, hg dos cs.json e datas em da/ha.",
+   "resultado": "Confirmado como limitação: a lista é do 2º turno (cdp 3221; recebimentos de 25/10/2026 entre 01:51:38 e 23:21:40). A contagem 'seção da lista sem BU no 1º turno' vale; a frase 'a totalização registra recebimento' só vale para o 2º turno. Para MG há recebimento do 1º turno no BWEB (DT_BU_RECEBIDO)."
+  },
+  {
+   "hipotese": "Seções agregadas contadas como faltantes",
+   "teste": "Campo nsp do cs.json.",
+   "resultado": "17.931 agregadas separadas; nenhuma tem BU próprio; as 72 restantes não têm nsp."
+  },
+  {
+   "hipotese": "Chave do BU diferente da chave do nome do arquivo",
+   "teste": "Chave lida do conteúdo do BU (municipality/zone/section) em vez do stem.",
+   "resultado": "Mesmo resultado; 0 BU do 1º turno fora da lista; as seções com BU são as mesmas nos dois turnos, exceto as 2 de MG (só no 2º)."
+  },
+  {
+   "hipotese": "Perfil oficial do exterior não comparável à soma dos BUs",
+   "teste": "Comparação por localidade nas 117 localidades só com seções com BU, com e sem eleitores em trânsito (TTE).",
+   "resultado": "Sem descontar TTE há diferença em 95 localidades (2.327 aptos, 2.160 comparecimentos); descontando TTE, aptos (914.058) e comparecimento (340.977) batem com a soma dos BUs nas 117 localidades, sem exceção."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) MG: 2 seções apuradas pelo sistema de apuração no 1º turno",
+   "previsao": "busa.dat no stem; CEFT 'Sistema de apuração'; junta apuradora no BWEB; resultado da seção igual à diferença município a município.",
+   "o_que_os_dados_mostram": "Confirmado em todos os pontos (ver C4-01-MG-41238 e C4-01-MG-50075): 281 e 278 comparecimentos, iguais à diferença por candidato.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Exterior: as 29 seções são seções apuradas pelo sistema de apuração (voto em cédula em postos pequenos), com arquivos de SA no zip",
+   "previsao": "No zip do 1º turno, 29 stems sem BU com 4 membros de SA cada e RDV; as seções têm eleitorado oficial e nenhum BU; são postos pequenos; no 2º turno as mesmas seções aparecem com busa.dat.",
+   "o_que_os_dados_mostram": "Contagens confirmam (29 stems só com RDV; 116 = 4×29 membros fora do padrão; inventário). Perfil oficial do 1º turno: as 29 localidades têm 2.053 aptos e 1.094 comparecimentos sem nenhum BU (mínimo 30, máximo 256 aptos por localidade). No 2º turno as 29 seções coincidem, uma a uma, com os 29 stems com busa.dat. Em 2022-t2, 23 das 25 que já existiam eram seções com junta apuradora no BWEB. Não confirmado por nome no 1º turno (sem índice do zip de ZZ no HD) nem por resultado oficial por seção.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(3) Exterior: urna sem transmissão de resultado (só o RDV chegou ao zip)",
+   "previsao": "Stems só com rdv.dat, sem membros de SA; 'outros' do inventário = 1 (leiame).",
+   "o_que_os_dados_mostram": "O inventário do 1º turno tem 117 'outros' no exterior (1 leiame + 116), o que não combina com stems só de RDV; no 2º turno os nomes mostram busa.dat, imgbusa.dat, logsa.jez e sa.vsc nesses stems.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(4) Exterior: as 41 seções sem recebimento são seções não instaladas (eleitorado abaixo do mínimo)",
+   "previsao": "Nenhum arquivo no zip nos dois turnos; eleitorado muito pequeno, abaixo do das seções instaladas; ausentes do resultado final.",
+   "o_que_os_dados_mostram": "Sem arquivo nos dois turnos (1.310 stems = 1.281 + 29). No perfil oficial do 1º turno as 40 localidades têm de 1 a 29 aptos (423 no total), enquanto as 29 localidades de SA têm 30 ou mais e nenhuma das 1.018 seções do exterior no BWEB de 2022 tem menos de 30 aptos. Só 2 das 41 existiam no BWEB de 2022-t2. Não há resultado oficial por seção do exterior de 2026 no HD para confirmar; o perfil registra, nessas 40 localidades, comparecimento igual aos aptos (423), o que não sei explicar com os dados.",
+   "sustenta": true
+  }
+ ],
+ "controles": "2º turno de 2026, mesma regra: ZZ 29 + 41, MG 0 (C4-02-2026-t2-esperada-sem-bu). 2022 (BWEB × BU binário, refeito): 99 seções apuradas sem .bu no exterior no 1º turno e 33 no 2º, todas com junta apuradora no BWEB; 28 delas com até 100 aptos nos dois turnos. No Brasil, 2026-t1: só as 2 de MG em 5.571 municípios.",
+ "materialidade": "MG: 559 comparecimentos (13: 233; 22: 242), já no total oficial. Exterior, 29 seções: teto de 2.053 aptos e 1.094 comparecimentos pelo perfil oficial do 1º turno (em 7 das 29 localidades o perfil traz comparecimento igual aos aptos, então o comparecimento real pode ser menor). Exterior, 41 seções: 423 aptos no total. O teto de 500 eleitores por seção do registro (15.500) é muito maior que o eleitorado oficial dessas localidades. Contra: margem 13−22 do 1º turno no país sem exterior −2.238.452 (mun_todos); exterior com BU no 1º turno: 340.977 comparecimentos.",
+ "o_que_falta": "Índice do zip de urna do exterior do 1º turno de 2026 (nomes dos 29 stems sem BU), BWEB e CEFT do exterior de 2026 (resultado e origem do voto por seção) e a relação oficial de seções instaladas no exterior.",
+ "nao_conferido": "Não nomeei os 29 stems sem BU do exterior no 1º turno (só contagem). Não há no HD resultado oficial por seção do exterior de 2026; o perfil de comparecimento é por localidade, não por seção, e não traz votos. Não li nenhum busa.dat. O motivo de o perfil trazer comparecimento igual aos aptos em 47 localidades pequenas (40 das seções sem recebimento e 7 das de SA) não foi esclarecido. A regra de eleitorado mínimo para instalar seção no exterior não está documentada no HD; usei só o padrão dos dados (nenhuma seção com menos de 30 aptos no BWEB de 2022).",
+ "altera_publicado": false,
+ "errata": ""
+}

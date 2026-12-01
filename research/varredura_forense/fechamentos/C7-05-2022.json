@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C7-05-2022",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "A contagem foi refeita fora do script e bateu: 470.434 seções com comparecimento de 50 ou mais, 8.645 pares de seções consecutivas na zona com comparecimento idêntico; a lista de pares é a mesma do script, par a par. 'Consecutivas' é a ordem numérica dentro da zona: 42% dos pares consecutivos estão no mesmo local de votação, mas eles concentram 72% dos pares iguais. Dentro do mesmo local, 70% dos pares consecutivos têm aptos iguais ou diferindo de até 5 eleitores, e neles a igualdade ocorre em 34,0 por mil, contra 9,0 por mil entre locais diferentes: a hipótese do prédio com eleitorado dividido por igual se confirma, mas aptos exatamente iguais não são necessários (a taxa é a mesma com 0 ou com 1 a 5 eleitores de diferença). O ponto decisivo é que não há acúmulo na igualdade exata: pares com diferença de -1, 0 e +1 votante são 8.856, 8.645 e 8.624, e o ajuste liso das diferenças de 1 a 6 prevê 8.667,7 ± 43,3 em zero (razão 0,997). O nulo B (permutar o comparecimento entre seções da zona com aptos idênticos) não preserva o prédio e fica abaixo do observado na mesma proporção em zero (1,158) e nas diferenças de 1 a 4 (1,148 a 1,176): o que ele não reproduz é a semelhança de comparecimento entre seções vizinhas, não a igualdade exata. O mesmo quadro aparece nos quatro pleitos. Todos os BUs do pleito têm hash distinto, logo nenhum par divide arquivo.",
+ "reproducao": {
+  "numero_principal": "8.645 pares de seções consecutivas com comparecimento idêntico em 470.434 seções; nulo B (zona x aptos) 7.484,2 ± 62,7 (razão 1,155); nulo A (zona) 4.307,7 (razão 2,007)",
+  "refeito": "8.645 pares em 470.434 seções (464.332 pares consecutivos); 249 trios; 7.919 pares iguais com aptos diferentes; 7.696 com numeração seguida; 6.206 no mesmo local. Lista do script (C7-05_pares_consecutivos_iguais.csv): 8.645 pares em comum, 0 só de um lado. Nulo B reimplementado (60 permutações): 7.462,7 ± 63,2; nulo A: 4.313,3.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) sobre research/bu/2022-t2/*_PRESIDENTE.parquet (BWEB; QT_APTOS, QT_COMPARECIMENTO, NR_LOCAL_VOTACAO): uma linha por (uf, município, zona, seção); uf <> 'ZZ'; ordenação por (uf, município, zona, seção); comparecimento >= 50; par consecutivo = duas linhas seguidas na mesma (uf, município, zona); contagem dos pares com comparecimento igual e histograma da diferença de comparecimento entre -6 e +6. Scripts auxiliares na pasta temporária da sessão."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de leitura, de ordenação ou de universo (seção agregada, dado de outro turno, par contado duas vezes)",
+   "teste": "Refazer a tabela por seção da origem e comparar a lista de pares com a do script, par a par",
+   "resultado": "8.645 pares nas duas listas, nenhum só em uma. Chave de seção única; nenhuma linha repetida. 7.696 dos 8.645 pares têm números de seção seguidos (n, n+1); os demais são vizinhos na ordem porque a seção intermediária não existe ou tem menos de 50 votantes."
+  },
+  {
+   "hipotese": "O 'excesso' é propriedade do nulo B, que só permuta entre seções com aptos exatamente iguais na zona e não preserva o prédio",
+   "teste": "Reimplementar o nulo B e comparar com o observado o histograma inteiro da diferença de comparecimento entre consecutivas (de -4 a +4), não só a contagem em zero; medir o desvio-padrão da diferença nos pares do mesmo local",
+   "resultado": "Razão observado/nulo B por diferença, de -4 a +4: 1,151, 1,148, 1,158, 1,176, 1,158, 1,160, 1,149, 1,154, 1,157. O déficit do nulo é o mesmo em zero e nas diferenças vizinhas. Desvio-padrão da diferença entre consecutivas do mesmo local: observado 22,9, nulo B 25,5, nulo A 61,4. 33% das seções são únicas no estrato (zona, aptos) e ficam paradas no nulo B."
+  },
+  {
+   "hipotese": "Pares concentrados em seções minúsculas, onde empatar é fácil",
+   "teste": "Taxa de igualdade por faixa do menor comparecimento do par",
+   "resultado": "Menor comparecimento abaixo de 100: 27 pares iguais em 7.954 consecutivos (3,4 por mil); de 100 a 199: 905 em 83.580 (10,8 por mil); 200 ou mais: 7.713 em 372.798 (20,7 por mil). O contrário de concentração em seções pequenas: seções pequenas são vizinhas de seções de tamanho muito diferente e empatam menos."
+  },
+  {
+   "hipotese": "Arquivo de BU copiado entre seções vizinhas",
+   "teste": "research/varredura_forense/bu/secoes_2022-t2.parquet, coluna bu_sha256, no pleito inteiro",
+   "resultado": "471.984 BUs e 471.984 hashes distintos: nenhum BU se repete no pleito, portanto nenhum par de seções, consecutivas ou não, divide arquivo. Comparecimento igual, por si, não diz nada sobre o arquivo; o teste só exclui a cópia."
+  },
+  {
+   "hipotese": "Trios consecutivos iguais como sinal mais forte que os pares",
+   "teste": "Contar trios (c, c, c) e as 8 combinações vizinhas em que uma ou duas das diferenças valem ±1",
+   "resultado": "249 trios iguais contra 233,9 de média nas 8 combinações vizinhas (de 206 a 256). Nos quatro pleitos: 2014: 163 contra 171,9; 2018: 188 contra 196,5; 2022: 249 contra 233,9; 2026: 277 contra 258,5."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "A igualdade exata é só o centro de uma distribuição lisa de diferenças de comparecimento entre seções consecutivas (nulo empírico, sem forma funcional)",
+   "previsao": "O número de pares com diferença zero fica entre os de diferença -1 e +1 e sobre a curva ajustada às diferenças de 1 a 6; vale em cada estrato (mesmo local ou não; aptos iguais ou não)",
+   "o_que_os_dados_mostram": "Pares por diferença de -3 a +3: 8.355, 8.540, 8.856, 8.645, 8.624, 8.418, 8.379. Ajuste de Poisson log-quadrático nas diferenças de ±1 a ±6: 8.667,7 ± 43,3 em zero contra 8.645 (razão 0,997; diferença -22,7 com desvio 102,7). Por estrato, observado contra ajuste: mesmo local 6.206 contra 6.182,3; outro local 2.439 contra 2.486,8; mesmo local com aptos iguais 623 contra 619,1; com aptos diferindo de 1 a 5 4.014 contra 4.071,6; de 6 a 20 1.460 contra 1.385,5.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Seções consecutivas são, em boa parte, seções do mesmo prédio com eleitorado de tamanho quase igual, e por isso têm comparecimento quase igual",
+   "previsao": "Os pares iguais se concentram nos consecutivos do mesmo local com aptos próximos; em cada estrato a taxa de igualdade é a que o desvio-padrão da diferença prevê (0,399/desvio para uma distribuição normal); aptos exatamente iguais não elevam a taxa em relação a aptos diferindo de poucos eleitores",
+   "o_que_os_dados_mostram": "Mesmo local: 194.646 dos 464.332 pares consecutivos (41,9%) e 6.206 dos 8.645 pares iguais (71,8%); taxa 31,9 por mil contra 9,0 em locais diferentes. No mesmo local, por diferença de aptos (pares; taxa por mil observada; prevista pelo desvio-padrão): 0: 17.992; 34,6; 31,9. 1 a 5: 118.360; 33,9; 30,9. 6 a 20: 45.479; 32,1; 27,9. Mais de 20: 12.815; 8,5; 5,4. Os pares do mesmo local com aptos a até 5 de distância somam 4.637 dos 8.645 pares iguais (54%). A taxa observada fica 5 a 10% acima da normal nos estratos estreitos (distribuição um pouco mais pontuda), sem salto em zero.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Hipótese do registro: seções vizinhas do mesmo prédio têm taxa de comparecimento parecida, o que o nulo B não preserva",
+   "previsao": "O nulo B erra por igual a contagem em zero e nas diferenças pequenas; nulos que preservam o prédio chegam mais perto",
+   "o_que_os_dados_mostram": "Razão observado/nulo, em zero e faixa nas diferenças de 1 a 4: nulo A (zona) 2,004 (1,966 a 2,066); nulo B (zona x aptos) 1,158 (1,148 a 1,176); nulo C, feito aqui (permutar dentro de local x aptos; 61% das seções ficam paradas) 1,049 (1,040 a 1,056); nulo D, feito aqui (embaralhar a ordem das seções dentro do prédio) 1,147 (1,140 a 1,181). Em todos a razão em zero está dentro da faixa das diferenças vizinhas. O nulo D mostra que, dentro do prédio, seções de numeração seguida se parecem mais do que seções quaisquer do mesmo prédio (têm aptos mais próximos).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Comparecimento repetido entre seções vizinhas além do acaso (número copiado de uma seção para a outra)",
+   "previsao": "Salto na diferença zero em relação a -1 e +1; trios iguais acima das combinações vizinhas",
+   "o_que_os_dados_mostram": "Sem salto: 8.856 / 8.645 / 8.624; observado menos ajuste = -22,7 (limite superior unilateral de 95%: cerca de 146 pares, 1,7% do total). Trios: 249 contra 233,9.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra nos quatro pleitos, recontado da origem. Pares com diferença -1 / 0 / +1: 2014: 7.205 / 7.280 / 7.404 (ajuste liso 7.306,2 ± 39,7; razão 0,996); 2018: 7.780 / 7.707 / 7.568 (ajuste liso 7.722,7 ± 40,8; razão 0,998); 2022: 8.856 / 8.645 / 8.624 (ajuste liso 8.667,7 ± 43,3; razão 0,997); 2026: 9.590 / 9.546 / 9.488 (ajuste liso 9.574,5 ± 45,5; razão 0,997). Razão observado/nulo B: 2014: 1,118 em zero e de 1,098 a 1,128 nas diferenças de 1 a 4; 2018: 1,144 em zero e de 1,118 a 1,148 nas diferenças de 1 a 4; 2022: 1,158 em zero e de 1,148 a 1,176 nas diferenças de 1 a 4; 2026: 1,131 em zero e de 1,117 a 1,147 nas diferenças de 1 a 4. Fatia dos pares no mesmo local: 2014: 67,5% dos pares iguais contra 41,0% dos pares consecutivos; 2018: 69,4% dos pares iguais contra 43,4% dos pares consecutivos; 2022: 71,8% dos pares iguais contra 41,9% dos pares consecutivos; 2026: 70,4% dos pares iguais contra 40,9% dos pares consecutivos. Trios iguais contra média das combinações vizinhas: 2014: 163 contra 171,9; 2018: 188 contra 196,5; 2022: 249 contra 233,9; 2026: 277 contra 258,5. Placebo interno: as diferenças de 1 a 6 votantes (a diferença zero não se destaca em nenhum pleito).",
+ "materialidade": "Empate de comparecimento não move voto. Limite formal: as 17.041 seções que aparecem em algum par igual somam 4.568.565 votantes (3,7% dos 124.252.796 do pleito), contra uma diferença nacional de 2.139.645 votos entre os dois candidatos; esse total é só o tamanho das seções em que o empate acontece (1 em cada 54 pares consecutivos empata), não uma medida de efeito. Pelo teste das diferenças vizinhas, o número de pares além do previsto é compatível com zero (diferença -22,7; limite superior unilateral de 95% cerca de 146 pares, perto de 78.000 votantes nas seções correspondentes).",
+ "o_que_falta": "Para confirmar por que seções de numeração seguida do mesmo prédio se parecem mais: perfil do eleitorado por seção (idade, data de inscrição) e endereço dos locais de votação.",
+ "nao_conferido": "Não rodei de novo as 200 permutações do script; reimplementei os nulos A e B com 60 permutações (resultado igual ao do CSV dentro do erro) e li o resumo. 'Mesmo local' é o mesmo número de local de votação dentro de (uf, município, zona); não conferi endereço. Hashes são os gravados em bu_sha256, não recalculados; não abri BUs nem logs. Não expliquei o resíduo de 4 a 5% que sobra mesmo no nulo C (local x aptos), nem separei quanto da semelhança entre seções de numeração seguida vem do tamanho e quanto do perfil do eleitorado. O teste detecta acúmulo na igualdade exata; não mede se o comparecimento de seções vizinhas é parecido demais de forma difusa. O 1º turno não foi testado. Os prédios com todas as seções com o mesmo comparecimento (3, 7, 5 e 5 no resumo do script) não foram examinados um a um.",
+ "altera_publicado": false,
+ "errata": ""
+}

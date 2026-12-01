@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C8-02-A3",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz com código próprio as estatísticas de faixa de série (blocos de 1.000) × processo dentro do prédio em 2022-t2 e 2026-t1 e elas batem com o CSV: manual 5.433,0 e 988,0; manual sem contingência 3.445,2; contingência 10.169,8 e 6.556,8; voto tardio 1.374,4; encerramento 840,0 e 833,5; os 11 de 17 foram relidos do CSV. O nulo por permutação dentro do prédio dá o mesmo resultado que o da zona nesses testes. A hipótese rival 'ordem da seção no prédio' não explica: tirando do manual o posto da seção, o tamanho e a fração de eleitores com 60+, a estatística não cai (3.945 contra p95 de 927). O que explica são três coisas, cada uma confirmada por um teste. (1) Faixa de série é modelo de urna: os 741 blocos de 2022-t2 e os 593 de 2026-t1 têm um único modelo cada (UE2009 a UE2022), e o modelo sozinho, com 5 e 3 graus de liberdade, responde por 3.495 dos 5.433 (2022-t2) e por 186 dos 988 (2026-t1); urnas de modelo mais antigo têm mais habilitação manual no mesmo prédio e na mesma seção quando trocam (ver C8-02-A2). Permutando o bloco só entre seções do mesmo prédio e do mesmo modelo, 2026-t1 não tem mais nada (988 contra p95 1.084; p 0,21). (2) Em 2022-t2 sobra um efeito de lote dentro do modelo (5.433 contra p95 5.232), e ele é da urna, não do lugar: nas 321.645 seções presentes nos dois pleitos, o bloco da urna de 2022 explica o manual de 2022 (z 6,6 sobre o nulo) e não explica o manual de 2026 das mesmas seções, que então tinham outra urna (z 0,7; p 0,24). (3) Contingência, voto tardio e encerramento vêm das seções em que a urna foi substituída (a urna registrada é a substituta, de outra faixa): sem essas seções a contingência de 2026-t1 cai de 6.557 para 764 (p 0,08 a 0,19), o voto tardio de 1.374 para 651 (p 0,08) e o encerramento de 833 para 665 e de 840 para 757 (p 0,03 a 0,12); com o bloco permutado dentro de prédio e modelo, a contingência não passa do nulo em nenhum dos dois pleitos (p 0,43 e 0,27). Desfechos de processo; a faixa de série não se associa ao resultado. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "estatística vs p95 da permutação na zona (C8-02_tecnico_vs_geografia_resumo.csv, atributo bloco_serie, estat_ef_predio e perm_p95_ef_predio): 2022-t2 manual 5433 vs 857; manual|sem_contingencia 3445 vs 865; contingência 10170 vs 851; enc_min 840 vs 818; 2026-t1 manual 988 vs 733; contingência 6557 vs 679; late_share 1374 vs 691; enc_min 833 vs 653; 11 de 17 testes (BH 5%)",
+  "refeito": "2022-t2 manual 5.433,0 (p95 na zona 852; no prédio 885); manual sem contingência 3.445,2 (864; 901); contingência 10.169,8 (857; 940); encerramento 840,0 (818; 824; p 0,020 e 0,025); 2026-t1 manual 988,0 (732; 793); contingência 6.556,8 (690; 745); voto tardio 1.374,4 (689; 706); encerramento 833,5 (664; 657); p 0,005 nos demais. n e número de blocos iguais (741 e 593). Contagem 11 de 17 relida do CSV: 3 em 2022-t2, 5 em 2026-t1, 3 em 2026-t2 (amostra).",
+  "bateu": true,
+  "como": "DuckDB + numpy, sem importar o script. Bloco = número da urna (dígitos de cert_cn em relatorios/integridade/integridade_todas_urnas.parquet) // 1000; desfechos: 2022-t2 t2_manual/t2_comp e t2_enc_min (research/padroes_2t/base_2022.parquet) e contingencia (research/janelas_horario/bins_2022.parquet); 2026-t1 manual_share, late_share, close_min, contingency (relatorios/fiscalizacao/secoes_indicadores_P2026.parquet). Estatística = soma de quadrados entre blocos do desfecho centrado no prédio ÷ variância. Três nulos, 200 permutações cada: bloco permutado na zona (o do script), dentro do prédio, e dentro de prédio × modelo (testa o bloco além do modelo). Modelo pela faixa do número da urna, conferida contra modelo_urna de research/varredura_forense/logs/secoes_<pleito>.parquet."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "ordem da seção no prédio (a série acompanha o número da seção, que acompanha a idade do eleitorado)",
+   "teste": "manual centrado no prédio e residualizado no posto percentual da seção, log de aptos e % de eleitores 60+; seções sem urna substituída",
+   "resultado": "2022-t2: 3.945,2 contra p95 de 868 (zona), 927 (prédio) e 3.631 (prédio × modelo; nulo médio 3.522, desvio 67,5): não cai. 2026-t1: 1.026,6 contra 795 e 839; contra prédio × modelo 1.075 (p 0,13)"
+  },
+  {
+   "hipotese": "o bloco só repete o modelo da urna",
+   "teste": "pureza dos blocos por modelo; estatística do modelo; bloco permutado dentro de prédio × modelo",
+   "resultado": "741 de 741 e 593 de 593 blocos com um único modelo (faixas: UE2009 1.000.001 a 1.213.600; UE2010 1.220.524 a 1.345.333; UE2011 1.368.501 a 1.649.672; UE2013 1.650.105 a 1.699.955; UE2015 1.750.203 a 1.850.052; UE2020 2.000.009 a 2.248.576; UE2022 2.250.001 a 2.474.677). Manual: modelo 3.495 (2022-t2) e 186 (2026-t1) contra p95 de 4 a 5. Bloco além do modelo: 2022-t2 5.433 contra p95 5.232 (p 0,005); 2026-t1 988 contra 1.084 (p 0,21)"
+  },
+  {
+   "hipotese": "composição do lugar (o lote marca seções com perfil próprio)",
+   "teste": "placebo entre pleitos nas mesmas seções (mesmo prédio, sem substituição, um log): bloco da urna de um pleito × manual do outro pleito, cada manual já sem o efeito de modelo do seu ano; nulo dentro de prédio × modelo",
+   "resultado": "bloco de 2022 × manual de 2022: 1.207,6 contra nulo 859,7 ± 52,7 (z 6,6; p 0,005); bloco de 2022 × manual de 2026: 693,6 contra 666,8 ± 40,3 (z 0,7; p 0,24). Bloco de 2026 × manual de 2026: z 1,2 (p 0,11); × manual de 2022: z 1,1 (p 0,17)"
+  },
+  {
+   "hipotese": "urna substituta (a faixa de série da seção com contingência é a da reserva)",
+   "teste": "repetição sem as seções em que a urna registrada não é a titular original (troca no CEFT; em 2022-t2 também substituta do 1º turno e urna posta entre os turnos, pelo cruzamento com o CEFT de 2022-t1)",
+   "resultado": "contingência: 2022-t2 10.170 → 1.790 (ainda acima do nulo da zona, 821, mas igual ao nulo de prédio × modelo, p 0,58); 2026-t1 6.557 → 764 (p 0,08 na zona; 0,16 no prédio). Voto tardio 2026-t1 1.374 → 651 (p 0,09 e 0,08). Encerramento 2026-t1 833 → 665 (p 0,05 e 0,03; 0,09 em prédio × modelo); 2022-t2 840 → 757 (p 0,12 e 0,11). Manual 2022-t2 5.433 → 3.517 e 2026-t1 988 → 926: o manual não depende das substitutas"
+  },
+  {
+   "hipotese": "valor-p do script (nulo da zona conservador)",
+   "teste": "nulo dentro do prédio refeito para os mesmos testes",
+   "resultado": "p95 do nulo do prédio um pouco acima do da zona nesta família (885 contra 852; 793 contra 732); as conclusões não mudam"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "faixas de série = modelo de urna, com leitor biométrico diferente",
+   "previsao": "blocos puros por modelo; o modelo responde pela maior parte da estatística do manual; o efeito segue a urna e não a seção",
+   "o_que_os_dados_mostram": "blocos 100% puros; modelo 3.495 de 5.433 (2022-t2) e todo o efeito em 2026-t1; manual por modelo no mesmo prédio de +7,6 p.p. (UE2009) a +1,3 (UE2015) sobre a UE2020, e a mesma seção muda −4,5 e +3,0 p.p. quando troca de geração (C8-02-A2)",
+   "sustenta": true
+  },
+  {
+   "hipotese": "urnas de reserva (séries próprias) entram nas seções com contingência",
+   "previsao": "sem as seções com urna substituída, contingência, voto tardio e encerramento deixam de variar por bloco",
+   "o_que_os_dados_mostram": "confirmado em 2026-t1 nos três desfechos e em 2022-t2 para o encerramento; em 2022-t2 a contingência restante (marca no log de urna que não foi substituída: 0,16% a 0,46%) varia por modelo e não por bloco dentro do modelo",
+   "sustenta": true
+  },
+  {
+   "hipotese": "lote dentro do modelo (2022-t2)",
+   "previsao": "o bloco explica o manual do pleito em que a urna estava na seção e não o do outro pleito",
+   "o_que_os_dados_mostram": "z 6,6 no próprio pleito contra z 0,7 no placebo; não aparece em 2026-t1 (z 1,2), quando os modelos de 2009 a 2011 já não estavam em uso. Qual diferença física entre lotes do mesmo modelo produz isso não está nos dados",
+   "sustenta": true
+  },
+  {
+   "hipotese": "séries contíguas carregadas juntas (mesma data ou máquina)",
+   "previsao": "o dia de carga absorveria o efeito do bloco",
+   "o_que_os_dados_mostram": "não testado diretamente para o bloco; no sentido inverso, o bloco não absorve a associação dia de carga × manual de SP 2022-t2 (58,6 contra 57,0), e só 30% a 35% das urnas de um bloco são carregadas no dia modal do bloco (SP, RJ, RS)",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022-t2 e 2026-t1 com a mesma regra e os três nulos. Resultado × bloco: 645,8 (p 0,97 na zona; 0,89 no prédio) em 2022-t2 e 596,1 (p 0,13; 0,055) em 2026-t1. Com o bloco permutado dentro de prédio × modelo: contingência p 0,43 (2022-t2) e 0,27 (2026-t1); voto tardio 2026-t1 p 0,24; encerramento 2022-t2 p 0,41 e 2026-t1 p 0,035 (0,09 sem as substitutas).",
+ "materialidade": "Desfechos de processo. Efeito sobre votos: nenhum medido; a faixa de série não se associa ao resíduo M1 de 2022-t2 nem à fatia de A de 2026-t1 dentro do prédio, e o resultado não tem autocorrelação ao longo da série (C8-09-A1). Para a habilitação manual por modelo, ver a ordem de grandeza em C8-02-A2.",
+ "o_que_falta": "Lote de fabricação e fornecimento por número de urna e especificação do leitor biométrico por lote; registro das urnas de reserva por zona.",
+ "nao_conferido": "Não refiz 2026-t2 (amostra): 3 dos 11 testes foram só relidos do CSV. Usei 200 permutações com semente própria (o p mínimo é 0,005). O modelo vem das faixas do número da urna observadas nos logs, não de cadastro oficial. O efeito de lote dentro do modelo não foi decomposto por modelo nem por UF. Não testei a hipótese de carga conjunta (data/máquina) diretamente. Não abri pacotes de log. Não reli os zips originais nem os recibos de hash.",
+ "altera_publicado": false,
+ "errata": ""
+}

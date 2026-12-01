@@ -1,0 +1,49 @@
+{
+ "id_sugerido": "C5-09-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refiz o modelo da mudança 1º→2º turno com piso phi=1 e o modelo com os terceiros do 1º turno a partir da base por seção: 1.171 seções fora do modelo em 2014 e 1.478 em 2018 (294 no RJ), das quais 1.105 e 1.370 (288 no RJ) deixam de ter |z|>4 quando o modelo inclui os votos de terceiros (M=300). Com uma versão sem o peso a priori do município (M=0) a absorção é quase a mesma: 1.077; 1.365; 286. A explicação faz previsões que os dados confirmam. Primeiro, os pleitos sem terceiro candidato forte não têm o fenômeno: 4 seções em 2022 e 4 em 2026, com fatia mediana de terceiros de 8,0% e 7,6% contra 24% em 2014 e 2018. Segundo, a taxa cresce com a fatia de terceiros da seção (C5-01_fora4_por_estrato.csv): em 2018, 3 a 4 por 10 mil abaixo de 20% de terceiros, 31 entre 20% e 35% e 142 acima de 35%; em 2014, 10 a 13 por 10 mil abaixo de 35% e 102 acima. Terceiro, em 2018 o sentido do desvio acompanha o excesso de terceiros da seção em relação ao prédio em 1.329 das 1.478 seções (mediana de +6,2 p.p. de terceiros nas que ficaram acima para A). Em 2014 o fenômeno é de nível, concentrado em PE (871 das 1.171), onde a fatia mediana de terceiros nas seções marcadas é 56,6%. As não absorvidas (66 e 108 seções; 2.426 e 3.805 votos) não foram examinadas uma a uma. O achado é dos pleitos de controle; em 2026 a mesma régua marca 4 seções (C5-09-B).",
+ "reproducao": {
+  "numero_principal": "2014: 1.105 de 1.171 absorvidas; 2018: 1.370 de 1.478; RJ 2018: 288 de 294. Não absorvidas: 65 (2014) e 108 (2018), com 2.409,53 e 3.805,26 votos.",
+  "refeito": "2014: 372.383 seções no modelo, phi 1,353, 1.171 com |z|>4; absorvidas com M=300: 1.105; restantes 66 (65 mais 1 com n2<100), soma de |t2_A − n2 × p| de 2.426,1. 2018: 401.781 seções, phi 1,247, 1.478 com |z|>4 (SP 647, RJ 294, MG 118); absorvidas 1.370; restantes 108 com 3.805,26 votos; RJ: 288 de 294. Com M=0: 1.077; 1.365; RJ 286. 2022 e 2026: 4 e 4.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_2014.parquet e base_2018.parquet (t1_A, t1_B, t1_validos, t2_A, t2_B, t1_aptos, t2_aptos, voting_place, municipality): modelo do local (30 ou mais votos em A+B por turno, prédio com 3 ou mais seções, piso phi=1) e modelo com terceiros (T = válidos − A − B do 1º turno; fração transferida estimada nas outras seções do prédio, com e sem peso a priori do município), reescritos a partir da definição. Comparado com C5-09_causas_por_ano.csv e C5-09_secoes_fora_do_modelo_2014_2026.csv (colunas z, z_terc_livre, causa)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A absorção depende do peso a priori do município (M=300) escolhido no script",
+   "teste": "Mesmo modelo com M=0 (só as outras seções do prédio).",
+   "resultado": "Absorvidas com M=0: 1.077 de 1.171 (2014), 1.365 de 1.478 (2018), 286 de 294 (RJ 2018). A conclusão não depende de M."
+  },
+  {
+   "hipotese": "O modelo com terceiros absorve qualquer coisa por ter mais parâmetros",
+   "teste": "Mesma régua em 2022 e 2026, onde a fatia de terceiros é pequena.",
+   "resultado": "2022: 4 seções fora do modelo, 1 absorvida; 2026: 4 seções, nenhuma absorvida. Com phi livre, o modelo com terceiros não reduz a contagem nesses anos (143 → 126 em 2026; 124 → 142 em 2022)."
+  },
+  {
+   "hipotese": "Eleitorado diferente entre turnos ou seção pequena",
+   "teste": "Aptos diferentes em mais de 5% entre turnos; n2 < 100.",
+   "resultado": "Nenhuma das 1.171 e das 1.478 tem aptos diferentes em mais de 5%; 1 seção de 2014 com n2 < 100. Em 2018, 62 das 1.478 são seção principal de agregação (lido de C5-01_fora4_por_estrato.csv; 45 por 10 mil contra 36 nas demais). 2014 não tem campo de agregação."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Transferência dos votos de um terceiro candidato forte do 1º turno, que o modelo simples não representa",
+   "previsao": "(1) o fenômeno some nos pleitos sem terceiro forte; (2) a taxa cresce com a fatia de terceiros da seção; (3) o sentido do desvio acompanha o excesso de terceiros da seção sobre o prédio.",
+   "o_que_os_dados_mostram": "(1) 1.171; 1.478; 4; 4 seções, com fatia mediana de terceiros no modelo de 24,3%; 24,1%; 8,0%; 7,6%. (2) 2018: 3,8; 3,2; 31,0; 141,8 por 10 mil nas faixas 0–10%, 10–20%, 20–35% e acima de 35% de terceiros; 2014: 13,2; 9,8; 11,7; 102,1 (colunas fora4_lib_por_10mil de C5-01_fora4_por_estrato.csv). (3) 2018: correlação de 0,295 entre o z e o desvio da fatia de terceiros contra o prédio (0,366 com o nº 12) em todas as seções; nas 1.478, sinal do z igual ao do desvio em 1.329, com mediana de +6,2 p.p. nas acima para A e −3,7 p.p. nas abaixo; desvio absoluto mediano de 6,0 p.p. contra 2,2 no conjunto. 2014: correlação de −0,09 (−0,14 com o nº 40), sinal igual em 450 de 1.171 — o sentido é o inverso (mais terceiros, menos A que o previsto) e o efeito de desvio é fraco; o que pesa é o nível: 847 das 1.171 em seções com mais de 35% de terceiros e 871 em PE.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Algo próprio das seções listadas, sem relação com terceiros",
+   "previsao": "Seções fora do modelo espalhadas sem relação com a fatia de terceiros e presentes também em 2022 e 2026.",
+   "o_que_os_dados_mostram": "Fatia mediana de terceiros nas seções fora do modelo: 56,6% (2014) e 35,1% (2018), contra 24% no conjunto; 4 seções em 2022 e em 2026.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma régua nos quatro pleitos: 1.171; 1.478; 4; 4 seções com |z|>4 (piso phi=1, universo original). Por UF em 2014: PE 871, MA 61, RJ 51, SP 41, BA 36; em 2018: SP 647, RJ 294, MG 118, PR 87, RS 65. Lado: 2014, 404 acima e 767 abaixo para A; 2018, 1.296 acima e 182 abaixo (RJ: 258 acima de 294).",
+ "materialidade": "Não se refere a 2026. 2018: as 1.478 seções têm 383.099 votos válidos no 2º turno e saldo de margem A−B de +71.744 votos líquidos (96.510 absolutos) contra o previsto pelo modelo simples, com margem do pleito de −10.756.941; no modelo com terceiros restam 286 seções com +7.754 líquidos e 15.052 absolutos. 2014: 1.171 seções, 305.798 válidos, −16.738 líquidos e 85.959 absolutos, com margem de 3.459.963; no modelo com terceiros, 169 seções, −1.212 e 10.491. Não absorvidas: 66 seções e 2.426 votos de A (2014); 108 e 3.805 (2018). Em 2026 a mesma régua marca 4 seções e 57,7 votos.",
+ "o_que_falta": "Para as não absorvidas (66 e 108): campo de agregação de 2014 (não existe no BWEB) e perfil do eleitorado por seção daqueles anos.",
+ "nao_conferido": "As taxas por faixa de terceiros e a contagem por agregação foram lidas de C5-01_fora4_por_estrato.csv, não refeitas. Não examinei as 66 e 108 seções não absorvidas uma a uma. Os nomes dos terceiros (nº 40 em 2014, nº 12 em 2018) não foram conferidos em cadastro; a base confirma apenas que são os terceiros mais votados (t1_v40 e t1_v12).",
+ "altera_publicado": false,
+ "errata": "Em 2014 obtive 66 seções não absorvidas quando se conta a de n2<100 (o registro separa 65 mais 1), com 2.426,1 votos nas 66 (2.409,53 nas 65). Em 2014 o mecanismo não é o mesmo de 2018: o desvio da seção contra o prédio na fatia de terceiros quase não distingue as seções marcadas (2,5 p.p. contra 2,2 p.p.); o que as distingue é o nível de terceiros (mediana de 56,6%)."
+}

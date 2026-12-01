@@ -1,0 +1,63 @@
+{
+ "id_sugerido": "C3-A04",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refiz a contagem pelo BU decodificado (hora de carga posterior à hora de abertura), sem a linha do tempo do script: 51, 11, 28, 0 e 2 seções nas 11 UFs de 2022-t1 a 2026-t1 (92), e 61, 11, 37, 0, 2 e 0 no país de 2022-t1 a 2026-t2; pelo BWEB do país, 33 e 2 em 2018 e 61 e 11 em 2022. Tudo bateu. Em todos os casos com log (110 de 111 no país) a urna que emitiu o BU é uma urna reserva que entrou pelo procedimento de contingência no dia; o BU a marca como 'reservaSecao' e, onde o BU traz a lista de cargas (2024 e 2026), há 2 ou mais cargas em 39 de 39. Os votos do log da urna original somados aos da substituta dão o comparecimento do BU em 109 de 111 seções (91 de 92 nas 11 UFs). Em 106 seções o último voto da urna original é anterior ao instante da contingência e o primeiro voto da substituta é posterior. Em 4 seções a substituta não recebeu nenhum voto e o BU tem exatamente os votos da urna original (949 votos); uma delas é o único BU de RED do conjunto. Não há nenhum caso de carga posterior ao encerramento da própria seção, em nenhum pleito: a expressão 'às vezes após o encerramento' do título não se sustenta (são 2 cargas depois das 17h, antes do encerramento da seção). Ficam sem fechar RN 16918/54/90 (sem log na base) e PR 79790/124/104, onde o BU tem 249 votos e os logs do pacote 248, com uma das 4 cargas do trailer sem log no pacote.",
+ "reproducao": {
+  "numero_principal": "11 UFs: 51 / 11 / 28 / 0 / 2 seções com carga depois da abertura (2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1), 92 no total, de 5 a 596 min; país pelo BWEB: 33 (2018-t1), 2 (2018-t2), 61 (2022-t1), 11 (2022-t2)",
+  "refeito": "11 UFs: 51 / 11 / 28 / 0 / 2 = 92, de 5,0 a 596,0 min, comparecimento 22.784. País pelo BU: 61 / 11 / 37 / 0 / 2 / 0 (2022-t1 a 2026-t2) = 111, comparecimento 27.518. País pelo BWEB: 33 / 2 / 61 / 11.",
+  "bateu": true,
+  "como": "DuckDB sobre research/varredura_forense/bu/secoes_<pleito>.parquet: data_hora_carga > data_hora_abertura (texto aaaammddThhmmss), com tipo_arquivo_ds, tipo_urna_ds, n_trailer_cargas, trailer_cargas, data_hora_encerramento e comp_cargos_max. BWEB: research/bu/<pleito>/<UF>_PRESIDENTE.parquet, DISTINCT por seção, DT_CARGA_URNA_EFETIVADA > DT_ABERTURA e > DT_ENCERRAMENTO. Logs: research/varredura_forense/logs/logs_<pleito>.parquet, todas as linhas da seção (depth, papel, serial, modo_carga, contingencia_instante, votos_por_dia, primeiro_voto, ultimo_voto, codigo_carga); soma dos votos do dia nos logs de papel 'secao' (principal e aninhados, sem 'copia' e sem 'outra_secao') contra o comparecimento do BU. CEFT: research/ceft/<pleito>/<UF>.parquet (NR_URNA_ESPERADA, NR_URNA_EFETIVADA, DS_ORIGEM_VOTO). Um pacote de log aberto (PR 79790/124/104, 2024-t1)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de formato de data ou de fuso entre carga e abertura",
+   "teste": "Mesma comparação em duas fontes (BU decodificado e BWEB) e contra o log (instante de contingência e hora da carga no log).",
+   "resultado": "As duas fontes dão as mesmas seções em 2022 (61 e 11). No log, a carga da urna substituta tem a data do pleito nas 110 seções com log, e o instante da contingência é posterior à abertura da seção em todas."
+  },
+  {
+   "hipotese": "A hora de carga é de outra urna (junção errada)",
+   "teste": "numero_interno_urna do BU contra NR_URNA_EFETIVADA da CEFT; esperada contra efetivada.",
+   "resultado": "Nas 92 seções das 11 UFs a urna do BU é a efetivada da CEFT e a esperada é outra urna (92 de 92). Origem do voto na CEFT: 'Urna Eletrônica' em 91 e 'BU gerado por RED em urna de seção' em 1 (BA 33596/176/32)."
+  },
+  {
+   "hipotese": "Há casos de carga depois do encerramento, como diz o título",
+   "teste": "data_hora_carga >= data_hora_encerramento no BU (2022-t1 a 2026-t2, país) e DT_CARGA_URNA_EFETIVADA > DT_ENCERRAMENTO no BWEB (2018 e 2022, país).",
+   "resultado": "0 casos em todos os pleitos. Cargas depois das 17h: 2 (RJ 58203/184/149 em 2022-t2, carga 17:36 e encerramento 17:59; PR 79790/124/104 em 2024-t1, carga 17:56 e encerramento 20:25)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Urna reserva carregada no dia e colocada na seção pelo procedimento de contingência",
+   "previsao": "(a) O BU lista mais de uma carga ou é de RED; o log principal é de 'Urna de contingência|Votação' com instante de contingência no dia; a CEFT mostra esperada diferente da efetivada.",
+   "o_que_os_dados_mostram": "Log principal em modo 'Urna de contingência|Votação' em 110 de 110 seções com log. tipo_urna_ds = 'reservaSecao' nos 111 BUs. Trailer de cargas: 2 ou mais cargas em 39 de 39 nos pleitos em que o campo existe (2024-t1: 30 com 2, 4 com 3, 2 com 4, 1 com 6; 2026-t1: 2 com 2); em 2022 o BU não traz a lista (0 nas 72 seções, como em todos os BUs de 2022). BU de RED: 1 de 111. CEFT: esperada diferente da efetivada em 92 de 92.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Os votos da urna original e os da substituta somam o BU",
+   "previsao": "(b) Votos do dia no log da urna original + votos no log da substituta = comparecimento do BU.",
+   "o_que_os_dados_mostram": "Fecha em 109 de 111 (país) e em 91 de 92 (11 UFs): 27.042 votos. Nas 11 UFs, 12.973 votos estão nos logs das urnas originais e 9.810 nos das substitutas. Não fecham: RN 16918/54/90 (2022-t1, 227 votos no BU; não há log dessa seção na base) e PR 79790/124/104 (2024-t1): BU com 249, logs com 204 (urna original, último voto 16:10:30) + 0 (primeira reserva, parada por erro do leitor biométrico às 16:31 e 16:37) + 44 (reserva final, de 18:23 a 20:24) = 248. O trailer desse BU lista 4 cargas e o pacote só tem log de 3; a carga 455112451220559590721421 não tem log no pacote. A diferença é de 1 voto a mais no BU.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "A urna substituta só recebe votos depois de entrar",
+   "previsao": "Último voto da urna original < instante da contingência < primeiro voto da substituta.",
+   "o_que_os_dados_mostram": "Vale nas 106 seções em que a substituta recebeu votos. Tempo entre o último voto da original e o primeiro da substituta (105 seções com votos nas duas): mediana 44,5 min, de 11,7 a 167,4 min.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Carga tardia sem voto posterior (BU emitido pela reserva ou por RED só para fechar a seção)",
+   "previsao": "(c) Quando a substituta entra depois do último voto, o BU tem exatamente os votos já registrados na urna original.",
+   "o_que_os_dados_mostram": "4 seções com zero voto na substituta, todas com BU = votos dos logs anteriores: BA 33596/176/32 (2022-t1, BU de RED; a urna original registra o encerramento às 17:02:16 com 128 votos, e a reserva, carregada às 15:50, entra às 19:23:30); PR 79278/75/247 (2022-t1, 256; último voto 16:53:39, contingência 18:05:50); SP 61778/335/21 (2022-t1, 256; último voto 17:13:10, contingência 18:15:55); RJ 58203/184/149 (2022-t2, 309 = 88 da original + 221 de uma primeira reserva; terceira urna carregada às 17:36, contingência 17:50:37, encerramento 17:59:05). Nenhum voto entra depois da carga tardia nesses 4 casos. Não existe caso de carga posterior ao encerramento da seção.",
+   "sustenta": true
+  }
+ ],
+ "controles": "Mesma regra em todos os pleitos com o campo: BWEB do país 33 (2018-t1), 2 (2018-t2), 61 (2022-t1), 11 (2022-t2), todas com tipo de urna 'Apurada'; BU do país 61, 11, 37, 0, 2 e 0 de 2022-t1 a 2026-t2. Pelo log das 11 UFs, cargas do dia feitas para contingência: 54 / 11 / 30 / 0 / 3 / 0 (parte delas carregada antes da abertura, por isso o número não é igual ao do achado). Achado aparentado: C8-11-A1 (carga nova de seção no dia, sem contingência, 58 seções).",
+ "materialidade": "Comparecimento das 92 seções das 11 UFs: 22.784 (igual ao valor do registro); das 111 do país: 27.518. Votos recebidos pelas urnas substituídas depois da carga do dia: 9.810 nas 11 UFs e 11.813 no país. Votos sem conferência: 227 (RN, sem log) e 1 voto de diferença em PR 79790/124/104. Referência: diferença nacional do 2º turno de 2022 de 2.139.645 votos (valor do registro); as 11 seções de 2022-t2 somam 2.765 comparecimentos.",
+ "o_que_falta": "Log da carga 455112451220559590721421 de PR 79790/124/104 (2024-t1) e log de RN 16918/54/90 (2022-t1); atas das mesas com o registro das trocas; CEFT das 16 UFs fora do conjunto e de 2026-t2.",
+ "nao_conferido": "Abri 1 pacote de log (PR 79790/124/104); o resto vem dos parquets consolidados, e um erro do leitor na contagem de votos por log passaria despercebido onde a soma fecha por acaso (improvável em 109 seções). Para 2018 só conferi a contagem e o tipo de urna no BWEB: não há log nem BU decodificado de 2018 na base, então a soma de votos não foi testada nesses 35 casos. As 19 seções fora das 11 UFs não têm CEFT. Não conferi o motivo de cada troca nem a margem de 2.139.645 em fonte oficial.",
+ "altera_publicado": false,
+ "errata": "No título e no texto do achado: não há carga posterior ao encerramento da seção em nenhum pleito; há 2 cargas depois das 17h (RJ 58203/184/149 e PR 79790/124/104), as duas antes do encerramento da seção. A hipótese 'BU gerado por RED em urna carregada depois do encerramento' deve ser trocada por 'RED em urna reserva carregada no dia (BA 33596/176/32: carga 15:50, encerramento na urna original 17:02, recuperação 19:23)'. Acrescentar: em PR 79790/124/104 (2024-t1) o BU tem 249 votos e os logs do pacote 248, com uma carga do trailer sem log.",
+ "titulo_corrigido": "Carga da urna depois da abertura da seção (urna de contingência ou RED carregada no dia; nenhuma carga depois do encerramento da seção)",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

@@ -1,0 +1,70 @@
+{
+ "id_sugerido": "C1-A06",
+ "status_final": "NAO_TESTAVEL",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Refiz a lista pelas tabelas de integridade das 11 UFs (2022-t1, 2022-t2, 2024-t1, 2024-t2 e 2026-t1): entre as urnas com manifesto de urna, hoje são 9 as com arquivo ausente ou fora do manifesto, não 10. São as mesmas urnas dos fechamentos C2-12: 6 sem log (MG 51390/244/91 em 2022-t1; PA 4650/6, seções 59, 60, 72, 109 e 111, em 2022-t2) e 2 sem RDV (BA 33197/36/15 e MA 9237/84/215, 2022-t1), todas já listadas no C2-12-B; a terceira sem RDV (MA 07846/74/228, 2026-t1) hoje tem RDV no pacote, com hash e assinatura ok. O que o C1-A06 conta além do C2-12-B é uma única urna: PR 75353/145/739 em 2022-t2, com log no pacote mas não listado no bloco do manifesto assinado pela urna, que nessa urna tem 5 entradas em vez de 11. As 21 urnas \"sem manifesto\" do C2-12-A (sistema de apuração) não entram no C1-A06, e as duas do C2-12-B fora do escopo (RN 2022-t1 e SP 2026-t2) também não. Para as 8 urnas com arquivo ausente, o manifesto tem 11 entradas, como os 733.444 manifestos de 2022 dessas UFs em que log e RDV estão presentes e listados (nenhum manifesto de 11 entradas deixa de listar log ou RDV); isso indica que a urna gerou e assinou o arquivo e que ele só falta no pacote, mas é uma inferência pela contagem, porque os manifestos de 2022 dessas UFs não estão no disco para leitura dos nomes. No caso do PR, o log está no pacote e concorda com o BU assinado (mesma urna 2003836, abertura 08:00:01, encerramento 17:02:42, emissão do BU 17:05:19, 320 votos), mas o hash do log não está entre as 5 entradas lidas do manifesto; não foi possível distinguir entre um manifesto realmente com 5 entradas e uma leitura interrompida do manifesto pelo leitor do projeto. O motivo da ausência dos arquivos e o conteúdo dos 6 logs e 2 RDVs ausentes continuam não testáveis. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "10 urnas comuns incompletas (6 sem log, 3 sem RDV, 1 com log fora do manifesto); comparecimento 2.331 (721 + 1.391 + 219)",
+  "refeito": "9 urnas hoje: 6 sem log (MG 1, PA 5), 2 sem RDV (BA, MA 2022-t1), 1 com log fora do manifesto (PR 2022-t2); comparecimento 2.112 (2022-t1: 721 = 191 + 277 + 253; 2022-t2: 1.391 = 215 + 230 + 233 + 167 + 226 + 320). A décima (MA 07846/74/228, 2026-t1, 219 comparecimentos) tem hoje RDV listado, com hash e assinatura ok. A lista original de 10 e a soma 2.331 batem com o registro; a contagem atual é 9.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) sobre research/integridade/resultado/*/part-*.parquet (1.572.243 linhas; colunas urna, manifest_ok, log_local, log_no_manifesto, rdv_no_manifesto, bu_no_manifesto, n_arquivos_manifesto, cert_cn, assinado_em, bu_hash_ok, bu_assinatura_ok, rdv_hash_ok, cadeia_ok): filtro manifest_ok e (log_no_manifesto, rdv_no_manifesto, bu_no_manifesto ou log_local diferente de verdadeiro) devolve exatamente 9 urnas. Comparecimentos lidos de relatorios/verificacoes/varredura_forense/C1/C1-13_casos_prova_incompleta_x_familias.csv (bweb_comparecimento); o do PR conferido no BU decodificado (research/varredura_forense/bu/secoes_2022-t2.parquet: e545_c1_nominal 306 + branco 6 + nulo 8 = 320) e no log (research/varredura_forense/logs/logs_2022-t2.parquet, votos_por_dia: 320 em 30/10); o do MA 2026-t1 em secoes_2026-t1.parquet (comparecimento_bu 219). Ordem das entradas do manifesto: leitura de 40 arquivos research/assinaturas/2022-t2/RN/*.vscmr e do manifesto RN 16918/54/90 de 2022-t1 com scripts/integridade_lib.parse_manifest."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o C1-A06 contaria urnas diferentes das do C2-12-B",
+   "teste": "comparação nominal dos stems das duas listas e das linhas atuais das tabelas de integridade",
+   "resultado": "as 6 sem log e as 3 sem RDV (hoje 2) são as mesmas do C2-12-B; a diferença é só a urna do PR (log fora do manifesto). O C2-12-B tem a mais RN 16918/54/90 (fora das 11 UFs) e SP 64777/395/298 de 2026-t2 (fora dos pleitos do C1-A06, já resolvida). As 21 do C2-12-A são seções do sistema de apuração e não entram"
+  },
+  {
+   "hipotese": "a urna MA 07846/74/228 (2026-t1) continuaria sem RDV",
+   "teste": "linha da urna em research/integridade/resultado/estados_MA_2026-t1",
+   "resultado": "n_arquivos_manifesto 11, rdv_no_manifesto, rdv_hash_ok e rdv_assinatura_ok verdadeiros (manifesto de 20261004T171340); nas 11 UFs em 2026-t1 não sobra nenhuma urna com manifesto e arquivo ausente"
+  },
+  {
+   "hipotese": "o manifesto das urnas sem log ou sem RDV seria menor (a urna não teria gerado o arquivo)",
+   "teste": "n_arquivos_manifesto das 8 urnas contra a distribuição de 2022 nas 11 UFs",
+   "resultado": "as 8 têm 11 entradas. Em 2022-t1 e 2022-t2, 733.444 manifestos de 11 entradas com log e RDV presentes listam os dois (0 exceções); os únicos fora de 11 são o do PR (5) e um de 12 (MG 40720/167/80, 2022-t2, log e RDV listados e com hash ok). Na amostra de 40 manifestos de RN 2022-t2 as 11 entradas são sempre bu, rdv, jufa, imgbu, hash, wsqbio, wsqman, wsqmes, ver, chvtp, logjez, nessa ordem. Teste indireto: os nomes das entradas das 8 urnas não foram lidos (manifestos fora do disco)"
+  },
+  {
+   "hipotese": "log fora do manifesto no PR seria erro do leitor do manifesto (laço de leitura das entradas interrompido por exceção)",
+   "teste": "ordem das entradas em manifestos completos contra o que foi lido no PR (5 entradas, com BU e RDV e sem log)",
+   "resultado": "compatível e não excluído: as 5 primeiras entradas de um manifesto normal são bu, rdv, jufa, imgbu, hash e o log é a 11ª; parse_manifest abandona a lista de entradas na primeira exceção (try/except em scripts/integridade_lib.py, linhas 196 a 206), o que produziria exatamente 5 entradas com BU e RDV e sem log. Um manifesto realmente emitido com 5 entradas produz o mesmo resultado. Sem o .vscmr do PR de 2022-t2 no disco não dá para separar os dois"
+  },
+  {
+   "hipotese": "o log do PR seria de outra urna ou de outro turno",
+   "teste": "campos do log contra o BU assinado da seção",
+   "resultado": "log e BU com a mesma urna (serial 2003836 = numero_interno_urna = CN do certificado UEAO02003836), mesma carga (21/09/2022 15:29), abertura 08:00:01, encerramento 17:02:42, emissão do BU 17:05:19 e 320 votos em 30/10/2022; última linha do log 17:06:17, manifesto assinado 17:06:27. A mesma urna atendeu a seção no 1º turno com manifesto de 11 entradas e log com hash ok"
+  },
+  {
+   "hipotese": "urna substituída, com o log na mídia anterior",
+   "teste": "CN do certificado que assinou o BU contra urna esperada e efetivada da CEFT (C1-13: ceft_urna_esperada, ceft_urna_efetivada)",
+   "resultado": "nas 6 sem log o certificado é o da urna efetivada; em 5 das 6 a efetivada é a esperada (sem troca); só PA seção 109 tem troca (esperada 1314417, efetivada 1020270). A hipótese não cobre 5 dos 6 casos"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "a urna gerou e assinou o arquivo e ele não entrou no pacote publicado (transmissão ou empacotamento)",
+   "previsao": "o manifesto assinado lista o arquivo ausente; BU íntegro; casos agrupados por local de transmissão",
+   "o_que_os_dados_mostram": "indiretamente sim: 11 entradas nos 8 manifestos, igual a todos os manifestos completos; BU com hash e assinatura ok e cadeia válida nos 8; as 5 do PA são do mesmo município e zona, assinadas entre 17:04:24 e 17:07:54. A leitura direta dos nomes só existe para o caso análogo de RN (C2-12-B) e para Lisboa (C1-A07), onde o manifesto lista o log ausente. Não confirmada para MG, PA, BA e MA",
+   "sustenta": true
+  },
+  {
+   "hipotese": "a urna não gerou o arquivo",
+   "previsao": "manifesto com menos entradas que o normal",
+   "o_que_os_dados_mostram": "os 8 manifestos têm 11 entradas",
+   "sustenta": false
+  },
+  {
+   "hipotese": "PR: manifesto assinado sem o log (o log do pacote não está coberto pela assinatura da urna)",
+   "previsao": "bloco da urna com menos entradas e sem a entrada .logjez",
+   "o_que_os_dados_mostram": "5 entradas lidas, BU e RDV listados com hash e assinatura ok, log não listado; conteúdo do log concorda com o BU assinado em cinco campos. Não distinguível, com os dados locais, de leitura interrompida do manifesto",
+   "sustenta": false
+  }
+ ],
+ "controles": "Nas 11 UFs, pelas tabelas de integridade (urnas com manifesto / com log e RDV presentes e listados): 2022-t1 366.726 / 366.723; 2022-t2 366.728 / 366.722; 2024-t1 376.598 / 376.598 (10 entradas por manifesto); 2024-t2 77.185 / 77.185 (10 entradas); 2026-t1 384.985 / 384.985 (11 entradas). Demais UFs (research/integridade/resultado_local_demais_ufs): 2022-t1 tem 1 manifesto de 11 entradas sem log local (RN) e 54 de 8 entradas sem log (Lisboa); 2022-t2, 2024 e 2026-t1 sem nenhum.",
+ "materialidade": "9 urnas, 2.112 comparecimentos, todos em BU com hash e assinatura da urna conferidos: 2022-t1 721 (MG 191, BA 277, MA 253) e 2022-t2 1.391 (PA 1.071, PR 320). Contra a diferença entre os números 13 e 22 para presidente: 6.187.159 no 1º turno e 2.139.645 no 2º turno de 2022 (soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_<pleito>_<UF>.csv, 472.028 seções). Nenhuma urna em 2024 nem em 2026-t1.",
+ "o_que_falta": "Os manifestos .vscmr de 2022 de MG, PA, BA, MA e PR (para ler os nomes das entradas: se listam o arquivo ausente e, no PR, quantas entradas há de fato e se o bloco de software lista o log); os 6 logs e os 2 RDVs ausentes (o hash de cada um, se listado, permite conferi-los quando obtidos); informação do TSE ou dos TREs sobre a transmissão da zona 6 do município 04650 (PA) no 2º turno de 2022.",
+ "nao_conferido": "Não li os manifestos das 9 urnas (não estão no disco; sem rede): a presença do arquivo ausente no manifesto é inferida de n_arquivos_manifesto = 11, não dos nomes. Não testei se o leitor de manifesto do projeto interrompe a leitura em algum arquivo real, nem o bloco de software do manifesto do PR. Conteúdo dos 6 logs e 2 RDVs ausentes: sem dado, e as checagens de log dessas 6 seções ficam sem base. Os comparecimentos de MG, PA, BA e MA vieram do CSV da camada e do fechamento C2-12-B, não foram relidos no BWEB nesta rodada. Hash e assinatura lidos das tabelas de integridade, não refeitos. Não procurei o caso no PDF relatorios/integridade/INTEGRIDADE_LOGS_E_ASSINATURAS.pdf; em site/ e docs/ não há menção em texto.",
+ "altera_publicado": false,
+ "errata": "No registro, o escopo passa de 10 para 9 urnas e a materialidade de 2.331 para 2.112: a urna MA 07846/74/228 de 2026-t1 hoje tem RDV com hash e assinatura ok (já anotado no C2-12-B). O controle '2026-t1: 1' passa a 0. A hipótese 'urna substituída' não se aplica a 5 das 6 urnas sem log (urna efetivada igual à esperada). O caso do PR deve registrar que o manifesto lido tem 5 entradas em vez de 11 e que a leitura interrompida do manifesto não foi excluída."
+}

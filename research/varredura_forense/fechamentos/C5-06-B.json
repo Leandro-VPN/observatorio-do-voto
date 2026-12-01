@@ -1,0 +1,60 @@
+{
+ "id_sugerido": "C5-06-B",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Em 2026 o script testou 211 séries UF×série (54 de aptos, 54 de comparecimento e 103 de votos) e 8 ficaram com q<0,05 depois de BH: 6 de aptos (tratadas no C5-06-A) e as 2 de votos deste achado, GO t1_A e PR t1_A; refiz o BH sobre a coluna p_calibrado e bateu. Refiz também a referência do script (binomial em torno do valor observado, corte em 100, outra semente) e os números bateram: GO com 284 contagens terminadas em 0 contra 306,6 de referência e qui-quadrado 26,7 (CSV: 304,7 e 26,4); PR com 437 contra 516,0 e qui-quadrado 51,6 (CSV: 513,9 e 51,8). O resultado, porém, não mede o último dígito: a estatística compara contagens brutas por dígito sem igualar os totais, e nessas duas séries a referência simulada tem 7,8% e 8,6% mais contagens acima de 100 que o observado (2.373 contra 2.187; 4.030 contra 3.685), porque o candidato passa de 100 votos em só 14% das seções e o sorteio em torno do valor observado traz para cima do corte mais seções do que leva para baixo (há 1.770 e 3.035 seções com 90 a 99 votos contra 1.129 e 1.757 com 100 a 109). Com a referência reescalada para o total observado, GO fica com qui-quadrado 13,2 (p=0,16) e PR com 24,2 (p=0,0036, q=0,38 entre 157 séries); com uma referência sem simulação (média móvel da própria distribuição) dão p=0,15 e p=0,005. Nas 157 séries de votos e comparecimento de 2026, 8 têm p<0,05 (7,9 esperadas pelo acaso), nenhuma passa do BH e os p-valores são compatíveis com a uniforme; o mesmo em 2014 (6 de 170; nenhuma depois de BH; SP t1_v40 cai de qui-quadrado 113,9 para 8,8). Com corte em 50 ou em 150 as duas séries também não rejeitam. Depois de BH o acaso prevê cerca de 0,05 rejeição por pleito se nenhuma série desviar, e no máximo 5% das rejeições (0,4 em 8) quando há desvios verdadeiros na mesma família; as 2 de 2026 e as 6, 4 e 1 dos controles vêm da estatística e da família de testes, não dos dígitos. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026: GO t1_A (n_contagens 2.187, q 0,035, mult10_obs 284 contra mult10_ref 304,68) e PR t1_A (n_contagens 3.685, q 7e-06, mult10_obs 437 contra mult10_ref 513,93). Total de testes por pleito: 224; 211; 212; 211. Controles (votos e comparecimento com q<0,05): 6; 4; 1.",
+  "refeito": "Testes por pleito e tipo em C5-06_ultimo_digito_por_uf.csv — 2014: 54 aptos, 54 comparecimento, 116 votos (224); 2018: 54, 54, 103 (211); 2022: 54, 54, 104 (212); 2026: 54, 54, 103 (211). q<0,05 por tipo (aptos; comparecimento; votos): 20; 0; 6 — 22; 1; 3 — 8; 1; 0 — 6; 0; 2. BH refeito sobre p_calibrado: mesmas 26; 26; 9; 8 rejeições (diferença máxima de q de 1e-15). Referência do script refeita com outra semente (100 réplicas): GO t1_A n 2.187, finais 0: 284 contra 306,6, qui-quadrado 26,7, p calibrado 0,0022; PR t1_A n 3.685, 437 contra 516,0, qui-quadrado 51,6, p abaixo de 1e-6; correlação do qui-quadrado refeito com o do CSV nas 157 séries de votos e comparecimento de 2026: 0,992.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_2026.parquet e base_2014.parquet (uf, t*_A, t*_B, t1_v*, t*_comp, t*_aptos; uf ≠ ZZ, t2_aptos ≥ 50): último dígito das contagens ≥ 100 por UF; referência = binomial(comparecimento, votos/comparecimento) por seção, 100 réplicas, corte ≥ 100 aplicado ao valor sorteado, como em digitos_referencia/testa_digitos de scripts/varredura_forense_c5a.py, reescrito e com outra semente. Dígitos observados: GO 284; 274; 243; 246; 219; 186; 234; 183; 152; 166. PR 437; 477; 474; 371; 412; 355; 352; 285; 265; 257."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A estatística mede a travessia do corte de 100 e não o último dígito (totais observado e simulado diferentes)",
+   "teste": "Total de contagens ≥ 100 no observado e na referência; qui-quadrado com a referência reescalada para o total observado (escala recalibrada pelas réplicas), nas 157 séries de votos e comparecimento de 2026 e nas 170 de 2014.",
+   "resultado": "GO t1_A: 2.187 observadas contra 2.373,0 simuladas (−7,8%); qui-quadrado de 26,7 para 13,2 (p=0,16). PR t1_A: 3.685 contra 4.029,7 (−8,6%); de 51,6 para 24,2 (p=0,0036; q=0,38). 2026: p<0,05 em 8 de 157 (7,9 esperadas), nenhuma com q<0,05, menor p 0,0036, teste de uniformidade dos p-valores p=0,45. 2014: p<0,05 em 6 de 170 (8,5 esperadas), nenhuma com q<0,05; SP t1_v40 (total simulado 11,8% acima) de 113,9 para 8,8 (p=0,54); BA t1_v40 (13,7% acima) de 35,7 para 16,9; SP t1_A de 31,4 para 16,9; RJ t1_v40 de 27,9 para 14,7. Por diferença de total em 2026: nas 99 séries com menos de 0,5% de diferença o qui-quadrado mediano é 8,2 com ou sem reescala; nas 7 com mais de 5% é 16,9 sem reescala e 11,8 com."
+  },
+  {
+   "hipotese": "Efeito de borda do corte ≥ 100 (densidade inclinada no corte)",
+   "teste": "Seções logo abaixo e logo acima do corte; repetição com corte 50 e 150; referência sem simulação (média móvel centrada de 10 valores da distribuição completa, que não tem corte).",
+   "resultado": "GO t1_A: 15.678 seções, 2.187 com 100 votos ou mais (14,0%); 1.770 com 90–99, 1.129 com 100–109, 601 com 110–119. PR t1_A: 27.138 seções, 3.685 (13,6%); 3.035; 1.757; 921. Corte 50: GO p calibrado 0,115 (n 14.032), PR 0,095 (n 24.054). Corte 150: GO 0,26 (n 30), PR 0,25 (n 162). Média móvel, corte 100: GO finais 0: 284 contra 288,9, qui-quadrado 13,4, p=0,15; PR 437 contra 479,2, qui-quadrado 23,5, p=0,005. Nas 157 séries de 2026 com a média móvel: 8 com p<0,05, nenhuma depois de BH, menor p 0,005 (PR t1_A)."
+  },
+  {
+   "hipotese": "A família do BH mistura séries de aptos, que desviam de fato, com as de votos",
+   "teste": "BH só sobre as séries de votos e comparecimento, com os p_calibrado do CSV.",
+   "resultado": "2014: 170 testes, sobram SP t1_A, BA t1_v40, RJ t1_v40 e SP t1_v40 (saem PI t1_A e AL t2_B). 2018: 157 testes, sobra SP t1_A. 2022: 158 testes, nenhuma. 2026: 157 testes, sobra PR t1_A (sai GO t1_A). As que sobram são as de total simulado diferente do observado, tratadas no primeiro teste."
+  },
+  {
+   "hipotese": "Acaso residual",
+   "teste": "Rejeições esperadas depois de BH a 5% e menor p entre 157 testes.",
+   "resultado": "Sem nenhum desvio verdadeiro, a probabilidade de alguma rejeição é de 5% por pleito (cerca de 0,05 rejeição esperada); com 6 rejeições verdadeiras de aptos na mesma família, o BH admite em média até 5% de rejeições falsas (0,4 em 8). O acaso sozinho não dá 2 séries com a estatística do script. Com a estatística reescalada, o menor p de 2026 (0,0036, PR t1_A) é esperado em 43% das vezes entre 157 testes independentes (1 − (1 − 0,0036)^157)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Artefato da estatística: totais não igualados mais efeito de borda do corte em 100",
+   "previsao": "As séries rejeitadas são as de maior diferença entre total simulado e observado; a rejeição some ao reescalar a referência, ao trocar o corte e com referência sem simulação; os p-valores do conjunto ficam uniformes.",
+   "o_que_os_dados_mostram": "GO e PR t1_A têm o total simulado 7,8% e 8,6% acima; reescalando, p=0,16 e p=0,0036 (q=0,38); corte 50 e 150 sem rejeição; 8 de 157 com p<0,05 contra 7,9 esperadas; nenhuma rejeição depois de BH em 2026 nem em 2014.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Padrão de digitação ou de registro local em GO e PR",
+   "previsao": "Desvio do último dígito que persiste com referência sem viés e em outros cortes, e que aparece também em t2_A ou em t1_B das mesmas UFs.",
+   "o_que_os_dados_mostram": "Não persiste com corte 50 (p de 0,115 e 0,095) nem com a referência reescalada em GO; em PR resta p=0,0036 a 0,005, o menor de 157, dentro do esperado para o mínimo de 157 testes. No CSV, só t1_A dessas UFs tem q<0,05.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "2026 destoa dos controles",
+   "previsao": "Mais séries rejeitadas em 2026.",
+   "o_que_os_dados_mostram": "2 em 2026 contra 6 (2014), 4 (2018) e 1 (2022) com a mesma regra; com a estatística reescalada, 0 em 2026 e 0 em 2014.",
+   "sustenta": false
+  }
+ ],
+ "controles": "q<0,05 em votos e comparecimento no CSV: 2014: PI t1_A, SP t1_A, BA t1_v40, RJ t1_v40, SP t1_v40, AL t2_B; 2018: SP t1_A, SP t1_B, DF t2_A, BA t2_comp; 2022: RJ t1_comp; 2026: GO t1_A, PR t1_A. p<0,05 sem correção nas séries de votos (CSV): 10 de 116; 9 de 103; 11 de 104; 11 de 103. Referência refeita e reescalada: 2014 com 6 de 170 e 2026 com 8 de 157 com p<0,05, nenhuma depois de BH. Referência por média móvel: p<0,05 em 7 de 170; 8 de 157; 11 de 158; 8 de 157 (2014 a 2026), nenhuma depois de BH em nenhum pleito.",
+ "materialidade": "Não envolve votos: o teste é sobre o último dígito de contagens por seção e não aponta quantidade de votos nem direção. Contra a margem do 2º turno de 2026 (4.430.099) a materialidade é zero.",
+ "o_que_falta": "Nenhum dado externo. Para a camada: reescalar a referência para o total observado (ou aplicar o corte ao valor observado e não ao sorteado) e separar as séries de aptos da família do BH.",
+ "nao_conferido": "Não refiz 2018 e 2022 com a referência simulada (só com a média móvel); a referência refeita usa 100 réplicas e outra semente, não as 200 do script. Não investiguei AL t2_B e PI t1_A de 2014, que têm diferença de total pequena (0,5% e 0,4%) e continuam com p de 0,005 e 0,001 depois da reescala, sem passar do BH na família de 170 séries (q de 0,44 e 0,23). Não refiz as séries nacionais nem as de frações exatas (C5-06_fracoes_exatas.csv). Não abri BU de nenhuma seção de GO ou PR.",
+ "altera_publicado": false,
+ "errata": "A coluna chi2_obs de C5-06_ultimo_digito_por_uf.csv compara contagens por dígito sem igualar o total simulado ao observado; nas séries em que só parte das seções passa de 100 o valor mede sobretudo essa diferença de total (GO t1_A: −7,8%; PR t1_A: −8,6%). O q de GO t1_A (0,035) depende de as séries de aptos estarem na mesma família de BH; na família de votos e comparecimento (157 séries) ele não passa de 0,05."
+}

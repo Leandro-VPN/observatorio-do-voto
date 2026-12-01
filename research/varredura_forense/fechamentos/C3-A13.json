@@ -1,0 +1,59 @@
+{
+ "id_sugerido": "C3-A13",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "A contagem foi refeita a partir do BU (encerramento) e da passada nacional de logs (último voto) nos seis pleitos: 126 seções de 2026-T2 com mais de 300 min entre o último voto e o encerramento, como no registro, com máximo de 540,6 min (RS 89010/108/442, 18 votos) e mediana de 32 votos por seção. Os números de controle do registro (100, 89, 69, 19 e 74) são de 11 UFs e o de 2026-T2 é do país; no país inteiro são 135 em 2022-T2, 110 em 2022-T1, 85 em 2024-T1, 22 em 2024-T2 e 98 em 2026-T1, e nas mesmas 11 UFs 2026-T2 tem 88. Com o universo igual, a taxa fica entre 17,8 e 28,6 por 100 mil seções nos seis pleitos (25,2 em 2026-T2): a estabilidade se confirma. O padrão não depende da prorrogação até as 19h: só 1 das 126 encerrou às 19h ou depois; 123 encerraram antes das 17h15. A explicação por tamanho foi testada por três previsões: a taxa cai de 48,6% nas seções de até 20 votos para 19,7% nas de 21 a 40, 2,6% nas de 41 a 60 e menos de 0,01% acima de 100, com o mesmo perfil nos seis pleitos; as mesmas seções repetem o padrão (74 das 126 também no 1º turno de 2026, 44 das 72 que existiam em 2022-T2); e as 126 são, todas, a única seção do seu local de votação. Não há marca de problema técnico: o total de votos do log é igual ao comparecimento do BU nas 126 e só 4 tiveram troca de urna ou contingência. O tipo de estabelecimento desses locais não está nos dados.",
+ "reproducao": {
+  "numero_principal": "126 seções em 2026-T2 com intervalo > 300 min entre o último voto e o encerramento; controles 100 (2022-T2), 89 (2022-T1), 69 (2024-T1), 19 (2024-T2), 74 (2026-T1); máximo de 540,6 min; mediana de 23 a 35 votos",
+  "refeito": "País inteiro: 2026-T2 126 de 499.176 (25,2 por 100 mil); 2022-T2 135 de 471.975 (28,6); 2022-T1 110 de 471.846 (23,3); 2024-T1 85 de 478.025 (17,8); 2024-T2 22 de 97.390 (22,6); 2026-T1 98 de 499.176 (19,6). Nas 11 UFs do controle do script (BA, CE, MA, MG, PA, PE, PR, RJ, RS, SC, SP): 88, 102, 92, 69, 19 e 74 (o CSV do script traz 100 e 89 para 2022, com o leitor antigo de logs). Máximo em 2026-T2: 540,6 min (RS 89010/108/442, 18 votos, último voto às 8h22, encerramento às 17h23). Mediana de votos por seção: 32 em 2026-T2, 35, 33, 26, 23 e 30 nos demais.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2): research/varredura_forense/bu/secoes_<pleito>.parquet (data_hora_encerramento, voting_place, comparecimento_bu, tipo_urna_ds) juntado por uf+municipality+zone+section a research/varredura_forense/logs/logs_<pleito>.parquet (papel='secao': max(ultimo_voto), min(primeiro_voto), sum(votos_dia), count(*), bool_or(contingencia)); intervalo = encerramento do BU − último voto do log, em minutos; contagem de intervalo > 300. Conferência com relatorios/verificacoes/varredura_forense/C3/C3-07_caudas.csv (coluna gap_enc_ultimo > 300 por pleito: 89, 100, 69, 19, 74, 126). Aptos, comparecimento e votos por candidato: research/padroes_2t/base_2026.parquet."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Universos diferentes na comparação entre pleitos",
+   "teste": "Refazer os controles com a passada nacional de logs e refazer 2026-T2 nas 11 UFs do controle",
+   "resultado": "Confirmado como defeito de redação, sem mudar a conclusão. O registro compara 126 (país) com 100, 89, 69, 19 e 74 (11 UFs). Universo igual: país 126, 135, 110, 85, 22 e 98; 11 UFs 88, 102, 92, 69, 19 e 74. Em taxa, 17,8 a 28,6 por 100 mil seções."
+  },
+  {
+   "hipotese": "Último voto lido errado (log incompleto, votos fora do log, troca de urna)",
+   "teste": "Soma de votos do log contra o comparecimento do BU nas 126; número de logs, contingência e tipo de urna do BU",
+   "resultado": "Votos do log = comparecimento do BU nas 126 (5.140 nos dois). 4 das 126 tiveram troca de urna ou contingência; as outras 122 têm um só log e BU de urna de seção. Não é falta de votos no log."
+  },
+  {
+   "hipotese": "Efeito da prorrogação até as 19h em 2026-T2 (seção que parou de receber eleitores e ficou aberta até as 19h)",
+   "teste": "Hora de encerramento das 126",
+   "resultado": "1 das 126 encerrou às 19h ou depois (intervalo de 397 min); 123 encerraram antes das 17h15 (p10/p50/p90 do encerramento: 17h00, 17h01, 17h04). Sem a seção prorrogada são 125, e a comparação entre pleitos não muda."
+  },
+  {
+   "hipotese": "Fuso ou relógio da urna",
+   "teste": "O intervalo usa último voto e encerramento do mesmo relógio; conferir as seções de outro fuso",
+   "resultado": "O intervalo não depende do fuso. Nas seções de AM e MT da lista, o último voto e o encerramento estão no relógio local (encerramento às 15h01 e 16h01 locais, 17h de Brasília)."
+  },
+  {
+   "hipotese": "Seções do exterior ou agregadas inflando a contagem",
+   "teste": "UF e local de votação das 126",
+   "resultado": "Nenhuma no exterior (ZZ); 126 locais distintos, um por seção. SP 40, PA 11, ES 8, MA 8, MG 8, PB 6."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Seção muito pequena em local de seção única, em que os eleitores votam cedo e ninguém mais aparece; característica permanente do local",
+   "previsao": "(1) a taxa de intervalo > 300 min cai fortemente com o número de votos da seção, com o mesmo perfil em todos os pleitos; (2) as mesmas seções repetem o padrão em outros pleitos; (3) as seções estão em locais de uma só seção; (4) nenhuma marca técnica (troca, votos fora do log)",
+   "o_que_os_dados_mostram": "(1) 2026-T2, por votos no log: até 20 votos 36 de 74 (48,6%); 21 a 40, 46 de 233 (19,7%); 41 a 60, 23 de 874 (2,6%); 61 a 100, 14 de 3.936 (0,36%); 101 a 200, 6 de 68.852 (0,009%); mais de 200, 1 de 425.207. Em 2022-T2: 57,1%, 26,0%, 2,4%, 0,40%, 0,015% e 0,000%; em 2026-T1: 47,1%, 19,2%, 1,9%, 0,26%, 0,001% e 0,000%. (2) Das 126, todas existem em 2026-T1 e 74 tiveram intervalo > 300 min também lá (106 acima de 120 min; mediana 322 min); das 72 que existem em 2022-T2, 44 (mediana 371 min); das 64 que existem em 2024-T1, 36. (3) As 126 estão em locais de votação com uma única seção; no país, 22.143 das 499.178 seções (4,4%) estão em locais assim. (4) Item de artefatos: log igual ao BU nas 126 e 4 trocas. Aptos por seção: mediana 41,5 e p90 102,5; último voto com p10/p50/p90 em 8h29, 9h59 e 11h27.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Interrupção da votação naquele dia (problema técnico ou do local) seguida de espera até o encerramento",
+   "previsao": "Seções de tamanho comum, sem repetição em outros pleitos, com troca de urna, contingência ou votos fora do log",
+   "o_que_os_dados_mostram": "119 das 126 têm até 100 votos; a repetição entre pleitos é de 59% a 61%; 4 trocas; nenhum voto fora do log. As 7 seções com mais de 100 votos (ES 56995/26/610, PA 4200/102/54, AM 2054/42/30, MT 90824/57/85, SP 63118/206/237, SP 67130/319/301, SP 67156/216/342; 102 a 212 votos, último voto entre 9h05 e 11h29) não se explicam pelo tamanho, mas também são locais de seção única sem troca, e 5 delas tiveram mais de 120 min entre o último voto e o encerramento também no 1º turno (86, 174, 207, 198, 24, 338 e 138 min), quando a votação de cada eleitor é mais longa.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra nos seis pleitos, país inteiro (seções / por 100 mil / mediana de votos / com mais de 100 votos / com troca / encerramento ≥ 19h): 2022-T1 110 / 23,3 / 33 / 9 / 6 / 13; 2022-T2 135 / 28,6 / 35 / 11 / 9 / 2; 2024-T1 85 / 17,8 / 26 / 6 / 2 / 1; 2024-T2 22 / 22,6 / 23 / 1 / 4 / 0; 2026-T1 98 / 19,6 / 30 / 2 / 0 / 1; 2026-T2 126 / 25,2 / 32 / 7 / 4 / 1. Último voto mediano entre 8h54 e 10h44 e encerramento mediano entre 17h00 e 17h01 em todos. Comparecimento nas 126 seções: 5.140 de 7.121 aptos no 2º turno (72,2%) e 5.557 no 1º (77,3% dos aptos do 1º turno); nas 98 seções selecionadas pelo 1º turno, 3.578 no 1º e 3.312 no 2º: a queda entre os turnos aparece nos dois recortes e não é efeito da seleção; nos 1.973 locais de seção única com até 100 aptos do país o comparecimento foi de 82,0% no 1º turno e 81,2% no 2º.",
+ "materialidade": "Comparecimento das 126 seções: 5.140 votos; válidos para os dois candidatos: 4.984 (3.992 para o 13 e 992 para o 22), o valor que o registro traz como máximo. Contra a margem de 4.430.099 do 2º turno: 0,12%. É o total de votos dessas seções, não um número de votos sob dúvida: o padrão é de horário, repete-se nos mesmos locais em todos os pleitos e não tem marca técnica.",
+ "o_que_falta": "O cadastro de locais de votação e de seções especiais do TSE (tipo de estabelecimento de cada um dos 126 locais), para dizer por que o comparecimento se concentra na primeira hora e por que caiu entre o 1º e o 2º turno nesses locais.",
+ "nao_conferido": "O tipo de estabelecimento dos 126 locais (não está nos dados; a expressão 'seções especiais' do registro não foi verificada). Nenhum pacote de log foi aberto para estas seções. A queda do comparecimento entre os turnos nesses locais (77,3% para 72,2%) foi medida e não explicada. As contagens de 2022 do script (100 e 89, leitor antigo, 11 UFs) diferem das refeitas nas mesmas UFs (102 e 92) por diferença de leitor, não investigada seção a seção.",
+ "altera_publicado": false,
+ "errata": "Correção do registro e do dossiê A-C3-013 (campo escopo): os controles 100, 89, 69, 19 e 74 são de 11 UFs e o 126 de 2026-T2 é do país. Com o mesmo universo: país inteiro 126 (2026-T2), 135 (2022-T2), 110 (2022-T1), 85 (2024-T1), 22 (2024-T2) e 98 (2026-T1); nas 11 UFs, 88, 102, 92, 69, 19 e 74. A conclusão (mesma ordem de grandeza em todos os pleitos) não muda."
+}

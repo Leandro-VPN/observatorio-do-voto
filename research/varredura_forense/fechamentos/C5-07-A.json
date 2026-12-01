@@ -1,0 +1,65 @@
+{
+ "id_sugerido": "C5-07-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a contagem das seções com 100% dos votos válidos para um candidato a partir de research/padroes_2t/base_<ano>.parquet (fonte diferente da do script, que lê o BWEB e a tabela de 2026) e bateu: em 2026, 38 seções e 3.757 votos no 1º turno (36 para o 13 com 3.627 votos; 2 para o 22 com 130) e 110 seções e 15.156 votos no 2º turno (106 para o 13 com 14.860; 4 para o 22 com 296); são as mesmas 38 e 110 chaves do CSV. As seções são pequenas (mediana de 75,5 e 122,5 votos válidos; a maior tem 354), ficam em 32 e 71 municípios (AM, MA, PA, RR e TO somam 83 das 110 do 2º turno; Uiramutã-RR 7, São Gabriel da Cachoeira-AM 5, Atalaia do Norte-AM 5), 76 das 110 são a única seção do local e nas outras 34 as demais seções do local dão 97,5% ou mais ao mesmo candidato; nenhuma é do exterior. A previsão de comunidade pequena e homogênea foi testada e confirmada: as 110 do 2º turno deram todas 90% ou mais ao mesmo candidato no 1º turno de 2026 (99 com 95% ou mais; mediana 98,8%), e das 65 que existiam com a mesma chave em 2022, 59 deram 95% ou mais e 64 deram 90% ou mais ao mesmo campo no 2º turno de 2022 (mediana 99,4%; a restante, 89,0%). Em relação aos controles, 2026 tem a menor contagem (203; 332; 147; 110 nos 2ºs turnos de 2014 a 2026), e a queda acompanha a do número de seções com 95% ou mais para um candidato (3.325; 4.877; 2.496; 1.789): a fração unânime entre essas é 6,1%; 6,8%; 5,9%; 6,1%. A fatia nacional não ordena a contagem (2018, com o 13 em 44,9%, tem o maior número de seções unânimes para o 13). Não há no disco cadastro de locais de votação com nome ou tipo, de modo que a classificação em terra indígena, quilombo, assentamento ou estabelecimento prisional não foi feita. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026-t2: 110 seções com 100% dos válidos para um candidato, 15.156 votos (106 para o 13 com 14.860; 4 para o 22 com 296); 2026-t1: 38 seções, 3.757 votos. Controles 2ºs turnos 2014; 2018; 2022: 203; 332; 147 (15.302; 36.923; 16.579 votos); 1ºs turnos: 99; 51; 62.",
+  "refeito": "2026-t2: 110 seções, 15.156 votos (A/13: 106 e 14.860; B/22: 4 e 296), mediana de válidos 122,5, 76 únicas no local, 0 no exterior. 2026-t1: 38 seções, 3.757 votos (13: 36 e 3.627; 22: 2 e 130), mediana 75,5, 31 únicas no local. 2ºs turnos 2014; 2018; 2022: 203 (15.302 votos); 332 (36.923); 147 (16.579). 1ºs turnos: 97; 51; 62 (2014 com 2 seções a menos que o CSV, que traz 99).",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (uf, municipality, zone, section, voting_place, municipio, t*_aptos, t*_comp, t*_validos, t2_A, t2_B e todas as colunas de candidato do 1º turno): unânime = válidos > 0 e o maior candidato igual aos válidos. As chaves de 2026 foram cruzadas uma a uma com relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_secoes.csv (coluna cem, cargo PRESIDENTE): 38 de 38 e 110 de 110 em comum, nenhuma só de um lado. Os totais por pleito do CSV (cem e soma de votos_cand) também foram somados e conferem com o registro; o relatório anterior relatorios/verificacoes/cem_pct_2t/resumo_por_eleicao.csv traz as mesmas 203; 332; 147; 110."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de fonte, de junção ou seção de outro turno",
+   "teste": "Recontagem em outra fonte e cruzamento das chaves com o CSV do script.",
+   "resultado": "Mesmas 38 e 110 seções em 2026; mesmas contagens e somas de votos nos 2ºs turnos de controle. Única diferença: 2014-t1 com 97 na base contra 99 no CSV."
+  },
+  {
+   "hipotese": "Unanimidade produzida por votos do outro candidato contados como branco ou nulo",
+   "teste": "Brancos e nulos nas seções unânimes de 2026 (t*_comp − t*_validos).",
+   "resultado": "2º turno: 368 brancos e nulos em 15.524 comparecimentos (2,4%), abaixo da taxa do pleito (3,2%); 1º turno: 73 em 3.830 (1,9%). Não há excesso de brancos e nulos."
+  },
+  {
+   "hipotese": "Comparecimento fora do comum nas seções unânimes",
+   "teste": "Comparecimento sobre aptos nas seções unânimes contra o conjunto da base.",
+   "resultado": "2026-t2: 15.524 de 18.907 aptos (82,1%) contra 80,8% no conjunto; 2026-t1: 81,4% contra 78,9%."
+  },
+  {
+   "hipotese": "A contagem só reflete o tamanho das seções e a margem nacional",
+   "teste": "(a) Fração unânime entre as seções com 95% ou mais, por faixa de válidos e por pleito; (b) número esperado de seções unânimes no 2º turno se cada seção sorteasse seus votos com a fatia que ela mesma teve no 1º turno (fatia A/(A+B) suavizada, deslocamento logit calibrado no total nacional, binomial).",
+   "resultado": "(a) unânimes/seções com ≥95%, 2ºs turnos 2014; 2018; 2022; 2026: 203/3.325; 332/4.877; 147/2.496; 110/1.789 (6,1%; 6,8%; 5,9%; 6,1%); por faixa de válidos em 2026: 20/46 (até 50), 26/210 (51–100), 37/774 (101–200), 27/759 (acima de 200), no mesmo padrão decrescente dos controles (2022: 28/77; 56/350; 40/1.075; 23/994). Seções com 100 válidos ou menos no pleito: 12.504; 12.782; 6.021; 5.504. (b) esperado pelo próprio 1º turno: 588,9; 977,2; 181,6; 121,4 contra 201; 332; 145; 110 observadas (razão 0,34; 0,34; 0,80; 0,91) — em nenhum pleito o observado passa do que o 1º turno da própria seção prevê. Esse esperado não é um nulo calibrado (a fatia suavizada do 1º turno superestima a homogeneidade, mais em 2014 e 2018); serve só para mostrar que não há excedente."
+  },
+  {
+   "hipotese": "Seção sem vizinha para comparar, ou vizinhas com padrão diferente",
+   "teste": "Outras seções do mesmo local (uf, municipality, zone, voting_place) e fatia do mesmo candidato nelas.",
+   "resultado": "2026-t2: 76 únicas no local; nas 34 com vizinhas, as vizinhas somadas dão 97,5% ou mais ao mesmo candidato. 2026-t1: 31 únicas; 7 com vizinhas, todas com 98,4% ou mais."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Comunidade pequena e homogênea (seção isolada de localidade com voto concentrado)",
+   "previsao": "Seções pequenas, em poucos municípios, com 95% ou mais para o mesmo campo no outro turno de 2026 e em 2022, e vizinhas (quando há) no mesmo padrão.",
+   "o_que_os_dados_mostram": "2026-t2: mediana de 122,5 válidos (46 com até 100; 9 acima de 300; máximo 354); 71 municípios, 10 deles com 36 seções; AM 30, MA 20, PA 18, RR 8, TO 7. No 1º turno de 2026 as 110 deram ao mesmo candidato no mínimo 90,3% (99 com ≥95%; 29 já eram 100%). Das 65 com a mesma chave em 2022: 59 com ≥95% e 64 com ≥90% no 2º turno de 2022 (24 com 100%); a menor é CE, município 13196, zona 66, seção 334 (89,0% em 2022, 32 válidos em 2026). As 38 do 1º turno: 36 com ≥95% no 2º turno (mínimo 91,7%); 16 de 17 com ≥95% em 2022-t2. As 4 seções para o 22 no 2º turno (PA 4200/102/44; PA 4499/17/41; RS 85839/166/81; RS 89028/34/433) deram 95,6% a 100% ao 22 no 1º turno e 91,3% a 100% em 2022-t2.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Algo próprio do dia de votação de 2026 nas seções listadas",
+   "previsao": "Seções sem o mesmo padrão no outro turno ou em 2022; excedente sobre o previsto pelo próprio histórico.",
+   "o_que_os_dados_mostram": "Nenhuma das 110 teve menos de 90% para o mesmo candidato no outro turno. Com a fatia do 1º turno da própria seção, os votos que iriam para o outro candidato no 2º turno somam 262,5 nas 110 seções (11,4 nas 38 do 1º turno, pela fatia do 2º).",
+   "sustenta": false
+  },
+  {
+   "hipotese": "2026 destoa dos pleitos de controle",
+   "previsao": "Contagem, fração ou votos de 2026 acima da faixa de 2014, 2018 e 2022.",
+   "o_que_os_dados_mostram": "2026 tem a menor contagem nos dois turnos (38 e 110 contra 51 a 99 e 147 a 332) e a mesma fração unânime entre seções com ≥95% (6,1% contra 5,9% a 6,8%). Persistência nos controles com a mesma regra: das unânimes para o 13 em 2014; 2018; 2022 com chave no pleito seguinte, 113 de 146; 211 de 285; 99 de 130 deram ≥95% ao 13 quatro anos depois.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra, mesma fonte (base por seção). Unânimes nos 2ºs turnos 2014; 2018; 2022; 2026: 203; 332; 147; 110 (para o 13: 192; 328; 143; 106), votos 15.302; 36.923; 16.579; 15.156, mediana de válidos 68; 93; 90; 122,5, únicas no local 187; 265; 117; 76. 1ºs turnos: 97; 51; 62; 38. Fatia nacional do 13 nos válidos do 2º turno: 51,6%; 44,9%; 50,9%; 51,8% — a contagem não segue a margem nacional. Seções com ≥95% para um candidato: 3.325; 4.877; 2.496; 1.789. Unânimes do 2º turno que já tinham ≥95% no 1º turno do mesmo ano: 150 de 203; 183 de 332; 124 de 147; 99 de 110.",
+ "materialidade": "2026-t2: 15.156 votos válidos nas 110 seções (14.860 para o 13 e 296 para o 22; saldo A−B de +14.564), 0,34% e 0,33% da margem do 2º turno (4.430.099). 2026-t1: 3.757 votos (3.627 para o 13 e 130 para o 22). Esse é o teto: é o total de votos das seções, não um excedente. Em relação à fatia que a própria seção teve no outro turno, a diferença é de 262,5 votos no 2º turno (0,006% da margem) e de 11,4 no 1º.",
+ "o_que_falta": "Cadastro de locais de votação do TSE (nome, tipo e localidade do local; marcação de aldeia, quilombo, assentamento, estabelecimento prisional) para classificar as 110 e as 38 seções; RDV e log das seções para fechar uma a uma.",
+ "nao_conferido": "Não classifiquei as seções por tipo de localidade: não há no disco cadastro de locais com nome ou tipo (a base traz só o número do local e o nome do município). A leitura dos municípios com mais casos (Uiramutã, São Gabriel da Cachoeira, Atalaia do Norte, Santa Isabel do Rio Negro, Jacareacanga, Alcântara e outros) como áreas com terra indígena ou comunidade quilombola vem de conhecimento geral, não de dado conferido. A persistência em 2022 só pôde ser medida nas 65 das 110 (17 das 38) com a mesma chave município/zona/seção em 2022. Não abri log, RDV nem BU de nenhuma seção. Não refiz o C5-07 de governador e prefeito. A coluna explicacao_candidata do CSV não foi recalculada, só as contagens de seção única e de vizinhas.",
+ "altera_publicado": false,
+ "errata": "A margem de referência no registro (4.401.534, país sem exterior) difere da margem do pleito usada aqui (4.430.099); com qualquer das duas o teto é de 0,3%. Em 2014-t1 a base por seção dá 97 seções unânimes e o CSV 99."
+}

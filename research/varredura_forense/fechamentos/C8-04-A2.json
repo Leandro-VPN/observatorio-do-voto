@@ -1,0 +1,69 @@
+{
+ "id_sugerido": "C8-04-A2",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "O número foi refeito por código próprio e bateu: 62 grupos acima do limite (17 zonas, 11 municípios, 15 micro, 19 meso), 18 deles também acima em 2022 e 44 não, com t idêntico ao do script nos 8.906 grupos. O indicador usado ('contingência' da tabela de faixas de horário) não mede troca de urna no dia do 2º turno: marca qualquer seção cujo pacote de log tenha um registro em modo de contingência, de qualquer data. Das 7.635 seções marcadas no universo do scan, só 1.965 (25,7%) têm a entrada em contingência em 25/10/2026; 2.892 (37,9%) herdaram a urna substituta do 1º turno ou de antes (2.865 com o mesmo número de série do log principal do 1º turno), 814 (10,7%) foram trocadas entre os turnos e 1.964 (25,7%) têm urna regular no 2º turno cujo log antigo, de quando era urna reserva, vem aninhado no pacote. A previsão testada se confirmou: contando só as trocas do próprio dia e refazendo a permutação, os grupos acima do limite caem de 62 para 13. E os 13 que sobram também têm causa identificada: são territórios equipados com a urna mais antiga (UE2013), que foi substituída no dia em 2,9% das seções contra 0,17% a 0,72% dos outros modelos; condicionando ao modelo da urna que estava na seção, não resta nenhum grupo acima do limite. As três zonas restantes (GO 49, BA 127, ES 26) têm 98% a 100% de UE2013 e as trocas ocorreram em 10 a 14 prédios e em horas diferentes. O mesmo vale para 2022-T2 (227 grupos; 58 só com as trocas do dia). Quanto ao resultado: seção com contingência contra vizinhas do mesmo prédio, −0,03 ± 0,03 p.p. na variação da fatia do 13. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "62 grupos acima do limite de permutação em contingência no 2º turno de 2026 (limites p95: zona 6,02; município 7,80; micro 4,47; meso 3,48); 44 sem o mesmo grupo acima em 2022; 227 grupos acima em 2022; maior t: zona GO 49, +11,8",
+  "refeito": "62 grupos com os limites do script (zona 17, município 11, micro 15, meso 19; 55 com excesso e 7 com déficit); 18 também acima em 2022 e 44 não; t da zona GO 49 = +11,77; diferença máxima entre o meu t e o do script: 0,0 nos 8.906 grupos de 2026 e nos 8.901 de 2022 (227 grupos). Com limites de 200 permutações minhas: 61 grupos em 2026 (18, 8, 16, 19; limites 5,68, 8,27, 4,45, 3,41) e 215 em 2022.",
+  "bateu": true,
+  "como": "Python (DuckDB com memory_limit 3GB e threads 2, depois numpy), sem importar o script. research/padroes_2t/base_2026.parquet (uf, municipality, zone, section, voting_place, t2_aptos, t2_comp, votos dos dois turnos) junto por uf+municipality+zone+section com research/janelas_horario/bins_2026.parquet (contingencia) e com a geografia; seções com 50 aptos ou mais, sem ZZ (497.649), sem peso. t do grupo = soma do valor padronizado na UF / raiz(n); limite = p95 do máximo de |t| em 200 embaralhamentos dos rótulos dentro da UF; comparação com research/varredura_forense/c8/c8_04_grupos.parquet. Classificação das seções marcadas: research/varredura_forense/logs/logs_2026-t2.parquet (papel 'secao'; depth 0 = log principal; colunas contingencia, contingencia_instante, modo_carga, carga, serial, modelo_urna, votos_por_dia) e logs_2026-t1.parquet (serial e modelo do log principal do 1º turno); a data de contingencia_instante do log principal separa antes do 1º turno, dia do 1º turno (04/10), entre os turnos e dia do 2º turno (25/10); 'só aninhado' = marca apenas em log de depth maior que 0. Mesmo procedimento para 2022 (base_2022, bins_2022, logs_2022-t1 e t2; datas 02/10 e 30/10)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Definição: o indicador não mede troca de urna no 2º turno",
+   "teste": "Cruzar a marca de contingência da tabela de faixas com o log principal e os logs aninhados de cada seção, a data de entrada em contingência e o número de série do 1º turno",
+   "resultado": "Confirmado. Das 7.635 seções marcadas (7.681 contando as com menos de 50 aptos e o exterior): entrada em 25/10/2026, 1.965; entrada em 04/10/2026, 2.699; antes do 1º turno, 193; entre os turnos, 814; marca só em log aninhado, 1.964. Das 2.892 herdadas, 2.865 têm o mesmo número de série do log principal do 1º turno. Nas 1.964 'só aninhado' o log principal é de carga regular ('Votação'), feita às vésperas do 2º turno, e o log aninhado é da mesma urna (mesmo número de série) carregada em setembro como 'Urna de contingência', sem votos: uma urna reserva reaproveitada como titular. Três quartos das seções marcadas não tiveram troca de urna no dia do 2º turno."
+  },
+  {
+   "hipotese": "O agrupamento é produto dessa composição do indicador",
+   "teste": "Refazer o scan, com permutação própria, para cada componente em separado",
+   "resultado": "Todas as marcadas: 61 grupos (18 zonas, 8 municípios, 16 micro, 19 meso). Só as trocas do dia do 2º turno: 13 (3 zonas, 1 município, 2 micro, 7 meso). Só as herdadas do 1º turno ou de antes: 18. Só as trocadas entre os turnos: 1. Só as de log aninhado: 2. Dos 62 grupos do script, 13 continuam acima do limite com as trocas do dia. Nas 17 zonas do script há 347 seções marcadas: 116 do dia, 139 herdadas, 33 entre os turnos e 59 só de log aninhado; na zona RS 150 (t +9,7), nenhuma das 19 é do dia; na MT 55 (t +10,3), 5 de 31, e 20 são de log aninhado."
+  },
+  {
+   "hipotese": "Dependência do sorteio de permutação e chave de zona",
+   "teste": "Limites refeitos com outra semente; duplicatas",
+   "resultado": "61 grupos contra 62; 0 chaves duplicadas."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Urna substituta do 1º turno (ou trocada antes do dia) que permaneceu na seção no 2º turno",
+   "previsao": "A maior parte das seções marcadas tem a entrada em contingência antes de 25/10 e a mesma urna do 1º turno; sem elas, o número de grupos acima do limite cai muito",
+   "o_que_os_dados_mostram": "Confirmada: 74,3% das marcadas (5.670 de 7.635) não são do dia do 2º turno; contando só as do dia, os grupos caem de 62 (61 com permutação minha) para 13. O mesmo em 2022-T2: 21.617 marcadas, 5.533 do dia (25,6%), 9.313 herdadas (9.293 com a mesma urna do 1º turno), 3.087 entre os turnos e 3.683 só de log aninhado; grupos acima do limite: 215 com todas, 65 só com as do dia (dos 227 do script, 58 continuam).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Urnas antigas concentradas por território (hipótese herdada, C8-02), para as trocas do próprio dia",
+   "previsao": "A taxa de troca no dia varia com o modelo da urna que estava na seção; condicionando ao modelo, os grupos restantes somem; as zonas restantes são as de urna mais antiga, com trocas espalhadas por prédios e horas",
+   "o_que_os_dados_mostram": "Confirmada. Taxa de troca no dia do 2º turno pelo modelo da urna do log principal do 1º turno: UE2013 2,92% (318 em 10.894 seções), UE2015 0,72%, UE2020 0,34%, UE2022 0,17%. Scan das trocas do dia condicionado a esse modelo (valor padronizado e rótulos embaralhados dentro de UF × modelo): 0 grupos acima do limite (limites 7,89; 14,04; 5,46; 3,57). As três zonas que sobravam: GO 49 (304 seções, todas UE2013; 14 trocas em 14 prédios, entre 7h e 17h), BA 127 (192 seções, todas UE2013; 11 trocas em 10 prédios), ES 26 (312 seções, 306 UE2013; 13 trocas em 11 prédios). Em 2022-T2 a taxa por modelo vai de 0,40% (UE2020) a 2,80% (UE2013).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Evento local do dia (falta de energia, lote com defeito, logística de um cartório)",
+   "previsao": "Trocas concentradas em poucos prédios ou numa faixa de hora, e grupos que sobrevivem ao controle por modelo",
+   "o_que_os_dados_mostram": "Nas três zonas restantes as trocas estão em 10 a 14 prédios diferentes e distribuídas ao longo do dia; nenhum grupo sobrevive ao controle por modelo. Não há sinal de evento local além do efeito da urna antiga.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Composição do eleitorado ou logística persistente do cartório (as mesmas zonas em toda eleição)",
+   "previsao": "Os mesmos grupos acima do limite em 2022 e correlação entre anos do t por zona",
+   "o_que_os_dados_mostram": "18 dos 62 grupos também passam do limite em 2022 e só 20 têm o mesmo sinal de t em 2022. Spearman do t por zona entre 2022-T2 e 2026-T2: +0,04 (2.635 zonas), com todas as marcadas ou só com as do dia (C8-10-A2). O padrão não é do lugar.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Estar num grupo com excesso, ou ter contingência, tem relação com o resultado da seção",
+   "previsao": "Variação da fatia do 13 (ou do 22) entre os turnos diferente da das vizinhas",
+   "o_que_os_dados_mostram": "Seção com contingência contra vizinhas do mesmo prédio (efeito fixo e erro-padrão por prédio): fatia do 13, −0,029 ± 0,027 p.p.; fatia do 22, −0,024 ± 0,027 p.p.; em 2022-T2, +0,023 ± 0,016 e −0,020 ± 0,016. Só as trocas do dia: −0,097 ± 0,051 p.p. na fatia do 13 (1,9 erro-padrão; cerca de 500 votos se fosse efeito); só as herdadas: −0,018 ± 0,039. Zonas com excesso contra o resto do mesmo município: só 3 das 17 zonas têm vizinhas (990 seções contra 14.076), +0,272 ± 0,143 p.p. na fatia do 13 e +0,272 ± 0,546 nas mesmas zonas em 2022. Municípios com excesso contra o resto da microrregião (11 municípios): fatia do 13 +0,267 ± 0,103 p.p. em 2026 e +1,525 ± 0,375 em 2022, isto é, diferença do lugar que já existia. Nenhum contraste aponta relação com o resultado.",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022-T2 com a mesma regra: 227 grupos (script), 215 com permutação minha, 65 só com as trocas do dia; composição do indicador quase igual à de 2026 (25,6% do dia). Achados aparentados: C8-03-A2 (pelo CEFT de 2022, 7.720 seções das 11 UFs tinham como urna esperada do 2º turno a substituta do 1º, com o indicador em 88,8%), C4-12-trocas-proxy (o sinal de mais de um log não mede troca do turno) e C8-10-A2 (repetição entre turnos do mesmo ano). Placebo de ano dentro do prédio: variação da fatia do 13 nas seções com contingência, −0,029 ± 0,027 p.p. em 2026 e +0,023 ± 0,016 em 2022.",
+ "materialidade": "Comparecimento nas 7.635 seções marcadas: 1.964.477 eleitores; nas 1.965 com troca no dia do 2º turno: 511.365; nas seções marcadas das 17 zonas com excesso: 96.932. Contra a margem do 2º turno (4.430.099): 44,3%, 11,5% e 2,2%, se todo o comparecimento dessas seções estivesse em questão. A contingência não altera a contagem (o BU é o da urna substituta) e o contraste com as vizinhas do mesmo prédio é de −0,03 ± 0,03 p.p. na variação da fatia do 13.",
+ "o_que_falta": "Registro de ocorrências e de urnas de contingência por zona dos TREs (para conferir hora e motivo de cada troca do dia); a Correspondência Efetivada (CEFT) do 2º turno de 2026, que não está no repositório; cadastro oficial do modelo de cada urna.",
+ "nao_conferido": "Nenhum pacote de log foi aberto: a data de entrada em contingência, o modo de carga, o número de série e o modelo vêm do parquet consolidado de logs, e um erro do leitor nesses campos passaria despercebido. Não há CEFT de 2026-T2 para confirmar as trocas do dia (em 2022, C8-03-A2 conferiu o encadeamento pelo CEFT). O modelo usado no controle é o da urna do log principal do 1º turno, que nas seções com troca no 1º turno é o da substituta. O scan condicionado ao modelo não foi repetido para 2022. As 200 permutações do script não foram refeitas com a mesma semente. O valor de −0,097 ± 0,051 p.p. nas trocas do dia não foi investigado além do contraste (é um entre vários contrastes e fica abaixo de 2 erros-padrão). A margem de 4.430.099 não foi recalculada de fonte oficial (a base soma 4.430.087).",
+ "altera_publicado": false,
+ "errata": "Correção sugerida no registro e no dossiê A-C8-003 (não em relatório publicado): (1) o indicador 'contingência' de bins_2026.parquet marca qualquer log em modo de contingência no pacote; só 25,7% das seções marcadas tiveram troca no dia do 2º turno, e 25,7% são urnas regulares com log antigo de urna reserva aninhado; (2) com as trocas do dia, os grupos acima do limite são 13, e nenhum quando se condiciona ao modelo da urna; (3) trocar o status de PLAUSIVEL-EXPLICAVEL por EXPLICADO e a hipótese 'logística do cartório' por 'substituta do 1º turno que permaneceu na seção e urnas UE2013 concentradas por zona'. O campo 'resíduo M1 ... nas 17 zonas' pode ser mantido.",
+ "titulo_corrigido": "Agrupamento territorial de contingência no 2T 2026 acima do limite de permutação: 62 grupos com o indicador de qualquer log de contingência no pacote; 13 com as trocas do dia e nenhum condicionando ao modelo da urna",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

@@ -1,0 +1,67 @@
+{
+ "id_sugerido": "C3-A12",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "As pausas foram recalculadas com código próprio sobre as faixas de 15 min (8h–17h) das 471.983 seções de 2022-T2 e das 499.178 de 2026-T2 e coincidem, linha a linha, com o parquet do script; a tabela do achado foi reproduzida: grupo 'modelo' com 771 seções em 2026 (0,804 faixa vazia, +0,519 sobre as 'vizinhas'; pausa ≥ 60 min em 2,20% contra 0,17%) e 2.155 em 2022 (0,494; +0,222; 0,88% contra 0,23%). A diferença entre os anos, porém, não se sustenta como está escrita. Em 2026 o grupo 'vizinhas' do script é formado em 63% (4.856 de 7.679) por vizinhas de seções que encerraram às 19h, e não por vizinhas do grupo 'modelo'; comparando com as vizinhas dos próprios prédios do 'modelo', o excesso de 2026 cai de +0,52 para +0,39, e dentro do mesmo prédio (efeito fixo de prédio) é +0,135 ± 0,044 em 2026 e +0,102 ± 0,023 em 2022, diferença de 0,033 ± 0,050 entre os anos. Excluir os prédios com seções prorrogadas não muda o contraste (+0,128 ± 0,046): só 8 das 783 seções do 'modelo' encerraram às 19h, e as faixas medidas terminam às 17h. O excesso tem causa identificada e testada: troca de urna ou contingência. Sem as seções com troca, o contraste com as vizinhas do prédio é +0,035 ± 0,046 em 2026 e +0,022 ± 0,024 em 2022; nas seções do critério multivariado que tiveram troca é +0,52 ± 0,10 e +0,24 ± 0,05. Na comparação da mesma seção nos dois anos, as seções do 'modelo' de 2026 sem troca tinham em 2022 o mesmo nível de faixas vazias (0,492 em 2022, 0,523 em 2026; +0,031 ± 0,052); o aumento está só nas que trocaram de urna em 2026 (+0,595 ± 0,120), e o inverso vale para o 'modelo' de 2022 (−0,318 ± 0,050 nas que trocaram em 2022). O nível mais alto do grupo de 2026 vem ainda da composição: 34% das seções entraram só pelo critério de voto (M2), contra 12% em 2022, e essas seções ficam em prédios em que todas as seções têm muitas faixas vazias (1,26 contra 1,19 nas demais do mesmo prédio).",
+ "reproducao": {
+  "numero_principal": "Faixas de 15 min vazias entre o primeiro e o último voto: +0,52 sobre as vizinhas em 2026-T2 (771 seções) e +0,22 em 2022-T2 (2.155); pausa ≥ 60 min: 2,2% (vizinhas 0,17%) em 2026 e 0,88% (vizinhas 0,23%) em 2022",
+  "refeito": "2026: modelo 771 seções, média 0,8042, vizinhas 7.679 com 0,2849, diferença +0,5192; pausa ≥ 60 min 2,205% contra 0,169%. 2022: modelo 2.155, média 0,4940, vizinhas 13.302 com 0,2718, diferença +0,2221; pausa ≥ 60 min 0,882% contra 0,226%. A reconstrução independente do grupo pela mesma regra dá 2.155 seções em 2022 e 783 em 2026 (12 a mais que o parquet do script, diferença não investigada; com as 783: 0,797 e 2,17%). Contingência no grupo, pela coluna do CSV: 21,1% em 2026 e 34,0% em 2022 (o registro traz 19,7% e 29,8%, não reproduzidos).",
+  "bateu": true,
+  "como": "DuckDB e numpy sobre research/janelas_horario/bins_2022.parquet e bins_2026.parquet (colunas b08h00 a b16h45, n_logs, contingencia): por seção, número de faixas sem voto entre a primeira e a última faixa com voto e maior sequência de faixas vazias × 15 min. Comparação linha a linha com relatorios/verificacoes/varredura_forense/C3/C3-13_pausas_bins_grupos_2022-t2.parquet e _2026-t2.parquet (pausas_15min_bins, pausa_max_min_bins): iguais nas 15.558 e nas 14.769 linhas. Grupo 'modelo' refeito com research/anomalias_2t/secoes_2022.parquet e secoes_2026.parquet (|z| > 4, |z_m2| > 4, qui-quadrado de d2_m3 com 5 graus < 1e-6, iso_m3 no quantil 0,9999); 'tarde' = t2_enc_bsb ≥ 1140; prédio = uf+municipality+zone+voting_place; troca = contingencia ou n_logs > 1. Contraste dentro do prédio: diferença de médias com efeito fixo de prédio e erro-padrão agrupado por prédio. Mesma seção nos dois anos: junção de secoes_2022 e secoes_2026 por uf+municipality+zone+section (413.680 seções)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Grupo de comparação diferente nos dois anos",
+   "teste": "No parquet do script, separar as 'vizinhas' que estão em prédio com seção do 'modelo' das que estão em prédio só com seção 'tarde'",
+   "resultado": "Confirmado. 2026: das 7.679 vizinhas, 2.823 estão em prédio com 'modelo' (média 0,419; pausa ≥ 60 em 0,39%) e 4.856 só em prédio de 'tarde', isto é, de seções que encerraram às 19h (0,207; 0,04%). 2022: das 13.302, 12.609 estão em prédio com 'modelo' (0,275; 0,23%) e 693 só em prédio de 'tarde'. Além disso, em 2026 as vizinhas são uma amostra por prédio (scripts/anomalias_logs.py, função grupos) e em 2022 são todas. Com vizinhas de prédio do 'modelo' nos dois anos, a diferença bruta é +0,385 em 2026 e +0,219 em 2022, não +0,52 e +0,22."
+  },
+  {
+   "hipotese": "A diferença viria das seções prorrogadas até as 19h",
+   "teste": "Retirar do 'modelo' as seções com encerramento ≥ 19h de Brasília e, depois, todos os prédios com alguma seção tardia",
+   "resultado": "As prorrogadas não estão no grupo 'modelo' (8 de 783) e as faixas medidas vão só até as 17h. Modelo sem as tardias: 775 seções, 0,803 e 2,19%; modelo em prédio sem tardia: 760 seções, 0,808 e 2,24%. Contraste dentro do prédio sem os prédios com tardia: +0,128 ± 0,046 faixa e +1,34 ± 0,49 pp. As prorrogadas entram no número do achado apenas pelo grupo de comparação (item anterior)."
+  },
+  {
+   "hipotese": "Composição do grupo 'modelo' diferente entre os anos",
+   "teste": "Contar as seções por critério de entrada e medir as pausas por critério, comparando com as demais seções do mesmo prédio",
+   "resultado": "Confirmado. Sem critério multivariado (entram só pelo critério de voto): 267 de 783 em 2026 (34%) e 249 de 2.155 em 2022 (12%). Essas seções têm média de 1,26 faixa vazia em 2026 e 0,92 em 2022, mas as demais seções dos mesmos prédios têm 1,19 e 0,85: diferença pareada +0,066 ± 0,095 e +0,076 ± 0,081. É característica do prédio (mediana de 4 a 5 seções por prédio), não da seção. As seções novas (sem faixas em 2022) têm 0,733 faixa vazia contra 0,273 das antigas e são 13,0% do 'modelo' de 2026 contra 6,8% da base."
+  },
+  {
+   "hipotese": "Régua diferente entre os anos (fuso, janela 8h–17h, base de faixas)",
+   "teste": "Média nacional das faixas vazias e da pausa ≥ 60 min nas seções fora do 'modelo', por ano, e a mesma seção nos dois anos",
+   "resultado": "Fora do 'modelo': 0,304 em 2026 e 0,266 em 2022; pausa ≥ 60 min em 0,080% e 0,112%. Mesma seção fora do 'modelo' nos dois anos (410.983): 0,261 em 2022 e 0,262 em 2026 (+0,001 ± 0,001). A régua é estável; não há deslocamento geral entre os anos."
+  },
+  {
+   "hipotese": "Seleção: a pausa longa afeta as variáveis que definem o grupo 'modelo'",
+   "teste": "Nas seções com pausa ≥ 60 min, variação do comparecimento entre turnos frente à média do prédio (base_2022 e base_2026) e fração dentro do 'modelo'",
+   "resultado": "Seções com pausa ≥ 60 min: variação do comparecimento −0,55 ± 0,14 pp frente ao prédio em 2026 (377 seções) e −0,52 ± 0,11 pp em 2022 (490); 4,5% delas estão no 'modelo' em 2026 (0,16% das seções com pausa abaixo de 30 min) e 3,9% em 2022 (0,49%). As seções com troca são 21,5% do 'modelo' em 2026 (2,2% nas demais) e 34,6% em 2022 (5,1%); nas que entram pelo critério multivariado a habilitação manual varia −3,0 pp e −5,6 pp frente ao prédio. O critério multivariado usa a variação do comparecimento e da habilitação manual, que a troca de urna altera: a associação entre 'modelo' e pausa é esperada pela própria definição do grupo, nos dois anos."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Troca de urna ou contingência (pausa durante a substituição)",
+   "previsao": "O excesso de pausas do 'modelo' sobre as vizinhas do prédio existe nas seções com troca e desaparece nas sem troca, nos dois anos; na mesma seção, o aumento aparece só no ano em que houve troca",
+   "o_que_os_dados_mostram": "Sem troca, contraste dentro do prédio: +0,035 ± 0,046 faixa em 2026 (554 seções do modelo e 3.281 vizinhas) e +0,022 ± 0,024 em 2022 (1.209 e 7.235). Critério multivariado sem troca: −0,059 ± 0,050 (354) e −0,019 ± 0,022 (1.173), com 0,00% de pausa ≥ 60 min nos dois anos; com troca: +0,524 ± 0,101 (162; pausa ≥ 60 em 3,09% contra 0,22% no prédio) e +0,239 ± 0,046 (733; 1,91% contra 0,25%). Mesma seção: modelo de 2026 com troca em 2026 (153): 0,294 em 2022 e 0,889 em 2026 (+0,595 ± 0,120); sem troca em 2026 (478): 0,492 e 0,523 (+0,031 ± 0,052). Modelo de 2022 com troca em 2022 (724): 0,593 em 2022 e 0,275 em 2026 (−0,318 ± 0,050); sem troca em 2022 (1.360): +0,010 ± 0,028.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Característica permanente da seção ou do prédio (fluxo ralo), independente do pleito",
+   "previsao": "As seções do 'modelo' de 2026 já tinham mais faixas vazias em 2022, e as demais seções do mesmo prédio têm o mesmo nível",
+   "o_que_os_dados_mostram": "Modelo de 2026 com par em 2022 (631 seções): 0,444 faixa vazia em 2022, contra 0,261 da referência. Sem troca nos dois anos (451): 0,494 em 2022 e 0,532 em 2026 (+0,038 ± 0,054); pausa ≥ 60 min em 0,89% e 1,11%. Das 152 sem par na base de 2022, 50 têm faixas em 2022: 1,42 em 2022 e 1,94 em 2026, com pausa ≥ 60 min em 6,0% nos dois anos; 102 são seções novas (1,38). Seções que entram só pelo critério de voto: mesmo nível das demais do prédio (item de composição).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Fenômeno próprio de 2026-T2 nas seções do 'modelo' (pausas maiores que em 2022 por causa não técnica, como fila irregular)",
+   "previsao": "Contraste com as vizinhas do prédio maior em 2026 que em 2022 também nas seções sem troca; aumento entre 2022 e 2026 na mesma seção sem troca",
+   "o_que_os_dados_mostram": "Contraste dentro do prédio, todas as seções: +0,135 ± 0,044 em 2026 e +0,102 ± 0,023 em 2022 (diferença 0,033 ± 0,050); sem troca: +0,035 ± 0,046 e +0,022 ± 0,024. Mesma seção sem troca: +0,031 ± 0,052. Na pausa ≥ 60 min sem troca o contraste é +0,63 ± 0,40 pp em 2026 e −0,10 ± 0,13 pp em 2022: não se distingue de zero em nenhum dos anos (em 2026 são 11 seções em 615). Entre as seções com troca o excesso é maior em 2026 (+0,52 ± 0,10) que em 2022 (+0,24 ± 0,05), mas as seções com troca fora do 'modelo' têm menos pausas em 2026 (0,461 faixa; 1,00% com pausa ≥ 60) que em 2022 (0,541; 1,49%), e a fração das seções com troca que entra no 'modelo' é menor (1,7% contra 3,4%): é um recorte mais estreito das trocas, não um aumento das pausas.",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022-T2 com a mesma regra e o mesmo código, refeito no país inteiro. Vizinhas do mesmo prédio com efeito fixo (702 seções do modelo e 4.414 vizinhas em 2026; 1.910 e 12.616 em 2022). Pausa ≥ 60 min, contraste dentro do prédio: +1,27 ± 0,47 pp em 2026 e +0,49 ± 0,22 pp em 2022 (diferença 0,78 ± 0,52). Mesma seção nos dois anos, grupo de 2026 (631): pausa ≥ 60 min em 0,79% em 2022 e 1,74% em 2026 (+0,95 ± 0,59 pp); sem troca em 2026 (478): 0,84% e 1,05% (+0,21 ± 0,55 pp). Grupo de 2022 (2.084): 0,91% em 2022 e 0,48% em 2026. Referência fora do grupo nos dois anos: 0,108% e 0,042%.",
+ "materialidade": "O grupo 'modelo' de 2026 tem 783 seções e 199.969 votos válidos (4,5% da margem de 4.430.099); as seções do grupo com pausa de 60 min ou mais são 17, com 3.742 votos válidos (0,08% da margem). No país, 2.277 seções tiveram pausa de 60 min ou mais entre 8h e 17h em 2026-T2 (2.581 em 2022-T2). A pausa mede intervalo sem voto, não voto: nada aqui indica efeito sobre o resultado, e o registro já traz materialidade zero.",
+ "o_que_falta": "Nada essencial. As atas das seções com troca de urna dariam a duração de cada substituição; o cadastro de locais de votação diria por que os prédios das seções que entram só pelo critério de voto têm fluxo mais ralo (porte, zona rural).",
+ "nao_conferido": "A diferença de 12 seções entre o grupo refeito (783) e o do script (771). As taxas de contingência do registro (19,7% e 29,8%) não foram reproduzidas (21,1% e 34,0% no CSV; 21,5% e 34,6% com a definição 'contingência ou mais de um log'). A afirmação do registro de que res_pp do grupo é igual ao das vizinhas não foi refeita. Nenhum log foi aberto: troca de urna vem das colunas contingencia e n_logs das bases de faixas. O ritmo (LLR), os eventos e os alertas de 2022 continuam sem controle, como no registro. A janela 8h–17h é do relógio local; nas UFs de outro fuso ela corta o início ou o fim da votação, o que não foi corrigido (afeta os dois anos do mesmo modo).",
+ "altera_publicado": false,
+ "errata": "Correção do registro e do dossiê A-C3-012 (título e campo efeito): a comparação '+0,52 em 2026 e +0,22 em 2022' usa grupos de vizinhas diferentes nos dois anos (em 2026, 4.856 das 7.679 são vizinhas de seções que encerraram às 19h). Com vizinhas dos prédios do próprio grupo: +0,39 em 2026 e +0,22 em 2022; dentro do mesmo prédio: +0,135 ± 0,044 e +0,102 ± 0,023, diferença entre os anos não distinguível de zero. O excesso se limita às seções com troca de urna ou contingência nos dois anos. Contingência no grupo: 21,1% (2026) e 34,0% (2022), não 19,7% e 29,8%. Status: EXPLICADO.",
+ "titulo_corrigido": "Pausas longas nos bins de 15 min nas seções do grupo 'modelo': excesso sobre as vizinhas do mesmo prédio parecido em 2026-T2 e 2022-T2, limitado às seções com troca de urna ou contingência",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

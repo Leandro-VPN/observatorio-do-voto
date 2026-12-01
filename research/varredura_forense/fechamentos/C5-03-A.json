@@ -1,0 +1,68 @@
+{
+ "id_sugerido": "C5-03-A",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz o modelo de branco+nulo contra o prédio a partir da base por seção e as contagens bateram: em 2026, 478 seções com z>4 no nível do 1º turno, 517 no do 2º turno e 855 no lado alto (17 no baixo) na mudança; excedente positivo de 5.412 votos no nível do 2º turno e 7.451 na mudança. O que não se sustenta é a comparação com a referência normal (28,5 seções): branco+nulo é uma contagem pequena (mediana de 3,1% do comparecimento, cerca de 8 votos por seção), com distribuição assimétrica. Sorteando os votos de uma beta-binomial com a fatia do prédio e a sobredispersão do próprio pleito, o mesmo teste marca de 555 a 608 seções no lado alto e nenhuma no baixo em 2026-t2, contra 517 e 0 observadas; em 2022-t2, 388 a 404 contra 421. Em 2026 e 2022 não há excedente sobre esse nulo; em 2018 e 2014 sobra uma razão de 1,9 e 1,6 a 1,7. Na mudança 1º→2º, as marcadas são regressão à média: 833 das 855 de 2026 tinham branco+nulo abaixo do prédio no 1º turno (mediana de 3 votos, contra 11 no conjunto), e um nulo em que todas as seções têm a fatia do prédio e os turnos são sorteados de forma independente marca 1.166 seções (536 com persistência total da fatia do 1º turno; observado 855). Há um componente persistente menor (182 das 517 do nível já tinham z>2 no 1º turno, contra 18 esperadas ao acaso), sem ligação com o resultado dos candidatos: nenhuma das 517 tem |z|≥4 na margem A−B. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026: 478 (1º turno) e 517 (2º turno) seções com z>4 no nível, contra 28,55 pela referência normal; na mudança, 855 no lado alto e 17 no baixo; excedente positivo de 5.412 votos (nível do 2º turno) e 7.451 (mudança). Controles, nível 2º turno 2014; 2018; 2022: 505; 389; 421.",
+  "refeito": "2026: 450.653 e 450.649 seções no modelo; 478 e 517 no lado alto (2 e 0 no baixo); phi robusto 1,284 e 1,212; mudança 855 e 17; excedente 5.411,6 e 7.450,5. 2022: 533; 421; mudança 956 e 54; excedente 5.892,0 e 10.254,6. 2018: 469; 389; 748 e 50. 2014: 419; 505; 482 e 11.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (t*_comp, t*_branco, t*_nulo, t2_aptos, voting_place): país sem exterior, t2_aptos ≥ 50, comparecimento ≥ 30, prédios com 3 ou mais seções; fatia de branco+nulo das outras seções do prédio, z binomial dividido pela raiz do phi robusto (MAD), contagem de z>4; na mudança, logit da própria fatia no 1º turno mais a mudança logit das outras seções do prédio. Conta reescrita; comparada com C5-03_resumo_por_eleicao.csv (colunas fora4_alto, fora4_baixo, phi_robusto)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A referência normal não vale para uma contagem pequena e assimétrica; o excedente é da referência",
+   "teste": "Nulo beta-binomial por seção com a fatia do prédio inteiro e a sobredispersão do próprio pleito (phi robusto e phi de Pearson), 5 réplicas, mesmo teste e mesma padronização.",
+   "resultado": "Lado alto simulado contra observado, nível do 2º turno — 2026: 555 a 608 contra 517; 2022: 388 a 404 contra 421; 2018: 203 a 206 contra 389; 2014: 297 a 320 contra 505. Lado baixo simulado: 0 a 0,2 (observado 0; 1; 9; 5). A assimetria alto/baixo e, em 2026 e 2022, a contagem inteira saem do nulo."
+  },
+  {
+   "hipotese": "No modelo da mudança, as marcadas são regressão à média de seções com poucos brancos e nulos no 1º turno",
+   "teste": "Nível do 1º turno das marcadas na mudança; dois nulos: (a) fatia do 1º turno da própria seção tomada como verdadeira, beta-binomial com o phi da mudança; (b) todas as seções com a fatia do prédio e turnos sorteados de forma independente (binomial).",
+   "resultado": "2026: 833 das 855 marcadas tinham z<0 no nível do 1º turno (mediana −1,74); mediana de 3 votos brancos+nulos no 1º turno contra 11 no conjunto; 458 com 3 ou menos (4,0% no conjunto). Nulo (a): 536 no lado alto; nulo (b): 1.166; observado 855. 2022: 943 de 956 com z<0; (a) 425; (b) 1.059; observado 956. O observado fica entre os dois nulos. Do excedente de 7.451 votos da mudança, 4.303 são excedente contra a fatia das vizinhas no próprio 2º turno."
+  },
+  {
+   "hipotese": "Seção agregada em 2026",
+   "teste": "Cruzamento com C4-02_2026-t2_secoes_agregadas_cs_json.csv (secao_principal).",
+   "resultado": "28 das 517 (5,4%) são seção principal de agregação, contra 1,8% das seções no modelo."
+  },
+  {
+   "hipotese": "Seções com todos os votos anulados (branco+nulo igual ao comparecimento) em 2026",
+   "teste": "Maiores excedentes de 2026-t2.",
+   "resultado": "Nenhuma: o maior excedente é de 36 brancos+nulos em 329 comparecimentos (SP, município 61654, zona 14, seção 263; fatia do prédio 2,5%)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Excedente só em relação a uma referência inadequada (contagem pequena, assimétrica e sobredispersa)",
+   "previsao": "Um nulo discreto com a sobredispersão medida reproduz a contagem do lado alto e o zero do lado baixo.",
+   "o_que_os_dados_mostram": "2026-t2: 555 a 608 simuladas contra 517 observadas; lado baixo 0 contra 0. 2022-t2: 388 a 404 contra 421.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Seções com eleitorado mais idoso ou menos escolarizado têm mais nulos que as vizinhas",
+   "previsao": "As marcadas têm perfil de idade/escolaridade destoante do prédio e repetem a posição entre turnos e anos.",
+   "o_que_os_dados_mostram": "Persistência parcial: correlação do desvio seção − prédio de 0,375 entre os turnos de 2026 (0,424 em 2022; 0,390 em 2014) e 0,294 entre 2022-t2 e 2026-t2; das 517, 182 com z>2 no 1º turno (17,96 esperadas ao acaso), 19 com z>4, 438 com z>0; das 403 com par em 2022-t2, 93 com z>2 (13,6 esperadas). No perfil de 2022 (11 UFs): 49 das 199 marcadas de 2022-t2 com algum desvio de perfil acima do P95 (24,6% contra 16,7%), medianas de +4,1 p.p. em baixa escolaridade e +3,4 p.p. em 60 anos ou mais; em 2026-t2, 51 de 224 (22,8% contra 16,6%). Efeito na direção prevista, pequeno.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Relação com o resultado dos candidatos",
+   "previsao": "Seções marcadas com margem A−B destoante do prédio.",
+   "o_que_os_dados_mostram": "Das 517 de 2026-t2, 347 são testáveis no modelo da margem e nenhuma tem |z|≥4; diferença média de margem contra o prédio de +1,9 p.p.; saldo A−B contra o prédio de +1.190 votos líquidos e 5.189 em valor absoluto.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "2026 destoa dos pleitos de controle",
+   "previsao": "Contagem ou excedente de 2026 fora da faixa de 2014, 2018 e 2022.",
+   "o_que_os_dados_mostram": "Nível do 2º turno: 505; 389; 421; 517, com razão observado/nulo beta-binomial de 1,6 a 1,7; 1,9; 1,0 a 1,1; 0,85 a 0,93. Excedente positivo: 8.864; 8.889; 5.892; 5.412 votos. 2026 tem a menor razão e o menor excedente.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra e mesma fonte. Nível 2º turno, lado alto, 2014; 2018; 2022; 2026: 505; 389; 421; 517 (nulo beta-binomial: 297–320; 203–206; 388–404; 555–608). Nível 1º turno: 419; 469; 533; 478. Mudança, lado alto/baixo: 482/11; 748/50; 956/54; 855/17 (nulo com a fatia do 1º turno: 324; 265; 425; 536). Persistência das marcadas do 2º turno no 1º (z>2): 227 de 505 (2014); 191 de 421 (2022); 182 de 517 (2026).",
+ "materialidade": "As 517 seções de 2026-t2 têm 124.261 comparecimentos e 7.941 brancos e nulos (2.499 brancos, 5.442 nulos); o excedente sobre a fatia das vizinhas é de 5.412 votos (cerca de 1.584 em brancos e 3.746 em nulos), 0,12% da margem do pleito (4.430.099), e são votos brancos e nulos, não votos em candidato. Na mudança 1º→2º, 855 seções e 7.451 votos de excedente (0,17%). O saldo A−B dessas 517 seções em relação ao prédio é de +1.190 votos líquidos (5.189 absolutos).",
+ "o_que_falta": "Perfil do eleitorado por seção de 2026 (idade e escolaridade) e, para as seções com maior excedente, o log da urna (tempo de voto, teclas de correção) — só para descrever o componente persistente, que é pequeno.",
+ "nao_conferido": "Não refiz os zeros de branco+nulo nem as tabelas por UF. O nulo beta-binomial usa uma sobredispersão única por pleito (a mesma hipótese do script); não testei sobredispersão por UF. O excedente que sobra em 2018 e 2014 no nível (razão 1,6 a 1,9) não foi investigado. O perfil usado é o de 2022 em 11 UFs. Não abri log nem BU de nenhuma seção.",
+ "altera_publicado": false,
+ "errata": "A coluna fora4_ref_normal de C5-03_resumo_por_eleicao.csv (28,55 em 2026) não é referência adequada para esta contagem: com um nulo beta-binomial de mesma sobredispersão o esperado no lado alto do nível do 2º turno é de 555 a 608 seções em 2026 e de 388 a 404 em 2022. O texto do achado ('em número maior que a referência normal') deve ser lido como diferença de referência, não como excedente de seções.",
+ "titulo_corrigido": "Seções com branco+nulo acima das vizinhas do prédio: contagem acima da referência normal nos quatro pleitos e dentro do esperado com referência de mesma sobredispersão",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

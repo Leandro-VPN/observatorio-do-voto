@@ -1,0 +1,56 @@
+{
+ "id_sugerido": "C2-09-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refiz a contagem em logs_2026-t2.parquet: 156.721 votos em logd.dat aninhados (depth > 0, papel 'secao'), em 1.428 seções; bate com o registro. A passagem de 153.055/1.411 para 156.721/1.428 não vem de regra de deduplicação nem de logs novos: é cobertura. A conta de 05/11 era 'leitor aninhado menos leitor externo' e deixava de fora as 1.281 seções do exterior (sem cache) e 14 seções sem leitura externa. Na base atual, as seções com votos no log externo e no aninhado somam 153.438 votos em 1.414 seções, que são os 153.055/1.411 antigos mais 3 seções do exterior (383 votos); as outras 14 são seções em que o log externo tem zero voto no dia e todos os votos estão no aninhado (3.283 votos). A diferença por UF confere com essas 14 (SP +672, BA +242, MG +210, RJ +248, PR 0). A base ainda subconta três seções: ES 57932/9/85 (304 em vez de 308) e RJ 58696/27/139 e SP 64777/393/312, marcadas 'sem pacote de log no HD' embora o pacote exista e o log aninhado some o BU (249 e 262); corrigido, são 157.236 votos em 1.430 seções. O BU das 1.428 seções está no manifesto assinado, com hash e assinatura ok; o voto é coberto pela assinatura do BU mesmo quando o log aninhado não tem hash próprio.",
+ "reproducao": {
+  "numero_principal": "156.721 votos em logs aninhados, em 1.428 seções (rodada anterior: 153.055 em 1.411)",
+  "refeito": "156.721 votos em 1.428 seções pela base; 157.236 em 1.430 com as três seções subcontadas (ES +4, RJ +249, SP +262)",
+  "bateu": true,
+  "como": "DuckDB sobre research/varredura_forense/logs/logs_2026-t2.parquet: sum(votos_dia) e seções distintas com depth > 0 e papel = 'secao'; decomposição por votos no log externo (depth = 0) igual a zero ou não, e por UF. Regra antiga refeita com research/segundo_turno_2026/ultimo_voto_cache (votos_log, regerado em 11/11) menos os votos do log externo da base: 156.342 em 1.425 seções fora do exterior. Três pacotes abertos (ES, RJ, SP). Cobertura: tabelas de integridade research/integridade/resultado/segundo_turno_2026_<UF>.parquet e resultado_t2_demais_ufs/segundo_turno_2026_<UF>.parquet (bu_no_manifesto, bu_hash_ok, bu_assinatura_ok, manifest_ok, cadeia_ok)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "a diferença entre as rodadas viria da regra de deduplicação",
+   "teste": "regra antiga (cache do leitor do projeto menos log externo) contra a regra da base, seção a seção",
+   "resultado": "as duas dão o mesmo em todas as seções menos uma (ES 57932/9/85: 308 no cache, 304 na base); não é a regra"
+  },
+  {
+   "hipotese": "a diferença viria de logs novos no re-download",
+   "teste": "decomposição dos 156.721 por presença de votos no log externo e por UF",
+   "resultado": "153.438/1.414 (= 153.055/1.411 + exterior 383/3) + 3.283/14 de seções com log externo sem votos; coincide com '14 sem leitura externa' e '1.281 sem cache' do resumo de 05/11. Não é preciso supor arquivo novo; os pacotes antigos não existem mais para comparar"
+  },
+  {
+   "hipotese": "a base conta todos os votos aninhados",
+   "teste": "seções com status diferente de IGUAL em secoes_2026-t2.parquet e abertura dos pacotes",
+   "resultado": "não: RJ 58696/27/139 e SP 64777/393/312 têm pacote no disco (log externo de urna de contingência que só declara seção 0000 e gerou o resultado; aninhado com 249 e 262 votos = BU) e estão fora da base; ES 57932/9/85 está com o aninhado errado (304)"
+  },
+  {
+   "hipotese": "algum logd.dat aninhado teria hash próprio no manifesto",
+   "teste": "recontagem de C2-09_amostra_pacotes_x_manifesto.csv e busca dos hashes dos aninhados dos 8 pacotes do dossiê C2-01 nas 176 entradas de C2-01_manifestos.csv",
+   "resultado": "amostra: 1.062 pacotes, 2.025 logd.dat aninhados, 0 com hash no manifesto, 1.062 pacotes externos ok; nos 8 pacotes abertos, nenhum dos 14 hashes de aninhados ou de seus .jez aparece no manifesto"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "formato do pacote: a urna final embala o log da urna anterior e só o pacote externo entra no manifesto",
+   "previsao": "nenhum aninhado com hash próprio; pacote externo sempre com hash igual ao do manifesto; o log da urna final registra o arquivamento",
+   "o_que_os_dados_mostram": "0 de 2.025 aninhados no manifesto, 1.062 de 1.062 externos ok; nos logs abertos a urna final registra 'Arquivo <série><data><hora>-NN.jez referente ao log da ME'",
+   "sustenta": true
+  },
+  {
+   "hipotese": "os votos dos logs aninhados ficam sem cobertura de assinatura",
+   "previsao": "BU dessas seções fora do manifesto ou com hash divergente, ou BU diferente da soma dos logs",
+   "o_que_os_dados_mostram": "1.428 de 1.428 com BU no manifesto, hash e assinatura ok, manifesto e cadeia ok; em 1.426 a soma dos logs é igual ao BU (as 2 restantes são ES 57932/9/85, erro de papel na base, e RS 89060/17/191, log 90 × BU 92)",
+   "sustenta": false
+  }
+ ],
+ "controles": "Todas as 499.178 urnas de 2026-t2 têm manifesto, cadeia, BU e log com hash ok nas tabelas de integridade. As 1.428 seções têm todas urna de contingência; pelo BU, 1.425 são 'reservaSecao', 2 'reservaEncerrandoSecao' e 1 'secao' com arquivo gerado pelo recuperador de dados. Controle de 2022-t2 (60 pacotes, 79 aninhados) lido do CSV; os manifestos de 2022 não estão no disco.",
+ "materialidade": "156.721 votos (157.236 corrigido), 0,12% dos 128.235.243 comparecimentos do 2º turno e 3,5% da margem nacional (4.430.099). Todos estão em BUs cobertos por assinatura; o limite é só da prova pelo log. Maiores UFs: SP 26.279, BA 18.490, MG 13.044, RJ 12.082, PR 10.857.",
+ "o_que_falta": "Especificação oficial do empacotamento de logs em contingência (TSE). Manifestos de 2022 das 11 UFs para o controle.",
+ "nao_conferido": "Não recalculei hash nem assinatura dos 1.428 BUs: li as tabelas de integridade do projeto; conferi por conta própria só 8 BUs e 8 pacotes do dossiê C2-01 (SHA-512, prefixo de 16 hex). A amostra de 1.062 pacotes × manifesto foi recontada a partir do CSV, não relida. O cache antigo do leitor externo se perdeu, então as 14 seções foram identificadas pela base atual (log externo com zero voto), não pela lista de 05/11.",
+ "altera_publicado": true,
+ "errata": "(1) A diferença entre 153.055/1.411 e 156.721/1.428 não é 'regra de deduplicação ligeiramente diferente': é cobertura (3 seções do exterior, 383 votos, e 14 seções cujo log externo não tem votos, 3.283 votos, fora da conta de 05/11). (2) O número corrigido é 157.236 votos em 1.430 seções: a base de logs conta 304 em vez de 308 em ES 57932/9/85 e não inclui RJ 58696/27/139 (249) e SP 64777/393/312 (262). (3) Essas duas seções constam na base e na checagem C3-04 como 'sem pacote de log no HD'; o pacote existe e o log aninhado soma o BU.",
+ "titulo_corrigido": "157.236 votos de 2026 T2 (1.430 seções) existem só em logs aninhados, que não têm hash próprio em nenhum manifesto: estão cobertos apenas pela assinatura da urna final sobre o pacote inteiro",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento; número conferido na base de logs refeita em 30/11"
+}

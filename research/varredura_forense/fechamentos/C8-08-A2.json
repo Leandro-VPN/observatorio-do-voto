@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C8-08-A2",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "O número foi refeito e bate: nos prédios de prioridade alta a fração de eleitores com 60 anos ou mais (perfil de 2022) é 2,806 p.p. menor que nos demais prédios do mesmo município (17,05% contra 22,21%; t −9,68 na estatística do script). O t está superestimado: com efeito fixo e erro-padrão por cluster de município a diferença é −3,12 p.p. com EP 1,26 (t −2,5), porque poucos municípios concentram os prédios marcados (Rio de Janeiro tem 42). O sinal é o contrário do que a hipótese 'eleitorado idoso → habilitação manual' prevê: os prédios marcados são mais JOVENS. A premissa da tarefa (prédios selecionados por habilitação manual alta) não confere com os dados: a prioridade é uma pontuação (scripts/make_varredura_locais.py, linhas 345-364) e, nos 451 locais, 2.943 das 2.964 seções com comportamento em 2026-t1 foram marcadas por votação/encerramento tardio e só 129 por habilitação manual (2022-t1: 2.520 e 478). A habilitação manual desses prédios é ligeiramente MENOR que a dos demais do município (−0,41 p.p. em 2026-t2, t −3,8; −0,37 em 2026-t1; −0,29 e −0,15 em 2022), e a fração de urnas da geração antiga é igual (+0,6 p.p., t 0,8). O que os distingue é a fila do 1º turno: encerramento 93,5 min depois das 17h contra 19,7 (dentro do município +48,5 min, t 30), 16,0% dos votos depois das 17h contra 3,3%, 78% das seções com marca de tardio contra 11%, 371 eleitores aptos por seção contra 290 (t 22) e 8,8 seções por prédio contra 5,2. A idade é um atributo de 2022, anterior ao pleito, e descreve quem a seleção pegou: seções grandes e com fila têm eleitorado mais jovem também fora dos prédios marcados (−2,9 p.p. de 60+ a cada 100 aptos a mais por seção, t −20,6; −1,3 p.p. entre prédio sem e com todas as seções tardias, t −3,1) e há gradiente pelos níveis de prioridade (sem comportamento +0,06; baixa +0,11; média −1,75; alta −2,78). Condicionar à geração da urna não muda a diferença (−3,12 → −3,13; −3,9 nos prédios 100% antigos e −2,7 nos 100% novos). Contra os prédios de prioridade média a diferença é −0,81 p.p. (EP 0,61). Resultado: a variação da fatia do 13 entre os turnos (sobre válidos) não difere: +0,025 p.p. (EP 0,063; t 0,40) na estatística do script; +0,028 (EP 0,093) com efeito fixo e cluster de município; +0,099 (EP 0,099) ponderado por votos válidos; em A/(A+B) +0,093 (EP 0,085). Dentro de cada geração de urna: +0,09 (EP 0,19) nos prédios 100% antigos e −0,01 (EP 0,09) nos 100% novos. Contra os prédios de prioridade média (mesmo critério, menos pontos): −0,01 (EP 0,08). Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "diferença dentro do município −2,806 p.p. em age60_pct (EP 0,290; t −9,68); médias 17,046 e 22,211; 441 prédios contra 67.956 (C8-08_predios_alta_vs_mesmo_municipio_2026t2.csv)",
+  "refeito": "−2,80585 p.p.; EP 0,28990; t −9,6786; médias 17,0462 e 22,2109; 441 e 67.956 prédios (perfil agregado pelo local do perfil de 2022, como no script). Com o perfil ligado por seção e agregado no prédio de 2026: −2,796 (t −9,63; 449 e 69.924 prédios). Com efeito fixo e cluster de município: −3,123 (EP 1,260; t −2,48).",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) + pandas/numpy, sem importar o script C8. Prédio = uf|municipality|zone|voting_place de research/padroes_2t/base_2026.parquet (11 UFs, 384.985 seções, 73.327 prédios, 0 chaves duplicadas); delta_comp_pp = 100·(t2_comp/t2_aptos − t1_comp/t1_aptos) somando as seções do prédio; idade = age60/voters de research/perfil/2022/<UF>.parquet; marcação = prioridade_observacao == 'alta' em relatorios/fiscalizacao/varredura/locais_risco.csv (451 locais, todos vinculados). Mesma estatística do script (diferença das médias do desvio em relação à média municipal, erro-padrão de Welch) e, por conta própria, regressão com efeito fixo de município e erro-padrão por cluster de município. Placebo: as mesmas seções em research/padroes_2t/base_2022.parquet (93,0% das seções com par; 96,5% delas no mesmo local) agregadas no prédio de 2026. Geração da urna: cert_emissor de relatorios/integridade/integridade_todas_urnas.parquet (2026-t1, 2026-t2, 2022-t2), chave pelos 13 dígitos finais de urna. Fila/encerramento: late_share, close_min, f_late, f_last19, f_close, f_manual, f_manual_late de relatorios/fiscalizacao/secoes_indicadores_P2026/P2022/P2022b.parquet."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o perfil de 2022 foi ligado ao prédio errado (local renumerado entre 2022 e 2026)",
+   "teste": "perfil ligado por seção (município, zona, seção) e somado no prédio de 2026, em vez de ligado pelo número do local",
+   "resultado": "−2,796 p.p. (t −9,63) contra −2,806: mesma diferença; cobertura do perfil 95,0% das seções"
+  },
+  {
+   "hipotese": "erro-padrão do script ignora a concentração dos prédios marcados em poucos municípios",
+   "teste": "erro-padrão por cluster de município",
+   "resultado": "EP 1,26 em vez de 0,29; t −2,5 em vez de −9,7. A diferença existe, mas com precisão bem menor do que o registro indica"
+  },
+  {
+   "hipotese": "a diferença de idade é efeito da geração da urna nos prédios",
+   "teste": "geração de 2026-t1 e de 2022-t2 como controle; comparação dentro de prédios de uma geração só",
+   "resultado": "−3,13 (com geração de 2026) e −3,14 (com a de 2022); −3,91 (EP 2,27) nos 100% antigos e −2,67 (EP 0,73) nos 100% novos"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "seleção por fila/encerramento tardio pega seções grandes, de eleitorado mais jovem",
+   "previsao": "fora dos prédios marcados, 60+ cai com o tamanho da seção e com a fila; gradiente pelos níveis de prioridade; diferença pequena contra a prioridade média",
+   "o_que_os_dados_mostram": "não marcados: −0,029 p.p. por apto a mais por seção (t −20,6); −7,3 por unidade de late_share de 2026 (t −4,0) e −6,4 pela de 2022 (t −5,1); gradiente +0,06/+0,11/−1,75/−2,78; alta − média −0,81 (EP 0,61). Controlando fila e tamanho, a diferença cai de −3,12 para −2,42 (EP 1,09) e para −2,26 com escolaridade e a fila de 2022: a parte linear dos critérios explica cerca de um quarto",
+   "sustenta": true
+  },
+  {
+   "hipotese": "eleitorado idoso leva a habilitação manual alta, que levou à seleção",
+   "previsao": "prédios marcados com mais 60+ e mais manual",
+   "o_que_os_dados_mostram": "menos 60+ (−2,8 p.p.) e menos manual (−0,41 p.p.)",
+   "sustenta": false
+  },
+  {
+   "hipotese": "urna antiga alocada a esses prédios",
+   "previsao": "fração de urna antiga maior nos prédios marcados, dentro do município",
+   "o_que_os_dados_mostram": "+0,006 (t 0,8) em 2026-t1; −0,001 em 2022-t2",
+   "sustenta": false
+  }
+ ],
+ "controles": "Baixa escolaridade (perfil 2022) nos mesmos prédios: +2,11 p.p. (t 4,0), bate com o CSV (+2,14 com a agregação do script). Voto: a fatia do 13 nesses prédios é +2,5 p.p. acima da dos demais do município em todos os quatro turnos (2022-t1 +2,49; 2022-t2 +2,25; 2026-t1 +2,55; 2026-t2 +2,58): diferença de nível estável, de composição.",
+ "materialidade": "Atributo do eleitorado de 2022; não é contagem de votos. Os 451 prédios somam 3.964 seções, 1.507.933 aptos, 1.243.939 comparecimentos e 1.206.481 votos válidos no 2º turno de 2026 (13: 821.278; 22: 385.203). Comparecimento: +1,33 p.p. sobre os aptos equivale a cerca de 20.100 comparecimentos a mais entre os turnos do que nos demais prédios do mesmo município (0,45% da margem de 4.430.099), localizados no 1º turno mais baixo e não num 2º turno mais alto. Resultado: a diferença na variação da fatia do 13 é de +0,03 a +0,10 p.p. com erro-padrão de 0,06 a 0,10; o limite superior de 95% do ponderado (0,29 p.p.) sobre 1.206.481 válidos dá no máximo cerca de 3.500 votos (7.100 de saldo), 0,16% da margem; a estimativa pontual é de 300 a 1.200 votos e não se distingue de zero.",
+ "o_que_falta": "Perfil do eleitorado de 2026 por seção.",
+ "nao_conferido": "Não refiz o res_pp_M1_medio do CSV. O perfil de idade é o de 2022 (não há o de 2026 por seção). A geração da urna vem do emissor do certificado (AC URNA = modelos anteriores à UE2020), não de cadastro oficial; 2026-t2 cobre 95,3% das seções das 11 UFs na base de integridade (a de 2026-t1 cobre 100% e coincide com a de 2026-t2 em 99,94%). Não separei se a fila do 1º turno reduz o comparecimento ou se as duas coisas vêm do mesmo eleitorado (o desenho só mostra que andam juntas em 2022 e em 2026). Não abri logs nem BUs brutos; não reli zips nem recibos de hash. A base por seção dá margem nacional de 4.430.087 no 2º turno de 2026, 12 votos abaixo dos 4.430.099 informados; não investiguei a diferença. Não procurei o número em relatório divulgado além de uma busca por texto em site/ e docs/.",
+ "altera_publicado": false,
+ "errata": "No registro, o t −9,7 deve vir acompanhado do erro-padrão por cluster de município (t −2,5). A hipótese 'composição (idade) explica manual' fica com o sinal invertido para estes prédios: eles têm menos eleitores de 60+ e não têm manual mais alto."
+}

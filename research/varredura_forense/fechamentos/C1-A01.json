@@ -1,0 +1,60 @@
+{
+ "id_sugerido": "C1-A01",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refiz, por pleito, a contagem das seções sem BU de urna a partir do BWEB bruto e da base de BUs binários decodificados, sem usar o script. O marcador 'junta apuradora preenchida + data de abertura vazia' identifica as seções apuradas pelo sistema de apuração (SA) em todos os pleitos em que há BWEB no HD: 116 seções em 2022-t1 (12 UFs), 43 em 2022-t2 (8 UFs), 1 em 2024-t2 (PA) e 2 em 2026-t1 (MG), sempre o mesmo número, UF por UF, dos stems sem BU do inventário dos zips (urnas − bu_arquivos), e nenhuma seção com BU de urna tem o marcador (0 em 471.908, 471.984, 376.598, 77.185 e 384.985). Nas 11 UFs com CEFT, a origem 'Sistema de apuração' coincide exatamente com o marcador (10, 8, 0, 1 e 2 seções; 21 no total). Sobram sem BU e sem o marcador apenas as seções ANULADA do exterior (4 em 2022-t1 e 1 em 2022-t2: abertura vazia, junta −1, sem stem no zip), que não são SA. Três conjuntos não puderam ser testados pelo marcador por falta de BWEB no HD: 1 stem de AM em 2024-t1 e 29 stems do exterior em 2026-t1 (só a contagem fecha: 4 membros fora do padrão por stem) e 29 stems do exterior em 2026-t2, estes confirmados por outro caminho (nomes busa/imgbusa/logsa/sa.vsc na lista de membros do zip e 29 seções com recebimento e sem BU na lista oficial cs.json, as mesmas 29). Os comparecimentos do achado batem: 23.457 em 2022-t1 (23.452 em SA + 5 em anuladas; exterior 20.215) e 4.240 em 2022-t2 (exterior 2.007); 1.977 + 1.570 + 142 + 559 nas 21 seções das 11 UFs. As seções estão totalizadas no BWEB; o que falta é o arquivo de urna, porque o resultado foi publicado como BU do SA. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "stems sem BU padrão no inventário nacional: 116 (2022-t1), 43 (2022-t2), 1 (2024-t1), 1 (2024-t2), 31 (2026-t1), 29 (2026-t2); comparecimento das seções do BWEB sem BU: 23.457 (2022-t1) e 4.240 (2022-t2); 21 seções SA nas 11 UFs com 1.977 + 1.570 + 142 + 559 comparecimentos",
+  "refeito": "Inventário (urnas − bu_arquivos): 116, 43, 1, 1, 31, 29. Seções do BWEB com junta preenchida e abertura vazia, todas sem BU binário: 2022-t1 116 (AM 4, BA 1, CE 2, MG 2, MS 1, MT 1, PE 1, PR 1, RN 1, RS 1, SP 2, ZZ 99; 23.452 comparecimentos), 2022-t2 43 (BA 1, DF 1, GO 1, PA 4, PE 1, RS 1, SC 1, ZZ 33; 4.240), 2024-t1 0 em 11 UFs (o stem sem BU é de AM, sem BWEB no HD), 2024-t2 1 (PA; 142), 2026-t1 2 (MG; 559). Seções do BWEB sem BU e sem o marcador: 4 ANULADA em 2022-t1 (5 comparecimentos) e 1 ANULADA em 2022-t2 (0), todas do exterior. 2026-t2: 29 stems do exterior com busa/imgbusa/logsa/sa.vsc = 29 seções da lista oficial com recebimento e sem BU.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2). Uma linha por seção (UF do nome do arquivo; CD_MUNICIPIO, NR_ZONA, NR_SECAO inteiros; max/min de NR_JUNTA_APURADORA, DT_ABERTURA, DS_TIPO_URNA; max de QT_APTOS e QT_COMPARECIMENTO; soma de QT_VOTOS por NR_VOTAVEL) de research/bu/2022-t1/*_PRESIDENTE.parquet, research/bu/2022-t2/*_PRESIDENTE.parquet (28 UFs cada), research/bu/2024-t1/*_PREFEITO.parquet (11 UFs), research/bu/2024-t2/*_PREFEITO.parquet (10 UFs), research/bu/2026-t1/*_GOVERNADOR.parquet (11 UFs) e research/estados/MG/2026-t1/bu.parquet (presidente); junção à esquerda com research/varredura_forense/bu/secoes_<pleito>.parquet (uf, municipality, zone, section). Inventário: relatorios/disco/inventario_zips_pais.csv (urnas, bu_arquivos, outros_arquivos). CEFT: research/ceft/<pleito>/<UF>.parquet (DS_ORIGEM_VOTO). 2026-t2: relatorios/verificacoes/varredura_forense/C1/C1-10_2026t2_outros_nomes.csv (nomes dos membros fora do padrão) e research/segundo_turno_2026/config/*-cs.json (campos ns, nsp, da, ha)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de chave ou de junção entre BWEB e BU binário",
+   "teste": "Chave lida do conteúdo do BU (municipality, zone, section) contra chave inteira do BWEB; contagem de BUs sem seção no BWEB e de chaves repetidas; consistência do marcador dentro da seção (max = min de junta, abertura e tipo de urna em todas as linhas).",
+   "resultado": "0 chave repetida nas duas bases; 0 seção com valores diferentes do marcador entre linhas; em 2022-t1 e 2022-t2 (28 UFs) são 120 e 44 seções do BWEB sem BU e as contagens fecham (472.028 = 471.908 + 120; 472.028 = 471.984 + 44)."
+  },
+  {
+   "hipotese": "O marcador pega seções que não são SA (falso positivo) ou perde seções SA (falso negativo)",
+   "teste": "Comparação com fonte independente: DS_ORIGEM_VOTO da CEFT nas 11 UFs, pleito a pleito, cruzada seção a seção com o marcador.",
+   "resultado": "Coincidência exata: 'Sistema de apuração' em 10 (2022-t1), 8 (2022-t2), 0 (2024-t1), 1 (2024-t2) e 2 (2026-t1) seções, todas com o marcador; nenhuma seção com origem 'Urna Eletrônica' ou 'BU gerado por RED' tem o marcador (366.617 + 109; 366.668 + 60; 376.565 + 32; 77.180 + 5; 384.952 + 33)."
+  },
+  {
+   "hipotese": "Seção anulada ou agregada contada como SA",
+   "teste": "DS_TIPO_URNA e marcador das seções sem BU; seções com abertura vazia e junta −1.",
+   "resultado": "As 5 seções ANULADA do exterior (Boston 38, Caracas 78 e 79, Ciudad Guayana 91 em 2022-t1; Ciudad Guayana 91 em 2022-t2) têm abertura vazia e junta −1: ficam fora do marcador e fora da contagem de stems (o zip do exterior tem 1.014 e 1.017 stems para 1.018 seções). Há ainda 1 seção ANULADA em 2024-t1 (MA, Barra do Corda 7315/23/354, 315 comparecimentos) com abertura vazia, junta −1 e com BU binário no zip: não é SA e não entra neste achado."
+  },
+  {
+   "hipotese": "Contagem do inventário inflada por arquivos que não são de SA",
+   "teste": "outros_arquivos = 1 (leiame) + 4 × stems sem BU, por UF e pleito.",
+   "resultado": "Fecha em todas as UFs com stem sem BU de 2022-t1, 2022-t2, 2024-t1, 2024-t2 e 2026-t1 (por exemplo ZZ 397 = 1 + 4 × 99; 133 = 1 + 4 × 33; 117 = 1 + 4 × 29). Em 2026-t2 o total de outros (221) tem 77 membros a mais, que na lista de nomes são arquivos '.id' em outras UFs, sem relação com SA; no exterior fecha (117)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Seção apurada pelo sistema de apuração (SA): resultado totalizado e publicado como BU do SA, sem BU de urna",
+   "previsao": "(a) junta apuradora preenchida e abertura vazia nessas seções e em nenhuma seção com BU de urna, em todos os pleitos; (b) número de seções com o marcador = stems sem BU do inventário, UF por UF; (c) CEFT com origem 'Sistema de apuração' nelas e só nelas; (d) 4 membros fora do padrão por stem; (e) nomes busa/imgbusa/logsa no zip onde há lista de nomes.",
+   "o_que_os_dados_mostram": "(a) e (b) confirmados onde há BWEB: 116, 43, 1 (PA 2024-t2) e 2 (MG 2026-t1), iguais ao inventário em cada UF; 0 seção com BU e com o marcador. (c) confirmado nas 11 UFs (21 seções). (d) confirmado em todos os pleitos e UFs. (e) confirmado em MG 2026-t1 (índice do zip: os 2 stems têm busa.dat, imgbusa.dat, logsa.jez, rdv.dat, sa.vsc e não têm bu.dat) e no exterior de 2026-t2 (29 stems com os 4 membros de SA, as mesmas 29 seções da lista oficial com recebimento e sem BU).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Arquivo de BU existente e não coletado",
+   "previsao": "bu_arquivos do inventário maior que os BUs decodificados; CEFT 'Urna Eletrônica'.",
+   "o_que_os_dados_mostram": "bu_arquivos = BUs decodificados em todos os pleitos (471.908; 471.984; 478.025; 97.391; 499.176; 499.178) e a CEFT não marca urna eletrônica nessas seções.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) O exterior concentra o uso do SA",
+   "previsao": "Maior parte das seções com o marcador no exterior.",
+   "o_que_os_dados_mostram": "Descritivamente sim: 99 de 116 em 2022-t1, 33 de 43 em 2022-t2 e 29 de 31 stems em 2026-t1; em 2022-t1 as 99 seções do exterior, em 58 localidades, usam só 8 números de urna efetivada. O motivo do uso do SA em cada seção não está nos dados.",
+   "sustenta": true
+  }
+ ],
+ "controles": "Mesma regra em todos os pleitos com BWEB no HD: 2022-t1 116/116, 2022-t2 43/43, 2024-t1 0 em 11 UFs (376.598 seções), 2024-t2 1/1, 2026-t1 2/2 (384.987 seções de governador em 11 UFs; 52.062 de presidente em MG). bins de 2022-t2 (research/janelas_horario/bins_2022.parquet): 4 seções sem BU binário e com log (RS 89192/54/13, SC 83011/46/22, BA 37877/105/83, DF 97012/9/11), as 4 com o marcador. Lista oficial de 2026-t2: 517.179 seções = 499.178 com BU + 17.931 agregadas + 70 do exterior sem BU (29 com recebimento, que são as de SA, e 41 sem recebimento e sem nenhum arquivo no zip).",
+ "materialidade": "Comparecimento das seções SA, já totalizado no BWEB: 2022-t1 23.452 (13: 9.559; 22: 10.512; mais 5 comparecimentos em 4 seções anuladas), contra margem 13−22 de +6.187.159; 2022-t2 4.240 (13: 1.995; 22: 2.082), contra +2.139.645; 2024-t2 142 (1 seção de PA); 2026-t1 559 em MG (presidente 13: 233; 22: 242), contra −2.238.452 no país sem exterior (mun_todos). Exterior de 2026 (29 stems em cada turno): comparecimento não disponível no HD.",
+ "o_que_falta": "Conteúdo dos arquivos busa/imgbusa/logsa e atas das juntas apuradoras (motivo do uso do SA); BWEB de AM 2024-t1 e do exterior de 2026 (1º e 2º turnos) para testar o marcador nos 59 stems restantes; nomes dos membros dos zips das UFs sem índice no HD.",
+ "nao_conferido": "Não li nenhum arquivo de SA (busa, imgbusa, logsa): a igualdade entre o BU do SA publicado e o BWEB não foi conferida. Marcador não testado em AM 2024-t1 (1 stem) nem no exterior de 2026-t1 (29) e 2026-t2 (29), por falta de BWEB; nesses casos só a contagem do inventário e, em 2026-t2, a lista de nomes e a lista oficial. Não sei se as 29 seções de SA do exterior são as mesmas nos dois turnos de 2026 (em 2026-t1 não há nomes nem lista oficial no HD). O comparecimento dessas seções do exterior de 2026 não foi obtido. Nas UFs fora das 11 (AM, MS, MT, RN, DF, GO e exterior) não há CEFT nem índice do zip: lá o SA é sustentado pelo marcador e pela contagem. A frase do achado 'todos os leitores ignoram os membros SA' não foi conferida leitor a leitor; conferi só que as seções não estão na base de BUs binários. O motivo do uso do SA não está nos dados.",
+ "altera_publicado": false,
+ "errata": ""
+}

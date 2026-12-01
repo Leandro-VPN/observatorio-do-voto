@@ -1,0 +1,70 @@
+{
+ "id_sugerido": "C4-11-fora-da-urna",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a lista a partir da CEFT bruta e do BWEB bruto: 1046 seções com origem do voto diferente de Urna Eletrônica na CEFT, 403 com junta apuradora preenchida no BWEB, 12 anuladas e 2 com arquivos de apuração separada em 2026-t1; a união por pleito, UF, município, zona e seção dá 1399, igual ao registro. O total, porém, soma três situações diferentes, e o rótulo fora da urna só descreve a menor parte: 976 das 1399 (70%) são BU gerado por RED, isto é, boletim produzido pelo recuperador de dados a partir da memória da própria urna; 410 são apuração pelo sistema de apuração da junta, das quais 327 no exterior; 13 são seções sem resultado de urna inserido na totalização (as 12 anuladas e a seção 83/15 de Santo Antônio do Sudoeste/PR em 2018-t2). Duas previsões cruzadas entre fontes oficiais se confirmam sem exceção: nas 11 UFs com CEFT, as 58 seções com junta preenchida no BWEB são exatamente as 58 com origem Sistema de apuração na CEFT; e em 2022 as seções do BWEB sem arquivo .bu no pacote de urna (120 no 1º turno, 44 no 2º) são exatamente as de junta mais as anuladas. A contagem por fonte do título está desatualizada num ponto (secao_sem_bu_no_zip aparece como 2; com os CSVs atuais são 166, todas já contidas nas outras fontes, sem mudar o total). O motivo de cada caso (defeito de urna ou de mídia, voto em cédula) não está nos dados, por isso o status fica PLAUSIVEL-EXPLICAVEL.",
+ "reproducao": {
+  "numero_principal": "1399 seções; por fonte: CEFT origem não urna 1046, junta apuradora no BWEB 403, apuração separada no pacote 2, sem BU no pacote 2, anulada 12",
+  "refeito": "União = 1399 (CEFT 1046; junta 403; anuladas 12; apuração separada 2). Por combinação: só CEFT 982; só junta 345; CEFT e junta 58; anulada 8; anulada e CEFT 4; CEFT com apuração separada 2. A fonte sem BU no pacote, refeita, tem 166 seções e não 2.",
+  "bateu": true,
+  "como": "CEFT: research/ceft/<pleito>/<UF>.parquet (2018-t1 a 2026-t1, 11 UFs, 2.673.623 linhas, nenhuma chave nula ou duplicada), linhas com DS_ORIGEM_VOTO diferente de Urna Eletrônica. Junta: research/bu/<pleito>/*_PRESIDENTE.parquet de 2018 e 2022 e *_PREFEITO.parquet de 2024, seções com NR_JUNTA_APURADORA diferente de #NULO# e de -1. Anuladas: DS_TIPO_URNA diferente de apurada nos mesmos arquivos e nos de 2014. Sem BU: comparação dos 13 dígitos finais do stem em research/bu_urna/2022-t1 e 2022-t2 com as seções do BWEB. Apuração separada: as 2 seções de MG de C4-02_2026-t1_stems_sem_bu_no_zip.csv (lidas do CSV, não refeitas). Comparecimento das seções da CEFT obtido do BWEB bruto do mesmo pleito e UF."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Texto da origem do voto muda entre pleitos e infla a contagem",
+   "teste": "Valores distintos de DS_ORIGEM_VOTO por pleito.",
+   "resultado": "O valor Urna Eletrônica é idêntico em todos os pleitos lidos. Só o rótulo do RED muda em 2020 e 2022 (ganha o sufixo RED - Recuperador de dados); isso não altera a contagem, mas quem agrupar por texto separa a mesma categoria em duas."
+  },
+  {
+   "hipotese": "O campo de junta apuradora do BWEB não indica apuração pela junta",
+   "teste": "Cruzamento, nas 11 UFs e nos pleitos com as duas fontes, entre junta preenchida e origem do voto na CEFT.",
+   "resultado": "Correspondência de um para um: 58 seções com junta preenchida, todas com origem Sistema de apuração; 58 seções com origem Sistema de apuração nos pleitos com BWEB lido, todas com junta preenchida; nenhuma seção de RED ou de Totalização tem junta."
+  },
+  {
+   "hipotese": "Seções sem arquivo .bu no pacote de urna sem explicação",
+   "teste": "Seções do BWEB de 2022 sem stem correspondente nos pacotes de urna.",
+   "resultado": "2022-t1: 120 = 116 com junta e 4 anuladas; 2022-t2: 44 = 43 com junta e 1 anulada; nenhuma fora dessas duas classes, nenhuma seção de junta com .bu e nenhum stem sem seção no BWEB."
+  },
+  {
+   "hipotese": "Contagem por fonte do título",
+   "teste": "Leitura atual de C4-03_2022-t1 e t2_secoes_sem_par.csv (regravados em 26/11, depois da rodada de C4-11 de 13/11).",
+   "resultado": "A fonte sem BU no pacote passa de 2 para 166 seções (164 de 2022 e 2 de 2026-t1). Todas já estavam na lista por junta, anulada ou CEFT; o total continua 1399."
+  },
+  {
+   "hipotese": "Cobertura desigual entre pleitos e UFs",
+   "teste": "Inventário das fontes.",
+   "resultado": "A CEFT só existe para 11 UFs e só é legível de 2018-t1 a 2026-t1 (65 arquivos de 2012 a 2016 sem cabeçalho); a junta cobre todas as UFs e o exterior em 2018 e 2022 e só 11 UFs em 2024; 2020 e 2026 só entram pela CEFT. O número 1399 é um piso com cobertura heterogênea e não serve para comparar pleitos."
+  },
+  {
+   "hipotese": "Materialidade do registro (69622)",
+   "teste": "Soma do comparecimento por classe.",
+   "resultado": "69622 é o comparecimento só das 403 seções de junta. As 976 seções de RED somam 262.902 comparecimentos e não estavam nessa conta, nem as 7 seções de sistema de apuração de 2020 e 2026-t1 (2052) nem as anuladas."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "RED: boletim gerado a partir dos dados gravados pela própria urna",
+   "previsao": "A seção tem arquivo .bu no pacote de urna, não é anulada e não tem junta.",
+   "o_que_os_dados_mostram": "Nenhuma das 169 seções de RED de 2022 nas 11 UFs está entre as seções sem .bu; nenhuma seção de RED tem junta nem está entre as anuladas. São votos eletrônicos da urna, não contagem fora dela. Em 47 dos 976 casos o RED foi feito em urna de contingência.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Sistema de apuração: resultado lançado pela junta (cédula ou boletim digitado)",
+   "previsao": "Junta preenchida no BWEB, sem arquivo .bu de urna, concentração no exterior.",
+   "o_que_os_dados_mostram": "Confirmado nas três partes: junta em 58 de 58; sem .bu em 159 de 159 seções de junta de 2022; 327 das 403 seções de junta são do exterior (128, 67, 99 e 33 por pleito). No Brasil são 18, 30, 17 e 10 seções nos quatro turnos presidenciais e 1 em 2024-t2. O motivo de cada uma não está nos dados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Totalização: seção sem resultado de urna (anulada ou não apurada)",
+   "previsao": "Sem urna efetivada na CEFT; no BWEB, tipo de urna anulada, ou seção ausente.",
+   "o_que_os_dados_mostram": "As 5 linhas de Totalização da CEFT têm urna efetivada #NULO#: 4 são anuladas no BWEB (Salvador 18/202 e 18/328, Jenipapo dos Vieiras 97/157, Ladainha 270/185) e a quinta é Santo Antônio do Sudoeste/PR 83/15 em 2018-t2, que não tem nenhuma linha no BWEB do turno (é a seção do achado C4-04-2018-t2-PR-78573).",
+   "sustenta": true
+  }
+ ],
+ "controles": "CEFT nas 11 UFs, por pleito (RED; sistema de apuração; total de seções): 2018-t1 419; 16; 352.922. 2018-t2 157; 23; 352.922. 2020-t1 150; 4; 316.697. 2020-t2 11; 1; 78.840. 2022-t1 109; 10; 366.736. 2022-t2 60; 8; 366.736. 2024-t1 32; 0; 376.597. 2024-t2 5; 1; 77.186. 2026-t1 33; 2; 384.987. A frequência cai de 2018 para 2026 nas duas classes. Não há CEFT de 2026-t2.",
+ "materialidade": "Resultado que não vem de boletim emitido por urna: 410 seções de sistema de apuração com 71.674 comparecimentos (403 de junta com 69.622, das quais 327 no exterior com 52.071 e 76 no Brasil com 17.551; mais 7 da CEFT de 2020 e 2026-t1 com 2.052) e 12 anuladas com 2.210 comparecimentos. Por turno presidencial, as seções de junta somam 28.471 (2018-t1), 13.317 (2018-t2), 23.452 (2022-t1) e 4.240 (2022-t2) comparecimentos, contra margens nacionais de 17.934.985, 10.756.941, 6.187.159 e 2.139.645 votos. As 976 seções de RED (262.902 comparecimentos nas 11 UFs, todos os pleitos) têm voto eletrônico da própria urna.",
+ "o_que_falta": "Atas das juntas apuradoras das seções de sistema de apuração no Brasil (motivo e forma da apuração); CEFT das 16 UFs restantes e de 2026-t2; layout da CEFT de 2012 a 2016.",
+ "nao_conferido": "O motivo de cada RED e de cada apuração pela junta; que o uso do sistema de apuração no exterior corresponda a voto em cédula (inferência); as 2 seções de MG de 2026-t1 com arquivos de apuração separada (lidas do CSV da checagem C4-02); os votos por candidato dessas seções contra o resultado oficial. Fora das 11 UFs, a classe RED não é observável.",
+ "altera_publicado": false,
+ "errata": ""
+}

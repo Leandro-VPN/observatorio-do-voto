@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C2-01-B",
+ "status_final": "ARTEFATO",
+ "status_anterior": "ARTEFATO",
+ "resumo": "Abri o pacote de BA 39870/133/184. São três logd.dat: o externo, da urna de contingência 02176991 (1.121 linhas, 43 votos em 25/10, das 15:50:05 às 16:52:57), e dois aninhados com a série 02172386 e seção 0184, um de 9.549 linhas (923.594 bytes, termina às 14:15:30) e outro de 9.695 linhas (941.344 bytes, termina às 15:19:36). Os hashes são diferentes, mas o menor é prefixo exato do maior: os 923.594 bytes iniciais são idênticos e as 146 linhas a mais são de 15:15 a 15:19, sem voto. Cada cópia tem 185 votos em 25/10 e 246 em 04/10. Somando tudo dá 413; contando o log da urna 02172386 uma vez, 43 + 185 = 228, igual ao BU. É a mesma urna exportada duas vezes, não um log de outra seção. Fato novo: o primeiro .jez aninhado leva no nome a série 02170046 e a hora 15:05:14, uma terceira urna cujo log não está no pacote, e o BU lista três cargas, a do meio sem log correspondente; como 185 + 43 = 228, essa urna não recebeu votos.",
+ "reproducao": {
+  "numero_principal": "+185 votos no log (413 contra 228 do BU)",
+  "refeito": "43 + 185 + 185 = 413 somando as duas cópias; 43 + 185 = 228 = BU contando a urna 02172386 uma vez",
+  "bateu": true,
+  "como": "Leitura direta de research/segundo_turno_2026/logs/<UF>/<stem>-log.jez (é onde os pacotes de 2026-t2 estão no disco; a coluna caminho de logs_2026-t2.parquet aponta para lá) (o03221ba3987001330184): linhas 'computado' por dia em cada logd.dat, série, primeira e última linha, SHA-256, e teste de prefixo byte a byte (o arquivo maior começa com o menor inteiro). BU: research/varredura_forense/bu/secoes_2026-t2.parquet (comparecimento_bu 228, trailer_cargas com 3 códigos)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "as duas cópias seriam logs de urnas ou de seções diferentes",
+   "teste": "série (3º campo) em todas as linhas, seções declaradas, primeira linha, código de carga e MV",
+   "resultado": "série 02172386 em 9.549 e 9.695 linhas, seção 0184, primeira linha 24/09/2026 11:51:43, carga 085.571.179.125.361.038.663.524, MV DD2BCD23 (a mesma do BU) nas duas"
+  },
+  {
+   "hipotese": "as cópias teriam conteúdo divergente (linhas alteradas)",
+   "teste": "comparação byte a byte",
+   "resultado": "prefixo comum de 923.594 bytes = o arquivo menor inteiro; SHA-256 9c823aa16129f21e… (menor) e 9f5e66e5206ff1c4… (maior) diferem só pelo trecho final acrescentado"
+  },
+  {
+   "hipotese": "o pacote não seria o do manifesto assinado",
+   "teste": "SHA-512 do pacote e do BU bruto contra C2-01_manifestos.csv",
+   "resultado": "pacote 0058d54238c06553… e BU 65fa96ffe977934e… iguais às entradas (prefixo de 16 hex); manifesto de 20261025T170336"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "segunda exportação do mesmo log da urna 02172386",
+   "previsao": "mesmo conteúdo, ou um arquivo contido no outro; mesmos votos por dia",
+   "o_que_os_dados_mostram": "o menor é prefixo exato do maior; 185 votos em 25/10 nos dois; o log da contingência registra às 15:44:06 'Arquivo 021769912510202615440502ME.jez referente ao log corrompido da ME', e o log maior termina com erro de sincronização MI→ME às 15:19:36",
+   "sustenta": true
+  },
+  {
+   "hipotese": "log de outra seção no pacote (hipótese do mapa)",
+   "previsao": "seção declarada diferente de 0184",
+   "o_que_os_dados_mostram": "os dois aninhados declaram só 0184",
+   "sustenta": false
+  },
+  {
+   "hipotese": "185 votos a mais na seção",
+   "previsao": "BU acima de 228 ou votos em horários diferentes nas duas cópias",
+   "o_que_os_dados_mostram": "BU 228; as duas cópias têm os mesmos 185 votos (08:01:19 a 13:38:11)",
+   "sustenta": false
+  }
+ ],
+ "controles": "Na base de logs da varredura há 27 logd.dat com papel 'copia' em 2026-t2 (logs_2026-t2.parquet); a seção está como IGUAL (228 × 228). No país, 20 seções com 2 ou mais cargas no BU têm alguma carga sem log no pacote; em 18, como aqui, os logs publicados somam o BU.",
+ "materialidade": "0 voto: é efeito de leitura. A seção tem 228 votos (v13 147 × v22 80); margem da BA no 2º turno: 3.876.497; margem nacional do 2º turno de 2026: 4.430.099 votos (64.255.787 × 59.825.688; soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_2026-t2_<UF>.csv, 499.178 seções).",
+ "o_que_falta": "Nada para o achado. O log da urna 02170046 (15:05 de 25/10), se existir, confirmaria que ela não recebeu votos.",
+ "nao_conferido": "O log da urna 02170046 não está em nenhum pacote publicado; que ela não recebeu votos é inferência aritmética (185 + 43 = 228 = BU). A série 02170046 vem só do nome do arquivo aninhado. Assinatura e cadeia lidas de tabelas de integridade research/integridade/resultado/segundo_turno_2026_<UF>.parquet e resultado_t2_demais_ufs/segundo_turno_2026_<UF>.parquet, não refeitas. RDV = BU lido de C2-01_dossie_secoes.csv, não refeito.",
+ "altera_publicado": false,
+ "errata": ""
+}

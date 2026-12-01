@@ -1,0 +1,62 @@
+{
+ "id_sugerido": "C5-10-B",
+ "status_final": "ARTEFATO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a taxa de seções com diferença de branco+nulo entre governador e presidente destoante do prédio em 2026-t1 e no controle 2022-t1, por caminho próprio (governador agregado em DuckDB a partir do BWEB; presidente a partir da base por seção), e bateu exatamente, no total e em cada uma das 11 UFs: 2026-t1 com 326.378 testadas e 4.744 com |z|≥4 (145,35 por 10 mil); 2022-t1 com 308.384 e 4.369 (141,67). A contagem não é um excedente: o z do script divide o desvio da seção pelo desvio-padrão de poucos pares do prédio (3 ou mais), sem erro amostral, e essa razão segue uma t de Student com poucos graus de liberdade, que passa de 4 com frequência (7,4% das vezes com 3 pares). Somando a probabilidade da t pelo número de pares de cada seção testada, o esperado sem sinal nenhum é de 4.585,4 seções em 2026 (140,49 por 10 mil) e 4.314,7 em 2022 (139,91); sorteando os brancos e nulos dos dois cargos com a fatia do prédio (binomial, independentes), a mesma estatística marca de 4.588 a 4.748 seções em 2026 e de 4.295 a 4.437 em 2022. O observado está dentro do nulo nos dois pleitos, e a taxa por faixa de número de pares acompanha a prevista (745,7 contra 741,8 por 10 mil com 3 pares; 59,3 contra 55,1 com 8 a 10). A taxa igual em 2014, 2018, 2022 e 2026 é propriedade do método. As seções listadas têm mediana de 4 pares (9 nas testadas). Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026-t1: 4.744 seções com |z|≥4 em 326.378 testadas (145,35 por 10 mil), 11 UFs. Controles 1ºs turnos 2014; 2018; 2022: 158,91; 156,59; 141,67 por 10 mil.",
+  "refeito": "2026-t1: 326.378 testadas, 4.744 com |z|≥4 (2.730 no lado alto e 2.014 no baixo), 145,35 por 10 mil; por UF igual ao CSV (BA 538; CE 377; MA 334; MG 648; PA 265; PE 298; PR 352; RJ 444; RS 377; SC 225; SP 886). 2022-t1: 308.384 testadas, 4.369 (2.496 e 1.873), 141,67 por 10 mil, por UF igual ao CSV.",
+  "bateu": true,
+  "como": "Governador: research/bu/<pleito>/<UF>_GOVERNADOR.parquet, SELECT DISTINCT de (CD_MUNICIPIO, NR_ZONA, NR_SECAO, CD_TIPO_VOTAVEL, NR_VOTAVEL, QT_VOTOS, QT_APTOS, QT_COMPARECIMENTO) e soma por seção (branco = tipo 2, nulo = tipo 3; soma dos votos = comparecimento em todas). Presidente: research/padroes_2t/base_<ano>.parquet (t1_aptos, t1_comp, t1_branco, t1_nulo, voting_place) — fonte diferente da do script, que usa o BWEB de presidente e a tabela de 2026. Junção por uf/municipality/zone/section; gap = % de branco+nulo no governador − % no presidente; elegível com comparecimentos compatíveis (iguais, ou presidente maior dentro dos aptos só-presidente), aptos ≥ 50; z = (gap − média dos pares elegíveis do prédio)/desvio-padrão dos pares, com 3 ou mais pares e desvio > 0. Comparado com C5-10_pres_gov_por_uf.csv (colunas gap_bn_testadas e gap_bn_z_ge4)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Estatística sem calibração: z contra o desvio de poucos pares é uma t de Student, não uma normal",
+   "teste": "Para cada seção testada com n pares, probabilidade de |z|≥4 se as seções do prédio fossem permutáveis e normais: 2·P(t com n−1 graus > 4/raiz(1+1/n)); soma no pleito e por faixa de n.",
+   "resultado": "2026-t1: esperado 4.585,4 (140,49 por 10 mil) contra 4.744 observadas; 2022-t1: 4.314,7 (139,91) contra 4.369. Por número de pares em 2026 (observado/esperado por 10 mil): 3 pares 745,7/741,8; 4 pares 365,2/373,5; 5 pares 223,0/217,4; 6–7 pares 126,6/117,0; 8–10 pares 59,3/55,1; 11–15 pares 30,9/25,3; 16–25 pares 18,8/11,7. Em 2022: 740,8/741,8; 390,7/373,5; 220,3/217,4; 110,6/117,0; 57,8/55,2; 27,5/25,3; 12,7/11,7."
+  },
+  {
+   "hipotese": "Mesmo resultado com um nulo de contagens (sem supor normalidade)",
+   "teste": "Brancos+nulos de governador e de presidente sorteados por seção com a fatia do prédio em cada cargo (binomial, cargos independentes), 5 réplicas, mesma estatística e mesmo universo.",
+   "resultado": "2026-t1: 4.588; 4.726; 4.748; 4.679; 4.686 seções com |z|≥4 (média de 143,56 por 10 mil) contra 4.744 observadas (145,35). 2022-t1: 4.437; 4.435; 4.370; 4.344; 4.295 (141,91) contra 4.369 (141,67)."
+  },
+  {
+   "hipotese": "Valores extremos de |z| quando os pares têm gaps quase iguais",
+   "teste": "Maior |z| e número de listadas com desvio-padrão dos pares abaixo de 0,5 p.p.",
+   "resultado": "Maior |z|: 1.520,9 em 2026-t1 e 8.431.747 em 2022-t1 (o valor citado no registro). Listadas com desvio dos pares abaixo de 0,5 p.p.: 1.471 de 4.744 (2026) e 1.351 de 4.369 (2022). Mediana de pares: 4 nas listadas e 9 nas testadas."
+  },
+  {
+   "hipotese": "Erro de junção entre os cargos ou seção com soma de votos diferente do comparecimento",
+   "teste": "Contagem de seções de governador com aptos ou comparecimento divergentes entre linhas, votável repetido ou soma dos votos diferente do comparecimento; seções sem par.",
+   "resultado": "Nenhuma seção de governador reprovada em 2026-t1 (384.987) nem em 2022-t1 (366.736); 2 seções de governador de 2026 sem par na base de presidente."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "A taxa é o que a estatística produz sem sinal (t de Student com poucos pares)",
+   "previsao": "Contagem observada igual à do nulo; taxa decrescente com o número de pares na proporção da t; mesma taxa em todos os pleitos e UFs com a mesma distribuição de pares.",
+   "o_que_os_dados_mostram": "Observado/esperado: 4.744/4.585,4 (2026) e 4.369/4.314,7 (2022); nulo binomial simulado de 4.588 a 4.748 e de 4.295 a 4.437. Taxa por faixa de pares igual à prevista dentro de poucos pontos por 10 mil.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Branco e nulo de governador maiores que os de presidente, com variação natural entre seções",
+   "previsao": "Gap positivo em média; não prevê, por si, quantas seções passam de |z|=4.",
+   "o_que_os_dados_mostram": "Nas listadas de 2026-t1: 125.251 brancos e nulos de governador contra 57.246 de presidente em 1.173.249 comparecimentos. A diferença de nível existe, mas a contagem de destoantes sai do nulo sem precisar dela.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "2026 destoa dos pleitos de controle",
+   "previsao": "Taxa de 2026 acima da dos controles ou acima do nulo.",
+   "o_que_os_dados_mostram": "145,35 por 10 mil em 2026 contra 141,67 em 2022 (158,91 e 156,59 em 2014 e 2018, pelo CSV), e contra 140,5 a 143,6 dos dois nulos. Sobra de 2026 sobre o nulo t: 159 seções em 326.378 (4,9 por 10 mil); com o nulo binomial, de −4 a +156 conforme a réplica.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra, refeita: 2022-t1 com 141,67 por 10 mil (4.369 em 308.384), nulo t de 139,91 e nulo binomial de 141,91. Do CSV, sem refazer: 2014-t1 158,91; 2018-t1 156,59; 2ºs turnos de 2014; 2018; 2022: 197,41; 138,45; 131,70. Lado alto/baixo: 2.730/2.014 (2026) e 2.496/1.873 (2022).",
+ "materialidade": "São brancos e nulos, não votos em candidato, e o teste compara cargos na mesma seção. As 4.744 seções listadas de 2026-t1 têm 1.173.249 comparecimentos; a diferença do gap em relação aos pares, convertida em votos, soma 9.125 líquidos e 44.702 em valor absoluto, quantidade que o nulo produz sozinho. Contra a margem do 2º turno de 2026 (4.430.099) não há votos de candidato envolvidos; materialidade zero para o resultado.",
+ "o_que_falta": "Nenhum dado externo. Para a camada: trocar o z do gap por uma estatística com erro amostral (ou comparar a contagem com o nulo t/binomial calculado aqui) antes de listar seções.",
+ "nao_conferido": "Não refiz 2014-t1, 2018-t1 nem os 2ºs turnos de governador (taxas citadas do CSV). Não refiz a classificação completa de comparecimento presidente × governador (C5-10-A), só o filtro de elegibilidade usado no gap. O nulo binomial trata os dois cargos como independentes dentro da seção e usa a fatia do prédio sem sobredispersão; ainda assim reproduz a contagem. A sobra nas faixas com mais de 10 pares (321 observadas contra 249 esperadas pela t em 2026; 257 contra 236 em 2022) não foi investigada seção a seção; é compatível com caudas mais pesadas que a normal em contagens pequenas. Não abri BU nem log de nenhuma seção.",
+ "altera_publicado": false,
+ "errata": "O registro descreve a taxa como 'mesma em 2026 e nos controles'; falta dizer que ela é igual à que a estatística dá sem sinal (140,5 por 10 mil pelo nulo t em 2026). As 24.512 linhas de C5-10_gap_branco_nulo_destoantes.csv não devem ser lidas como seções destoantes: a contagem observada coincide com a esperada pelo método.",
+ "titulo_corrigido": "Seções com diferença de branco+nulo entre governador e presidente destoante do prédio: mesma taxa em 2026 e nos controles, igual à que o método marca sem sinal nenhum",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

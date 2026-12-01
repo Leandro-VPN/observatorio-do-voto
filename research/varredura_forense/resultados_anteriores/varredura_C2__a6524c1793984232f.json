@@ -1,0 +1,574 @@
+{
+ "camada": "C2",
+ "checagens": [
+  {
+   "id": "C2-01",
+   "status": "feita",
+   "resultado_resumo": "Dossiê das 8 seções de 2026 T2 com log ≠ BU, com evidência por logd.dat (serial, primeira linha, seções declaradas, votos por dia, SHA-512), manifesto (-vota.vsc) e RDV. ES 57932/9/85 (+304): ARTEFATO — o pacote traz o log da urna 01750820 da seção 112 (304 votos) além do da urna 01841837 da seção 85 (308 = BU); o externo (contingência 01758779) declara 0000 e 0112; com section_hint a releitura dá 308. BA 39870/133/184 (+185): ARTEFATO — duas exportações do mesmo log da urna 02172386 (mesma primeira linha 24/09/2026 11:51:43, 185 votos em 25/10 cada) + contingência 02176991 com 43 votos: 43+185+185 = 413; deduplicando, 228 = BU (refuta a hipótese do mapa de 'log de outra seção'). MA 8893/47/609 (188 × 224, −36) e BA 35653/173/235 (204 × 217, −13): pacote sem o log da urna intermediária (MA: contingência 01664037 + log de T1 da urna 01813459 da seção 445; BA: contingência 01656557 + log de T1 da urna 01833178 + log de 170 linhas da mesma urna declarando seção 83); manifesto lista só os 11 arquivos da urna final; RDV = BU → NAO_TESTAVEL. PB 21750/2/254, BA 34711/21/178, PI 11533/3/216 (−1): 'Voto confirmado para [Presidente]' às 12:36:30 / 08:49:04 / 11:06:23 sem a linha 'computado', seguido de 'Início das operações do logd' e 'Urna ligada em 25/10/2026 às 12:38:56 / 09:03:09 / 11:09:25' (PB: 'Urna operando com bateria interna' + 'Bateria interna com carga crítica'); BU e RDV registram o voto → EXPLICADO. SP 64777/395/298: pacote -log.jez não está no zip nem no disco; o manifesto (assinado 20261025T170810) lista o -log.jez; BU recebido 25/10 20:44:58 (Totalizado, 1 hash) sem log coletado no sistema de resultados; RDV = BU = 268 → NAO_TESTAVEL. Em todos os 7 pacotes lidos, SHA-512 do -log.jez externo = entrada do manifesto; nenhum logd.dat (externo ou aninhado) tem hash próprio no manifesto.",
+   "numeros_chave": "8 seções: ARTEFATO 2, EXPLICADO 3, NAO_TESTAVEL 3; log = BU após releitura em 5 (ES 308, BA 228, PB 303/304, BA 233/234, PI 258/259 → 2 iguais e 3 com −1 explicado); RDV = BU em 8/8; pacote externo com hash no manifesto 7/7; logd aninhados com hash no manifesto 0/8; confirmados sem computado: PB 1 (304 confirmados/303 computados), BA 1 (234/233), PI 1 (259/258); ES 616 confirmados/308 computados (governador em 2º turno = 2 cargos por eleitor)",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_dossie_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_logs_por_pacote.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_manifestos.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_votos_confirmados_sem_computado.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_fatos_sessao.csv"
+   ]
+  },
+  {
+   "id": "C2-07",
+   "status": "feita",
+   "resultado_resumo": "As 25.450 seções (de 1.570.833 comparáveis) com habilitação manual do log ≠ sem biometria do BU foram classificadas. 11.436 (45%) são seções de contingência lidas pelo leitor antigo (identidade pelo nome do arquivo) em que |d| ≤ |votos log − BU| em 11.284: artefato do log errado, a refazer em C2-03. 19 têm log ≠ BU em votos. As 13.273 'limpas' + 722 agregadas: d < 0 (log < BU) em 100% (só 3 casos com log > BU em todo o universo), d = −1 em 94%, e em 100% −d ≤ min(cancelamentos, solicitações manuais sem voto) (P2026: 3.630/3.631); nenhuma seção limpa discordante tem cancelamentos = 0 nem solicitações pendentes = 0. Taxa de discordância limpa: P2022 1,91%, P2022b 0,34%, M2024 0,52%, M2024b 0,08%, P2026 0,98%; a assimetria 2022 T1 × T2 persiste na classe limpa (razão por UF 3,5–25). Por geração da urna (classe limpa): AC URNA 2,59% vs UE2020 0,95% (P2022); 0,51% vs 0,10% (P2022b); 0,93% vs 0,41%/0,41% (M2024); 1,30% vs 0,91%/0,88% (P2026). Efeito nos totais de manual: log − BU = −1,02% (P2022), −0,57% (P2022b), −0,59% (M2024), −0,07% (M2024b), −0,34% (P2026). Quarentena: 0 linhas (nenhuma seção com manual > comparecimento).",
+   "numeros_chave": "total discordantes 25.450 de 1.570.833 (1,62%); por classe: contingência 11.436, limpa 13.273, agregada 722, log≠BU 19; log_maior 3, log_menor 25.447; soma d limpa = −14.222 eleitores (P2022 −7.226, P2022b −1.177, M2024 −1.913, M2024b −57, P2026 −3.849) sobre 29,4 M habilitações manuais do BU; d=−1 limpa: 6.157/6.587, 1.123/1.147, 1.800/1.851, 57/57, 3.477/3.631",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_resumo_pleito_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_resumo_por_classe.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_hipoteses.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_distribuicao_d.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_por_geracao_urna.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_secoes_discordantes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_2022_t1_x_t2.csv"
+   ]
+  },
+  {
+   "id": "C2-08",
+   "status": "parcial",
+   "motivo": "parte leve: first_vote/last_vote das 11 UFs vêm do leitor antigo (só o logd.dat externo); a comparação nacional por tipo de evento (abertura, 'Encerrar votação', emissão do BU no log) depende da passada de logs (C2-02); a comparação 'encerrou_min' × closing em 2026 T2 ficou inconclusiva por bases de tempo diferentes",
+   "resultado_resumo": "Resultado negativo forte: em 1.488.885 seções da classe limpa (11 UFs × 5 pleitos) nenhuma tem o último voto do log depois do encerramento do BU nem o primeiro voto antes da abertura; nas classes de contingência/agregada/log≠BU também 0 últimos votos após o encerramento, e só 5 seções (contingência, leitor antigo) com primeiro voto antes da abertura (−2 a −26 min: log da urna original com abertura do BU da urna de contingência). Mediana de (encerramento BU − último voto) 3–12 min, p99 44–82 min. 2026 T2 nacional (497.894 seções, leitor aninhado): 0 seções com último voto após o encerramento; mediana 12,5 min; p01 0,8 min. Nas 14.769 seções marcadas de 2026 T2, 'Operador selecionou: Encerrar votação' (encerrou_min de anomalias_logs) × closing do BU: mediana 0,47 min, mas 395 fora de ±2 min em blocos de −120 min (AM/AC, 273 casos com BU 'antes' do log) e +114..+120 min (122 seções 'tarde' com closing às 19h) — padrão de base de tempo (hora local × Brasília), não de relógio; só 9 dessas 395 têm mais de um log.",
+   "numeros_chave": "limpa: n 1.488.885, último voto após encerramento 0, primeiro voto antes da abertura 0; outras classes: 5 exceções (todas PARSED_FILENAME); 2026 T2: 497.894 seções, 0 após o encerramento, 0 com mais de 2 min; encerrou_min × closing: 395 fora de ±2 min (modelo 71, tarde 68, vizinhas 256), 9 com n_logs > 1",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_log_x_bu_por_pleito_uf_classe.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_excecoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_2026t2_ultimo_voto_x_encerramento_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_2026t2_excecoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_2026t2_encerrou_log_x_bu_grupos.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_2026t2_encerrou_fora_de_2min.csv"
+   ]
+  },
+  {
+   "id": "C2-09",
+   "status": "feita",
+   "resultado_resumo": "Votos que só existem em logs aninhados (2026 T2, nacional, caches do leitor antigo × leitor aninhado): 1.411 seções e 153.055 votos; 0 seções em que o leitor externo contava mais. 6.132 seções têm mais de um logd.dat (5.737 com urna de contingência). Amostra de 546 pacotes de 2026 T2 (todos os 246 com ≥ 3 logs + 300 sorteados com 2): 891 logd.dat aninhados, nenhum com SHA-512 listado em qualquer bloco do manifesto (0/891); o -log.jez externo tem hash igual à entrada do manifesto em 546/546 (os aninhados estão cobertos só transitivamente pela assinatura da urna final; em 553 de 606 pacotes da amostra o log externo é de urna de contingência). Controle 2022 T2: 60 pacotes 7z com contingência, 79 logs aninhados; os manifestos .vscmr das 11 UFs não estão no disco (foram lidos por HTTP na integridade), logo a cobertura por manifesto em 2022 não pôde ser testada localmente.",
+   "numeros_chave": "499.177 seções; n_logs>1 6.132; contingência 5.737; votos só em aninhados 153.055 em 1.411 seções (SP 25.607, BA 18.248, MG 12.834, RJ 11.834, PR 10.857); externo contava mais: 0; status de leitura: iguais 496.469, NOT_COMPARABLE 1.297 (1.281 sem cache, 14 sem leitura externa, 2 sem aninhada); amostra 2026: 546 pacotes, 891 aninhados, 0 com hash no manifesto, 546/546 pacote externo ok, 18.579 votos de 25/10 nos aninhados da amostra; 2022: 60 pacotes, 79 aninhados, 0 manifestos locais",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_votos_por_leitor_2026t2.parquet",
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_votos_por_leitor_2026t2.parquet.json",
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_votos_em_logs_aninhados_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_secoes_com_log_aninhado.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_amostra_pacotes_x_manifesto.csv"
+   ]
+  },
+  {
+   "id": "C2-12",
+   "status": "parcial",
+   "motivo": "zips fora das 11 UFs (AM, MS, MT, DF, GO, ZZ 2022-t2/2026, SP 2026-t2 exceto a seção já conhecida) não têm lista de membros no disco (remote-inventory.json só nas 11 UFs; listar o zip exigiria rede); RDV nunca foi baixado (faltantes de RDV só identificáveis nos inventários locais); manifestos .vscmr das 11 UFs de 2022/2024/2026-t1 não estão no disco; explicação oficial das ausências depende de dado externo",
+   "resultado_resumo": "32 zips assimétricos. 119 linhas urna × tipo faltante identificadas (log 76, BU 20, assinatura 20, RDV 3) em 18 pleito×UF, 118 com a seção presente no BU em CSV. (a) Todas as 21 urnas 'sem manifesto no zip' (falhas.csv: 2022-t1 10, 2022-t2 8, 2024-t2 1, 2026-t1 2) são seções cujo BU tem origem 'Sistema de apuração' na CEFT (e também faltam BU e log da urna); o zip de MG 2022-t1 traz 2 arquivos .busa/.logsajez/.vscsa (sistema de apuração) para elas. (b) ZZ 2022-t1: as 54 urnas sem log (861 < 915) são seções agregadas do exterior (DS_AGREGADAS preenchido em todas, município 29955 zona 1), com BU e assinatura. (c) 8 urnas com BU e assinatura mas sem log no zip: MG 2022-t1 (5139002440091), PA 2022-t2 (0465000060059/60/72/109/111, todas no município 4650 zona 6), RN 2022-t1 (1691800540090; manifesto no disco lista o log) e SP 2026-t2 (6477703950298; manifesto lista o log) — origem 'Urna Eletrônica' na CEFT. (d) 3 sem RDV (BA 3319700360015, MA 0923700840215 em 2022-t1; MA 0784600740228 em 2026-t1), log e BU verificados. (e) PR 2022-t2 7535301450739: log presente mas não listado no manifesto. 16 zips/casos ficaram NOT_TESTABLE (sem lista local ou zip 404).",
+   "numeros_chave": "zips assimétricos 32; urnas faltantes identificadas 119 (log 76, bu 20, assinatura 20, rdv 3); sem manifesto 21 = 21 com origem 'Sistema de apuração'; ZZ 54 agregadas; sem log com manifesto 8; não testáveis 16",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_assimetrias_zips.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_urnas_faltantes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_sem_manifesto_ou_sem_prova.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_nao_testaveis.csv"
+   ]
+  },
+  {
+   "id": "C2-14",
+   "status": "feita",
+   "resultado_resumo": "Hora da assinatura do manifesto (relógio da urna) × emissão do BU × encerramento × recebimento no TSE em 1.112.839 urnas comparáveis (2022 T1/T2, 2026 T1 por emissão; 2026 T2 por encerramento) e 34.443 NOT_COMPARABLE (sem relógio do BU: 2024 T1/T2 inteiros, 34.431 de 2022 T2 por BA ausente do relógio, 10 de 2022-t1 e 2 de 2026-t1 sem assinatura). Ordem esperada respeitada: 0 assinaturas antes da emissão; 1 antes do encerramento (CE 15474/22/231, relógio em 2009, quarentena). Mediana assinatura − emissão: 2,42 min (2022-t1), 1,70 (2022-t2), 1,20 (2026-t1); 2026-t2 assinatura − encerramento 3,10; p99 3–7 min. 569 urnas assinaram > 60 min após a referência (221/110/111/127), 112 com BU gerado por RED e 47 com troca de urna na CEFT. 37 'assinou depois de recebido pelo TSE': 19 em Fernando de Noronha (fuso UTC−2) e 18 com relógio da urna adiantado em 0,1–27,7 min (RS 88994/131/8 −27,7; MG 53414/262/90 −13,3; PA 4235/35/87 −4,9). 13 fora do dia: 12 encerramentos de madrugada em 2022-t1 (BA 7, MA 2, PA 2, RJ 1) e o relógio 2009.",
+   "numeros_chave": "comparáveis 1.112.839; não comparáveis 34.443; antes da emissão 0; antes do encerramento 1; depois de recebido 37 (19 Noronha); fora do dia 13; > 60 min 569; mediana por pleito 2,42/1,70/1,20/3,10 min; exceções listadas 616; quarentena 1",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-14_resumo_por_pleito.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-14_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-14_excecoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-14_assinatura_tardia_x_ceft.csv",
+    "relatorios/verificacoes/varredura_forense/C2/quarentena_C2-14.csv",
+    "research/varredura_forense/quarentena/rows-C2-14.json"
+   ]
+  },
+  {
+   "id": "C2-15",
+   "status": "parcial",
+   "motivo": "scan completo de 'NÃO foi registrado' existe só para o 2º turno de 2024 (9 UFs); nos demais pleitos só os logs 'ambíguos' de research/contingencia e as 14.769 seções marcadas de 2026 T2 foram tabulados; extensão nacional depende da passada de logs",
+   "resultado_resumo": "816 logs de 2024 T2 com 'O voto do eleitor NÃO foi registrado': 689 antes da abertura (códigos 8044 MarcaUltimoVoto 538, 9350, 5315) e 127 durante a votação (9350 'Erro na Mídia Externa - Mídia não está presente' 111; 5315/5316 'msteOpenSession/EnableKeypad ERROR' 16), todos com log = BU. Sequência típica (amostra de 12 logs): eleitor habilitado → ERRO 'Erro inesperado durante a votação | NÃO foi registrado (código)' → 'Urna desligada pela chave' → religada 1–5 min depois. Taxa por geração (11 UFs, 2024 T2): UE2020 11,2‰, UE2022 12,6‰, UE2009-2015 (AC URNA) 2,0‰. Logs 'ambíguos' de todos os pleitos: 65 com 'registrado' (2022 T2 29, 2024 T2 10...); mensagem de erro mais frequente 'Digitado título inválido para o registro de mesário' (7.415 logs), 'Problema ao desmontar a MR' (865). 2026 T2: 12 das 14.769 seções marcadas (tarde 7, vizinhas 5, modelo 0) têm o evento.",
+   "numeros_chave": "816 logs; fases: antes da abertura 689, durante a votação 127; log = BU 816/816; códigos 8044 538, 9350 242, 5315 30, 8044+9350 4, 5316 2; por geração UE2020 337/30.025, UE2022 458/36.472, AC URNA 21/10.688; 2026 T2 marcadas 12/14.769",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_erros_8044_2024t2_por_log.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_erros_8044_2024t2_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_erros_8044_por_geracao.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_erros_do_dia_logs_ambiguos_por_raiz.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_mensagens_de_erro_por_raiz.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_2026t2_secoes_marcadas.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_contexto_erros_durante_votacao_amostra.csv"
+   ]
+  },
+  {
+   "id": "C2-02",
+   "status": "nao_feita",
+   "motivo": "depende da passada pesada de logs: reler 2026 T1/T2 (e 11 UFs) contando por seção votos computados, 'Voto confirmado para [cargo]' por cargo, classes bio/sem biometria/manual/indefinido e horas de abertura/encerramento/emissão, para confrontar com hab_0/hab_1/hab_2 e o comparecimento por cargo. C2-07 já fornece a regra a testar: a classe manual do BU inclui habilitações manuais canceladas e refeitas (−d ≤ min(cancelamentos, solicitações pendentes) em 100% das seções limpas)",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  },
+  {
+   "id": "C2-03",
+   "status": "nao_feita",
+   "motivo": "depende da passada: reler os ~40 k logs divergentes/ambíguos das 11 UFs com o leitor aninhado (read_log merge) e reclassificar; C2-07 mostra que 11.436 das 25.450 discordâncias de habilitação e as 12.408 divergências de votos vêm das seções PARSED_FILENAME lidas com o log errado",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  },
+  {
+   "id": "C2-04",
+   "status": "nao_feita",
+   "motivo": "depende da passada pesada de BUs/logs (hash de ~1 M urnas das 16 UFs + ZZ e das 27 UFs de 2026 T2) e de RDV por rede; C2-09 já mostra, por amostra, que o hash do -log.jez externo bate com o manifesto em 546/546 pacotes de 2026 T2 fora das 14 UFs verificadas",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  },
+  {
+   "id": "C2-05",
+   "status": "nao_feita",
+   "motivo": "exige RDV por rede (HTTP Range) ou a passada de BUs binários (todos os cargos)",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  },
+  {
+   "id": "C2-06",
+   "status": "nao_feita",
+   "motivo": "exige RDV por rede: a ordem dos votos não está em disco (só contagens)",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  },
+  {
+   "id": "C2-10",
+   "status": "nao_feita",
+   "motivo": "depende da passada pesada de BUs binários (bu_raw de 2,5 M urnas em research/bu_urna)",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  },
+  {
+   "id": "C2-11",
+   "status": "nao_feita",
+   "motivo": "depende de C2-02 e C2-03 (rebuild dos indicadores de fiscalização com o leitor aninhado)",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  },
+  {
+   "id": "C2-13",
+   "status": "nao_feita",
+   "motivo": "depende da passada: reler os 1.340 logs AMBIGUOUS_IDENTITY do piloto BA 2022 T2 e tabular comparecimento por cargo das 771 seções",
+   "resultado_resumo": "não feita",
+   "numeros_chave": "",
+   "arquivos": []
+  }
+ ],
+ "achados": [
+  {
+   "id_sugerido": "C2-01-A",
+   "titulo": "ES 57932/9/85: +304 votos no log era o log da urna da seção 112 embalado no mesmo pacote (urna de contingência que recuperou 2 seções)",
+   "pleito": "2026-t2",
+   "cargo": "Presidente",
+   "uf": "ES",
+   "escopo": "1 seção (2 urnas aninhadas + contingência)",
+   "tipo": "artefato de leitura (filtro por seção declarada)",
+   "efeito": "leitor antigo somava 308 + 304 = 612 votos contra 308 do BU; com a seção tomada do nome do arquivo a releitura dá 308 = BU = RDV",
+   "efeito_num": 304,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "seção: v13 80 × v22 218",
+   "artefato_excluido": "pacote lido logd.dat a logd.dat (serial 01750820 declara seção 112 com 304 votos em 04/10 e 25/10; serial 01841837 declara 85 com 297/308; externo 01758779 declara 0000 e 0112, 0 votos); RDV = BU; SHA-512 do pacote externo = entrada do manifesto (assinado 20261025T212941 pela urna ueao01758779)",
+   "controles": "pacote da seção 112 (…0112-log.jez) = 304 = BU; test_logs.py cobre o caso",
+   "hipoteses": [
+    "cópia dupla (refutada: seriais e primeiras linhas distintos)",
+    "log de outra seção (confirmado)"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_dossie_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_logs_por_pacote.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_fatos_sessao.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C2-01-B",
+   "titulo": "BA 39870/133/184: +185 votos no log era uma segunda exportação do mesmo log da urna 02172386 (não um log de outra seção)",
+   "pleito": "2026-t2",
+   "cargo": "Presidente",
+   "uf": "BA",
+   "escopo": "1 seção (3 logd.dat: 2 cópias da mesma urna + contingência)",
+   "tipo": "artefato de leitura (cópia duplicada)",
+   "efeito": "43 (contingência 02176991) + 185 + 185 = 413 no leitor antigo; deduplicando pela primeira linha (24/09/2026 11:51:43, mesmo serial), 43 + 185 = 228 = BU = RDV",
+   "efeito_num": 185,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "seção: v13 147 × v22 80",
+   "artefato_excluido": "as duas cópias têm a mesma primeira linha e serial, 9.549 e 9.695 linhas, 185 votos em 25/10 e 246 em 04/10 cada; externo declara 0000 e 0184; hash do pacote externo no manifesto (UEAO, 20261025T170336)",
+   "controles": "releitura de 04/11 (ultimo_voto_por_secao.csv) = 228",
+   "hipoteses": [
+    "log de outra seção (hipótese do mapa, refutada)",
+    "exportação parcial e final do mesmo log (confirmada)"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "nenhum",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_logs_por_pacote.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_dossie_secoes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C2-01-C",
+   "titulo": "MA 8893/47/609 (−36) e BA 35653/173/235 (−13): pacote publicado sem o log da urna intermediária do 2º turno",
+   "pleito": "2026-t2",
+   "cargo": "Presidente",
+   "uf": "MA, BA",
+   "escopo": "2 seções; 49 votos sem log publicado",
+   "tipo": "falha de reconciliação log × BU (log ausente)",
+   "efeito": "BU e RDV concordam (224 e 217); o log reconstituído (contingência + logs aninhados) soma 188 e 204; faltam 36 e 13 votos de uma urna cujo logd.dat não está em nenhum membro do pacote",
+   "efeito_num": 49,
+   "materialidade_min": 49,
+   "materialidade_max": 49,
+   "margem_referencia": "seção MA: v13 104 × v22 115 (diferença 11 < 36); seção BA: v13 140 × v22 76 (diferença 64 > 13)",
+   "artefato_excluido": "todos os logd.dat do pacote listados (MA: contingência 01664037 com 188 votos declarando 0000/0609 + log de T1 da urna 01813459 declarando 445; BA: contingência 01656557 com 204 + log de T1 da urna 01833178 declarando 235 + log de 170 linhas da mesma urna iniciado 25/10 09:04 declarando 083, sem votos); manifesto lista só os 11 arquivos da urna final e seu hash bate; RDV = BU",
+   "controles": "as demais 499.169 seções de 2026 T2 fecham log = BU; em 2022 T2 ~2.700 seções com meio dia de log no leitor antigo (memória), a reclassificar em C2-03",
+   "hipoteses": [
+    "urna original do 2º turno trocada e seu log não exportado para o pacote da contingência",
+    "log da urna intermediária exportado só para a mídia da zona"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "ata da seção e registro de contingência (TRE-MA, TRE-BA); log da urna intermediária no sistema de resultados ou na republicação do zip",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_dossie_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_logs_por_pacote.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_manifestos.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C2-01-D",
+   "titulo": "Três seções com um voto a menos no log: 'Voto confirmado' seguido de reinício da urna, sem a linha 'computado'",
+   "pleito": "2026-t2",
+   "cargo": "Presidente",
+   "uf": "PB, BA, PI",
+   "escopo": "3 seções; 3 votos",
+   "tipo": "limite do critério de contagem do log",
+   "efeito": "PB 21750/2/254 confirmado 12:36:30 → 'Urna ligada 12:38:56' (bateria interna com carga crítica); BA 34711/21/178 08:49:04 → 09:03:09; PI 11533/3/216 11:06:23 → 11:09:25; BU e RDV registram o voto (304, 234, 259)",
+   "efeito_num": 3,
+   "materialidade_min": 0,
+   "materialidade_max": 3,
+   "margem_referencia": "seções: 169×127, 148×83, 174×80",
+   "artefato_excluido": "contagem de 'Voto confirmado' vs 'computado' no dia (304/303, 234/233, 259/258); RDV = BU; manifesto e hash do pacote ok",
+   "controles": "no restante do país a regra 'voto = linha computado' fecha com o BU em 499.169 seções",
+   "hipoteses": [
+    "voto gravado na MV antes da queda; log só registra 'computado' após a gravação"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "nenhum (documentar o critério)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_votos_confirmados_sem_computado.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_dossie_secoes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C2-01-E",
+   "titulo": "SP 64777/395/298: log ausente do zip de dados abertos de 2026 T2 embora o manifesto assinado liste o -log.jez",
+   "pleito": "2026-t2",
+   "cargo": "Presidente",
+   "uf": "SP",
+   "escopo": "1 seção; 268 votos sem log publicado",
+   "tipo": "ausência de meio de prova (log)",
+   "efeito": "BU recebido 25/10 20:44:58 (Totalizado, 1 hash); RDV = BU = 268; manifesto (-vota.vsc, assinado 20261025T170810, urna ueao01811067) lista o -log.jez; zip tem 103.655 logs para 103.656 BUs; sistema de resultados não devolveu log_name para a seção",
+   "efeito_num": 268,
+   "materialidade_min": 0,
+   "materialidade_max": 268,
+   "margem_referencia": "seção: comparecimento 268",
+   "artefato_excluido": "caminho do pacote conferido no disco; cobertura.csv SP 103.655/103.656; inventário do zip log_arquivos 103.655",
+   "controles": "única seção do país nessa situação em 2026 T2; 8 urnas análogas em 2022 (MG 1, PA 5, RN 1) e nenhuma em 2024/2026 T1",
+   "hipoteses": [
+    "falha de empacotamento no zip de dados abertos",
+    "log não transmitido/arquivado"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "republicação do zip SP 2026-t2 pelo TSE ou log no sistema de resultados; ata da seção (TRE-SP)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_dossie_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-01_manifestos.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_urnas_faltantes.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C2-07-A",
+   "titulo": "Habilitação manual do log < 'sem biometria' do BU em 13.995 seções limpas/agregadas: diferença sempre ≤ min(cancelamentos, solicitações manuais sem voto) e quase sempre −1",
+   "pleito": "2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1",
+   "cargo": "Presidente / Prefeito",
+   "uf": "11 UFs",
+   "escopo": "13.273 seções limpas + 722 agregadas, de 1.570.833 comparáveis",
+   "tipo": "taxonomia (classe manual do log × contador do BU)",
+   "efeito": "log conta 14.222 habilitações manuais a menos que o BU (−0,05% de 29,4 M); d < 0 em 100%, d = −1 em 94%; 0 seções discordantes sem cancelamento ou sem solicitação manual pendente; taxa limpa P2022 1,91%, P2022b 0,34%, M2024 0,52%, M2024b 0,08%, P2026 0,98%",
+   "efeito_num": 14222,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (contadores de habilitação; votos não mudam)",
+   "artefato_excluido": "seções sem log, com log ≠ BU em votos e de contingência (leitor antigo) separadas em classes; manual_bu > comparecimento e manual_log > votos: 0 casos (quarentena vazia); 2022 e 2024/2026 com a mesma regra",
+   "controles": "5 pleitos; por UF; por geração de urna; fator 'solicitações pendentes = 0' → 0 discordâncias em todos os pleitos",
+   "hipoteses": [
+    "BU conta como 'sem biometria' o eleitor cuja habilitação manual foi solicitada e cancelada antes de ser refeita (por biometria ou manual), enquanto o autômato do log reinicia no cancelamento",
+    "mensagem de mesário não reconhecida pelo autômato em alguns fluxos (ex.: 'Mesário N habilitou' sem allow_named_authorization em 2022)"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "semântica oficial do contador QT_ELEITORES_BIOMETRIA_NH / QT_ELEI_BIOM_SEM_HABILITACAO (hab_2) no ASN.1 do BU; catálogo oficial de mensagens de habilitação 2022–2026",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_resumo_por_classe.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_hipoteses.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_distribuicao_d.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_secoes_discordantes.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C2-07-B",
+   "titulo": "45% das 25.450 discordâncias de habilitação manual (11.436) são seções de contingência lidas com o log errado pelo leitor antigo",
+   "pleito": "2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1",
+   "cargo": "Presidente / Prefeito",
+   "uf": "11 UFs",
+   "escopo": "11.436 seções PARSED_FILENAME (de 28.777) + 19 com log ≠ BU em votos",
+   "tipo": "artefato de leitura (log externo só)",
+   "efeito": "taxa de discordância 59% (P2022), 20% (P2022b), 55% (M2024), 11% (M2024b), 64% (P2026) contra 0,3–1,9% nas seções limpas; |d| ≤ |votos log − BU| em 11.284 das 11.436; soma d = −175.487",
+   "efeito_num": 11436,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica",
+   "artefato_excluido": "não excluído: é o artefato (os indicadores de fiscalização has_log/log_complete/contingency e f_manual usam esses valores)",
+   "controles": "mesma seção em 2026 T2 com o leitor aninhado fecha (C2-09: 153.055 votos recuperados em 1.411 seções)",
+   "hipoteses": [
+    "log da urna original aninhado e não lido (confirmado em 2026 T2 pela releitura)"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "nenhum; refazer em C2-03/C2-11 com read_log(merge=True)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_resumo_por_classe.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_hipoteses.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C2-07-C",
+   "titulo": "Discordância manual limpa 2,5–5× maior em urnas UE2009-2015 (AC URNA) que em UE2020/UE2022, em todos os pleitos; assimetria 2022 T1 × T2 persiste na classe limpa",
+   "pleito": "2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1",
+   "cargo": "Presidente / Prefeito",
+   "uf": "11 UFs",
+   "escopo": "1.488.885 seções limpas",
+   "tipo": "padrão por geração de urna / por turno",
+   "efeito": "AC URNA 2,59% vs UE2020 0,95% (P2022); 0,51% vs 0,10% (P2022b); 0,93% vs 0,41%/0,41% (M2024); 1,30% vs 0,91%/0,88% (P2026); razão T1/T2 2022 na classe limpa por UF 3,5 (RS) a 25 (CE)",
+   "efeito_num": 2.7,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica",
+   "artefato_excluido": "classe limpa só (sem contingência, sem agregada, votos log = BU); geração vinda do certificado do manifesto (integridade_todas_urnas)",
+   "controles": "5 pleitos, 11 UFs",
+   "hipoteses": [
+    "leitor biométrico/fluxo de habilitação diferente nas urnas antigas gera mais solicitações manuais canceladas",
+    "T1 2022 com 5 cargos e mais cancelamentos por seção (267 k seções com cancelamento vs 189 k no T2)"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "catálogo de mensagens por modelo de urna; semântica de hab_2",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_por_geracao_urna.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-07_2022_t1_x_t2.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C2-09-A",
+   "titulo": "153.055 votos de 2026 T2 (1.411 seções) existem só em logs aninhados, que não têm hash próprio em nenhum manifesto: estão cobertos apenas pela assinatura da urna final sobre o pacote inteiro",
+   "pleito": "2026-t2",
+   "cargo": "Presidente",
+   "uf": "27 UFs + ZZ",
+   "escopo": "6.132 seções com mais de um logd.dat (5.737 com contingência); 1.411 com votos só em aninhados; amostra de 546 pacotes/891 logs aninhados",
+   "tipo": "limite da prova de integridade",
+   "efeito": "0 de 891 logd.dat aninhados listados em qualquer bloco do manifesto; 546/546 pacotes externos com SHA-512 igual à entrada do manifesto (assinado pela urna de contingência); os logs da urna original não têm assinatura da própria urna no pacote publicado",
+   "efeito_num": 153055,
+   "materialidade_min": 0,
+   "materialidade_max": 153055,
+   "margem_referencia": "nacional 2026 T2 (votos de 1.411 seções em 27 UFs; SP 25.607, BA 18.248, MG 12.834)",
+   "artefato_excluido": "hash calculado sobre o .jez aninhado e sobre seu logd.dat; manifestos parseados sem dependência de cryptography; delta dos caches v1 × v2 com 0 seções em que o externo contava mais",
+   "controles": "2022 T2: 60 pacotes 7z com 79 logs aninhados confirmam a mesma estrutura; manifestos 2022 das 11 UFs não estão no disco (não testado)",
+   "hipoteses": [
+    "formato oficial: o pacote da urna final embala o log da urna anterior e só o pacote é assinado"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "especificação oficial do empacotamento de logs em contingência (TSE); manifestos .vscmr 2022 das 11 UFs para o controle",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_votos_em_logs_aninhados_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_amostra_pacotes_x_manifesto.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-09_votos_por_leitor_2026t2.parquet"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C2-12-A",
+   "titulo": "As 21 urnas 'sem manifesto no zip' são seções cujo BU tem origem 'Sistema de apuração' na CEFT (sem BU, log e assinatura de urna)",
+   "pleito": "2022-t1, 2022-t2, 2024-t2, 2026-t1",
+   "cargo": "Presidente / Prefeito",
+   "uf": "BA, CE, MG, PE, PR, RS, SP, PA, SC",
+   "escopo": "21 urnas (2022-t1 10, 2022-t2 8, 2024-t2 1, 2026-t1 2)",
+   "tipo": "ausência de meio de prova explicada",
+   "efeito": "21/21 com DS_ORIGEM_VOTO = 'Sistema de apuração'; seção presente no BU em CSV (comparecimento 16–321); o zip de MG 2022-t1 traz 2 membros .busa/.logsajez/.vscsa para elas",
+   "efeito_num": 21,
+   "materialidade_min": 0,
+   "materialidade_max": 4486,
+   "margem_referencia": "soma dos comparecimentos das 21 seções (estimativa a partir de BWEB)",
+   "artefato_excluido": "remote-inventory.json (membros do zip), BWEB, CEFT e integridade cruzados por urna",
+   "controles": "nenhuma urna com origem 'Urna Eletrônica' está sem manifesto",
+   "hipoteses": [
+    "apuração por sistema de apuração (urna inoperante/votação por cédula) gera arquivos 'sa' em vez de BU/log/assinatura da urna"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "atas de apuração das 21 seções (TREs) para confirmar o motivo",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_sem_manifesto_ou_sem_prova.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_urnas_faltantes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C2-12-B",
+   "titulo": "8 urnas com BU e assinatura mas sem log no zip (PA 2022-t2: 5 no mesmo município 4650 zona 6) e 3 sem RDV; ZZ 2022-t1: 54 'sem log' são seções agregadas",
+   "pleito": "2022-t1, 2022-t2, 2026-t1, 2026-t2",
+   "cargo": "Presidente",
+   "uf": "MG, PA, RN, SP, BA, MA, ZZ",
+   "escopo": "8 urnas sem log (1.766 votos) + 3 sem RDV + 54 agregadas ZZ",
+   "tipo": "ausência de meio de prova",
+   "efeito": "origem 'Urna Eletrônica' na CEFT; onde o manifesto está no disco (RN 1691800540090, SP 6477703950298) ele lista o log; PA 2022-t2 concentra 5 urnas sem log e 4 sem manifesto no mesmo município (4650 e 4898, zonas 6 e 99); ZZ: DS_AGREGADAS preenchido nas 54",
+   "efeito_num": 8,
+   "materialidade_min": 0,
+   "materialidade_max": 1766,
+   "margem_referencia": "soma dos comparecimentos das 8 seções (BWEB)",
+   "artefato_excluido": "listagem única de ZZ/RN 2022-t1 (logs, assinaturas) + stems de bu_urna; remote-inventory das 11 UFs; integridade (log_local)",
+   "controles": "2024 T1/T2 e 2026 T1 sem casos análogos além de MA sem RDV",
+   "hipoteses": [
+    "falha de empacotamento do zip",
+    "log não arquivado após a transmissão",
+    "seções agregadas (ZZ, confirmado)"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "republicação dos zips / sistema de resultados; atas das seções (TRE-PA, TRE-MG, TRE-RN, TRE-SP)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_urnas_faltantes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_assimetrias_zips.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-12_nao_testaveis.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C2-14-A",
+   "titulo": "Assinatura do manifesto 1,2–2,4 min após a emissão do BU em 1,11 M urnas, sem inversões; 569 urnas assinaram > 60 min depois (112 com BU gerado por RED); 37 'depois de recebido' são fuso de Noronha (19) ou relógio adiantado até 27,7 min (18)",
+   "pleito": "2022-t1, 2022-t2, 2026-t1, 2026-t2",
+   "cargo": "Presidente",
+   "uf": "11 UFs (14 em 2026 T2)",
+   "escopo": "1.112.839 urnas comparáveis; 616 exceções listadas",
+   "tipo": "consistência dos carimbos de tempo da urna",
+   "efeito": "0 assinaturas antes da emissão; 1 antes do encerramento (relógio 2009, quarentena); 13 fora do dia (12 encerramentos de madrugada em 2022-t1 + relógio 2009); tardias > 60 min: 221 (2022-t1), 110 (2022-t2), 111 (2026-t1), 127 (2026-t2 vs encerramento), com RED 65/25/22 e troca 31/11/5 nas 11 UFs",
+   "efeito_num": 569,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (horários; contagens não mudam)",
+   "artefato_excluido": "chave por stem da urna; fuso (Noronha) identificado; relógio 2009 em quarentena; 2024 e BA 2022-t2 marcados NOT_COMPARABLE (sem relógio do BU)",
+   "controles": "4 pleitos; distribuição por UF",
+   "hipoteses": [
+    "mídia de resultado regenerada/assinada no cartório após falha de transmissão (tardias)",
+    "relógio da urna adiantado em relação ao servidor (até 28 min; mesmos casos de relogio_excecoes.csv)"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "registro de transmissão/recuperação por urna (TSE) para as 569 tardias",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-14_resumo_por_pleito.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-14_excecoes.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-14_assinatura_tardia_x_ceft.csv",
+    "relatorios/verificacoes/varredura_forense/C2/quarentena_C2-14.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C2-15-A",
+   "titulo": "'O voto do eleitor NÃO foi registrado' em 816 logs de 2024 T2: 689 na inicialização e 127 durante a votação (mídia externa ausente / teclado), todos com log = BU; taxa 5–6× maior em UE2020/UE2022 que nas urnas antigas",
+   "pleito": "2024-t2",
+   "cargo": "Prefeito",
+   "uf": "BA, CE, MG, PA, PE, PR, RJ, RS, SP",
+   "escopo": "816 logs de 77.186 (1,06%); 127 durante a votação",
+   "tipo": "erro de hardware/mídia com reinício",
+   "efeito": "sequência: eleitor habilitado → ERRO (9350 'Erro na Mídia Externa - Mídia não está presente' 111; 5315/5316 'msteOpenSession/EnableKeypad ERROR' 16) → 'Urna desligada pela chave' → religada 1–5 min depois; vote_events = attendance em 816/816; por geração UE2020 11,2‰, UE2022 12,6‰, AC URNA 2,0‰; 2026 T2 marcadas 12/14.769",
+   "efeito_num": 127,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica (contagem fecha)",
+   "artefato_excluido": "hora do erro classificada contra abertura/primeiro/último voto do BU e do log; cert_emissor da integridade; contexto lido em 12 logs sorteados",
+   "controles": "logs 'ambíguos' de 2022/2026: 65 com o evento; 2026 T2 marcadas 12",
+   "hipoteses": [
+    "mídia externa/teclado perde conexão; o eleitor é rehabilitado após o reinício"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "significado oficial dos códigos 9350/5315/5316/8044; confirmar na passada que o eleitor afetado é rehabilitado após o reinício",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_erros_8044_2024t2_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_erros_8044_por_geracao.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_contexto_erros_durante_votacao_amostra.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-15_erros_8044_2024t2_por_log.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C2-08-A",
+   "titulo": "Relógio do log × relógio do BU: nenhuma seção com último voto após o encerramento do BU (1,49 M seções limpas e 497.894 de 2026 T2); 395 discrepâncias de 'Encerrar votação' em 2026 T2 são de base de tempo (±120 min)",
+   "pleito": "2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1, 2026-t2",
+   "cargo": "Presidente / Prefeito",
+   "uf": "11 UFs; 27 UFs em 2026 T2",
+   "escopo": "1.488.885 seções limpas + 497.894 de 2026 T2; 395 de 14.769 marcadas",
+   "tipo": "resultado negativo (ordem interna) + artefato de fuso",
+   "efeito": "último voto após o encerramento 0; primeiro voto antes da abertura 5 (todas contingência, leitor antigo); encerrou_min (Brasília) × closing (local): 273 casos de −120 min em AM/AC e 122 de +114..+120 em seções 'tarde' com closing às 19h",
+   "efeito_num": 0,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "não se aplica",
+   "artefato_excluido": "classes separadas; 2026 T2 com leitor aninhado; os 395 têm só 9 seções com mais de um log",
+   "controles": "5 pleitos + 2026 T2",
+   "hipoteses": [
+    "encerrou_min de anomalias_logs em Brasília e closing do BU em hora local (AM/AC −60/−120) e seções 'tarde' com 'Encerrar' às 17h e BU às 19h a verificar"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "tabela oficial de fuso por município; refazer na passada com o mesmo relógio",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_log_x_bu_por_pleito_uf_classe.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_2026t2_ultimo_voto_x_encerramento_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C2/C2-08_2026t2_encerrou_fora_de_2min.csv"
+   ],
+   "prioridade": 3
+  }
+ ],
+ "scripts": [
+  "F:/votos/scripts/varredura_forense_c2.py"
+ ],
+ "testes": [
+  "F:/votos/tests_report/test_varredura_forense_c2.py"
+ ],
+ "testes_passaram": true,
+ "ruff_ok": true,
+ "pendencias_para_passadas": [
+  "Passada de logs (C2-02): contar por seção, com o leitor aninhado, votos computados, 'Voto confirmado para [cargo]' por cargo, classes de habilitação (bio / sem biometria / manual / manual cancelada-e-refeita / indefinida), cancelamentos, hora do primeiro/último voto, de 'Operador selecionou: Encerrar votação' e de 'Boletim de urna gerado' no relógio da urna; testar a regra de C2-07 (BU conta como 'sem biometria' as habilitações manuais solicitadas e canceladas: −d ≤ min(cancelamentos, solicitações pendentes)) contra hab_2 em 2026 T1/T2 e marcar taxonomy_validated só onde fechar.",
+  "Passada de logs (C2-03/C2-11): reler as 28.777 seções PARSED_FILENAME + 12.408 divergentes das 11 UFs com read_log(merge=True) e reclassificar (troca, agregada, corte, parsing, sem explicação); refazer log_x_boletim.csv, secoes_indicadores_* e f_manual; as 11.436 discordâncias de habilitação dessas seções devem desaparecer.",
+  "Passada de logs: para as seções com mais de um logd.dat (6.132 em 2026 T2; 2022 T2 nos 11 UFs) gravar por logd.dat serial, primeira linha, seções declaradas, votos por dia e SHA-512, e detectar cópias duplicadas (mesma primeira linha) e logs de outra seção, como feito para os 8 casos em C2-01.",
+  "Passada de logs: estender o scan de 'NÃO foi registrado' e dos ERROS durante a votação a todos os pleitos (hoje só 2024 T2), registrando código, fase (antes da abertura / durante) e se o eleitor é rehabilitado após o reinício; e localizar 'Voto confirmado' sem 'computado' (3 casos conhecidos em 2026 T2) em todos os logs.",
+  "Passada de logs 2026 T2: comparar 'Operador selecionou: Encerrar votação' e emissão do BU com DT_ENCERRAMENTO/closing no MESMO relógio (hora local) para resolver as 395 seções fora de ±2 min de C2-08 (273 em AM/AC com −120 min; 122 'tarde' com closing às 19h e 'Encerrar' às 17h).",
+  "Passada de BUs/integridade (C2-04): hash dos -log.jez/-bu.dat/-rdv.dat contra os manifestos das 27 UFs + ZZ de 2026 T2 e das 16 UFs + ZZ de 2022/2026 T1 (C2-09 já mostra 546/546 pacotes externos ok fora das 14 UFs); baixar os manifestos .vscmr de 2022 das 11 UFs (não estão no disco) para o controle 2022 de C2-09.",
+  "Rede: RDV (C2-05/C2-06) e lista de membros dos zips das 16 UFs + ZZ para fechar C2-12 (AM/MS/MT 2022-t1, DF/GO/ZZ 2022-t2, AM 2024-t1, ZZ 2026 e os RDV faltantes de RN/ZZ 2022-t1).",
+  "Dados externos a pedir: ata/registro de contingência de MA 8893/47/609 e BA 35653/173/235; republicação ou log de SP 64777/395/298 (2026 T2) e das 8 urnas sem log de 2022 (PA 4650 zona 6 ×5, MG 5139002440091, RN 1691800540090); atas das 21 seções apuradas por 'Sistema de apuração'; semântica oficial de hab_2/QT_ELEITORES_BIOMETRIA_NH; significado dos códigos 9350/5315/5316/8044."
+ ],
+ "notas": "Ambiente respeitado: nenhuma pasta de logs foi percorrida, exceto uma única listagem (os.scandir) das pastas pequenas de ZZ e RN 2022-t1 (logs e assinaturas, 861/7.672 e 915/7.673 arquivos) permitida para C2-12; os 8 pacotes de C2-01 e os 606 da amostra de C2-09 foram abertos por nome (caminhos de ultimo_voto_por_secao.csv / bins_2026 / research/contingencia). Nenhum processo passou de ~400 MB (DuckDB memory_limit 400MB, threads 2; tabelas por pleito). Correções em relação ao mapa: (1) BA 39870/133/184 não é 'log de outra seção' e sim duas exportações do mesmo log; (2) bins_2026 tem 6.132 seções com n_logs > 1 (não ≈1.350: 1.349 era só o subconjunto do CSV de build/); (3) o parser de manifesto foi reimplementado no script (integridade_lib exige o pacote cryptography, ausente no .venv-report) — só nomes/hashes, sem verificação de assinatura (já feita na integridade). Arquivos criados: scripts/varredura_forense_c2.py, tests_report/test_varredura_forense_c2.py (12 testes), 37 CSV + 1 parquet com recibo em relatorios/verificacoes/varredura_forense/C2/, C2_resumo.json, research/varredura_forense/quarentena/rows-C2-14.json. Nada foi commitado; nenhum script ou dado existente foi alterado (src/auditabr/logs.py e tests/test_logs.py já estavam modificados antes desta sessão). Rascunhos fora do repositório: scratchpad (peek*.py, resumo_c2.py); logs de execução em build/varredura_c2_run.log e build/varredura_c2_run2.log. Sinalização não é acusação: todos os achados são descritivos (diferenças, ausências, limites de prova) e nenhum indica irregularidade por si só."
+}

@@ -1,0 +1,61 @@
+{
+ "id_sugerido": "C8-10-A2",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "O número foi refeito e bateu: correlação de Spearman do t de contingência por zona de +0,722 entre o 1º e o 2º turno de 2026 (1.949 zonas das 11 UFs; 58 zonas no top 5% em ambos, esperado 4,9), +0,724 entre os turnos de 2024 e mediana de +0,12 entre anos (de +0,03 a +0,22). A repetição dentro do ano tem duas causas, ambas confirmadas por previsão testada. A primeira é contagem repetida do mesmo fato: o indicador do 2º turno marca qualquer registro de contingência no pacote de log, e 37,9% das seções marcadas no 2º turno de 2026 são a urna substituta do 1º turno que continuou na seção. Separando por data de entrada, a correlação do 1º turno com a parte herdada é +0,98 e com as trocas feitas no dia do 2º turno cai para +0,28 (11 UFs; +0,24 nas 27 UFs). A segunda é o parque de urnas, que é o mesmo nos dois turnos: a urna UE2013 foi trocada no dia em 2,9% das seções contra 0,2% a 0,7% dos outros modelos; condicionando as trocas do dia ao modelo da urna que estava na seção, a correlação com o 1º turno cai de +0,24 para +0,06. Em 2022 o desenho se repete: +0,89 com todas as marcadas, +0,52 só com as do dia e +0,10 condicionado ao modelo. Entre anos não há persistência com nenhuma definição (+0,03 a +0,05 entre 2022 e 2026), o que é o esperado se a causa é a urna e não o lugar: a distribuição das urnas antigas por zona não se repete entre 2022 e 2026 (−0,07). É variável de processo; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "Spearman por zona do t de contingência: entre anos mediana +0,12 (de +0,03 a +0,22); dentro do mesmo ano M2024 × M2024b +0,72 e P2026 × P2026b_nacional +0,72; top 5% em ambos P2026 × P2026b: 58 (esperado 4,9); 1.949 zonas",
+  "refeito": "P2026 × P2026b_nacional +0,723 com 58 zonas no top 5% em ambos, recalculado a partir dos indicadores do 1º turno e da marca de contingência do 2º turno (o CSV do script dá +0,722 e 58); o t por zona do 1º turno recalculado tem Spearman 1,000 com o do CSV em 1.949 zonas. Lidos do CSV do script e conferidos par a par: M2024 × M2024b +0,724; entre anos +0,100, +0,159, +0,034, +0,035, +0,218, +0,223, +0,145 e +0,070, mediana +0,122. Por caminho independente (logs dos dois turnos, 27 UFs): 2026-T1 × 2026-T2 +0,78; 2022-T1 × 2022-T2 +0,88; 2022-T2 × 2026-T2 +0,04.",
+  "bateu": true,
+  "como": "Python (DuckDB com memory_limit 3GB e threads 2, depois numpy/scipy), sem importar o script. 1º turno de 2026: relatorios/fiscalizacao/secoes_indicadores_P2026.parquet (contingency); 2º turno de 2026: research/janelas_horario/bins_2026.parquet (contingencia) junto a research/padroes_2t/base_2026.parquet nas 11 UFs. t da zona = soma do valor padronizado na UF / raiz(n), seção como unidade. Conferência com relatorios/verificacoes/varredura_forense/C8/C8-10_zonas_t_por_eleicao.csv (t_contingencia) e C8-10_correlacao_zonas_entre_eleicoes.csv. Classificação das seções marcadas no 2º turno pela data de contingencia_instante do log principal (depth 0, papel 'secao') em research/varredura_forense/logs/logs_2026-t2.parquet e logs_2022-t2.parquet; marca do 1º turno, número de série e modelo da urna em logs_2026-t1.parquet e logs_2022-t1.parquet. Versão condicionada: troca do dia padronizada dentro de UF × modelo da urna do log principal do 1º turno."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "O indicador do 2º turno conta de novo a substituição do 1º turno",
+   "teste": "Separar as seções marcadas no 2º turno pela data de entrada em contingência e correlacionar cada parte, por zona, com o 1º turno",
+   "resultado": "Confirmado. 2026, 11 UFs, 1º turno (indicadores) contra: todas as marcadas do 2º turno +0,723; só as herdadas (entrada em 04/10 ou antes) +0,984 (89 zonas no top 5% em ambos); só as do dia 25/10 +0,277 (25 zonas); só as trocadas entre os turnos +0,187; só as de log aninhado +0,050. Com o 1º turno medido pelo log (27 UFs, 2.640 zonas): +0,783, +0,858, +0,239. Composição das 7.635 marcadas no 2º turno: 1.965 do dia, 2.892 herdadas (2.865 com o mesmo número de série do 1º turno), 814 entre os turnos, 1.964 só de log aninhado (ver C8-04-A2)."
+  },
+  {
+   "hipotese": "Diferença de fonte entre os turnos (indicadores no 1º, tabela de faixas no 2º)",
+   "teste": "Refazer o par com as duas marcas tiradas dos logs",
+   "resultado": "+0,786 nas 11 UFs e +0,783 nas 27 UFs, contra +0,723 com as fontes do script. A marca dos indicadores e a do log para o 1º turno têm Spearman de +0,886 por zona; a conclusão não depende da fonte."
+  },
+  {
+   "hipotese": "Vínculo de zona entre pleitos",
+   "teste": "Zonas casadas por uf+zona",
+   "resultado": "1.949 zonas em 2026 (11 UFs), 1.946 nos pares com 2022 e 217 nos pares com 2024-T2; 2.635 a 2.640 nas 27 UFs."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Urna substituta do 1º turno que permaneceu na seção no 2º (o mesmo fato contado nos dois turnos)",
+   "previsao": "A parte herdada do indicador do 2º turno reproduz o mapa do 1º turno; sem ela, a correlação dentro do ano cai muito; o mesmo em 2022",
+   "o_que_os_dados_mostram": "Confirmada: +0,98 com a parte herdada e +0,28 com as trocas do dia (de +0,72 no total). Em 2022 (log, 11 UFs): +0,891 com todas, +0,929 com as herdadas, +0,532 com as do dia.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Mesmo parque de urnas nos dois turnos do ano (hipótese do registro): urnas antigas falham mais e estão concentradas por zona",
+   "previsao": "A taxa de troca no dia depende do modelo; condicionando ao modelo da urna da seção, a correlação restante entre os turnos cai para perto da que existe entre anos",
+   "o_que_os_dados_mostram": "Confirmada. Troca no dia do 2º turno pelo modelo da urna do 1º turno, 2026: UE2013 2,92%, UE2015 0,72%, UE2020 0,34%, UE2022 0,17%; 2022: UE2009 1,95%, UE2010 1,81%, UE2011 2,72%, UE2013 2,80%, UE2015 0,84%, UE2020 0,40%. Spearman do 1º turno com as trocas do dia do 2º turno, sem condicionar → condicionado ao modelo (27 UFs): 2026, +0,239 → +0,056; 2022, +0,524 → +0,101. Por seção, quem teve contingência no 1º turno teve troca no dia do 2º em 1,43% dos casos contra 0,39% das demais (2026) e 2,70% contra 1,14% (2022).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Sem persistência entre anos porque o parque de urnas muda de lugar",
+   "previsao": "Correlação perto de zero entre 2022 e 2026 com qualquer definição, e fração de urnas antigas por zona sem correlação entre 2022 e 2026",
+   "o_que_os_dados_mostram": "Confirmada. 2022-T2 × 2026-T2: +0,033 com todas as marcadas e +0,032 só com as trocas do dia; 2022-T1 × 2026-T1: +0,023 (qualquer marca) e +0,053 (entrada no dia); nas 27 UFs, +0,034 a +0,052. Fração de urnas de modelo antigo por zona, 2022-T2 × 2026-T1: −0,07; 2024-T1 × 2026-T1: +0,81 (C8-10-A1), e é nesse par que a contingência tem a maior correlação entre anos (+0,22).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Evento local do ano (falha de lote, energia) ou prática do cartório",
+   "previsao": "Repetição entre turnos que sobrevive ao controle pela urna substituta e pelo modelo",
+   "o_que_os_dados_mostram": "O que sobra depois dos dois controles é +0,06 (2026) e +0,10 (2022), na faixa do que se vê entre anos. No scan territorial de C8-04-A2, nenhum grupo fica acima do limite com as trocas do dia condicionadas ao modelo. Sem sinal que peça essa hipótese.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesmo ano em outro ciclo: 2022-T1 × 2022-T2 +0,89 (11 UFs, pelo log), com a mesma decomposição de 2026. Entre anos, pares do CSV do script: 2022-T2 × 2024-T1 +0,10; 2022-T2 × 2026-T1 +0,03; 2022-T2 × 2026-T2 +0,04; 2024-T1 × 2026-T1 +0,22; 2024-T1 × 2026-T2 +0,22; 2024-T2 × 2026-T1 +0,15; 2024-T2 × 2026-T2 +0,07. Outras variáveis na mesma tabela: habilitação manual +0,51 entre anos (C8-10-A1), encerramento +0,38 (C8-10-A3). C8-03-A2 chegou ao mesmo encadeamento entre turnos em 2022 pelo CEFT.",
+ "materialidade": "Variável de processo, sem votos de candidato envolvidos. Escala no 2º turno de 2026 (C8-04-A2): 7.635 seções marcadas com 1.964.477 comparecimentos, das quais 1.965 com troca no dia (511.365 comparecimentos; 11,5% da margem de 4.430.099 se todo o comparecimento estivesse em questão). Seção com contingência contra vizinhas do mesmo prédio: −0,03 ± 0,03 p.p. na variação da fatia do 13.",
+ "o_que_falta": "Registro de ocorrências e de urnas de contingência por zona dos TREs; CEFT do 2º turno de 2026 e de 2024-T2; cadastro oficial do modelo de cada urna.",
+ "nao_conferido": "O par de 2024 (M2024 × M2024b, +0,724 em 217 zonas) foi só relido do CSV: não classifiquei as seções de 2024-T2 por data de entrada em contingência. Os demais pares entre anos foram lidos do CSV do script e conferidos por um caminho independente apenas para 2022 × 2026. Nenhum pacote de log foi aberto: datas de entrada, número de série e modelo vêm do parquet consolidado. O modelo usado no controle é o da urna do log principal do 1º turno (nas seções com troca no 1º turno, o da substituta). A parte do registro sobre máquina de carga em 2024-T1 não foi refeita.",
+ "altera_publicado": false,
+ "errata": "Correção sugerida no registro e no dossiê A-C8-016 (não em relatório publicado): (1) acrescentar que a correlação de +0,72 entre os turnos de 2026 se decompõe em +0,98 com as substituições herdadas do 1º turno e +0,28 com as trocas do dia, e que estas caem a +0,06 condicionadas ao modelo da urna; (2) trocar o status de PLAUSIVEL-EXPLICAVEL por EXPLICADO; (3) a hipótese 'evento local do ano' não é necessária para explicar o padrão."
+}

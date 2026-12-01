@@ -1,0 +1,54 @@
+{
+ "id_sugerido": "C1-A08",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "As 11 linhas não podem ser relidas hoje: a pasta storage-regional (quarentena e capturas do detalhe por seção) não está no disco, e o CSV da camada que deveria listá-las (C1-14_quarentena_regional_x_bweb.csv) está vazio. O único registro individual que resta é a frase de docs/RELATORIO_EXECUCAO.md: SE/2014 (quatro, nos dois turnos), AC/2016 (uma), AL/2016 (uma), MA/2016 (duas), PA/2016 (uma) e AM/2022 (duas, uma por turno), sem município, zona nem seção. Por isso não há como caracterizar as linhas seção a seção, nem conferir os 273 aptos, a ausência no BWEB ou a ausência nas listas de agregadas. O que deu para testar por outra fonte bate com essa composição. Na referência oficial por município e zona das eleições presidenciais, o resíduo aptos − comparecimento − abstenções é diferente de zero, dentro do Brasil, só em SE zonas 27 (Aracaju) e 34 (Nossa Senhora do Socorro) em 2014, com 2 eleitores cada, nos dois turnos, e só em AM zona 68 (Manaus) em 2022, com 84, nos dois turnos; em 2018 não há nenhuma zona com resíduo, e a quarentena também não tem linha de 2018. Isso confirma 6 das 11 linhas no nível de zona (176 aptos) e é o mesmo resíduo já tratado nos fechamentos C4-04 de SE e AM. Para 2016, a CEFT do 1º turno lista exatamente 2 seções no MA (Chapadinha 42/220 e Coroatá 8/146) e 1 no PA (Itaituba 34/585) com urna esperada, sem urna efetivada, origem 'T' e marca '*', ausentes do BWEB de prefeito: mesma contagem da quarentena (MA duas, PA uma), mas a identidade não está confirmada. AC e AL de 2016 não têm nenhum dado no disco. No BWEB das UFs e pleitos envolvidos não há seção com aptos diferente de comparecimento + abstenções nem com comparecimento zero. A leitura 'seção sem votação, contada só em aptos' continua compatível e sem confirmação por seção. Nenhum voto está envolvido.",
+ "reproducao": {
+  "numero_principal": "11 linhas do detalhe (8 seções) com aptos > 0 e comparecimento = abstenções = 0, ausentes do BWEB; 273 aptos; 0 votos",
+  "refeito": "Não refeito por inteiro (sem a pasta de quarentena). Por fonte independente: 6 linhas confirmadas no nível de zona, com 176 aptos (SE 2014: zonas 27 e 34, 2 aptos cada, nos dois turnos; AM 2022: zona 68, 84 aptos, nos dois turnos); 3 seções candidatas para MA e PA de 2016 pela CEFT; 2 linhas (AC e AL, 2016) sem nenhum dado. Os 97 aptos restantes (273 − 176) não foram conferidos.",
+  "bateu": false,
+  "como": "DuckDB (memory_limit 3GB, threads 2). Zonas: research/segundo_turno_2026/ref/munzona_<2014|2018|2022>_presidente_zonas.parquet (NR_TURNO, SG_UF, CD_MUNICIPIO, NR_ZONA, QT_APTOS, QT_COMPARECIMENTO, QT_ABSTENCOES), filtro QT_APTOS − QT_COMPARECIMENTO − QT_ABSTENCOES ≠ 0. BWEB: research/bu/<pleito>/<UF>_<CARGO>.parquet, uma linha por seção (max de QT_APTOS, QT_COMPARECIMENTO, QT_ABSTENCOES). CEFT de 2016-t1 (sem cabeçalho): research/ceft/2016-t1/MA.parquet e PA.parquet, colunas por posição (c5 município, c7 zona, c8 seção, c10 urna esperada, c18 urna efetivada, c25 origem, c26 marca), antijunção com o BWEB de prefeito pela chave município/zona/seção. Composição das 11 linhas: docs/RELATORIO_EXECUCAO.md, linha 38. 'bateu' fica falso porque o número principal não pôde ser refeito; a parte refeita não contradiz o registro."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "as linhas seriam erro da captura regional (não existiriam na fonte oficial)",
+   "teste": "resíduo aptos − comparecimento − abstenções na referência oficial por zona, 2014, 2018 e 2022, país inteiro",
+   "resultado": "2014: só SE, 2 zonas por turno (27 de Aracaju: 117.518 − 96.433 − 21.083 = 2 no 1º turno; 34 de Nossa Senhora do Socorro: 93.643 − 81.988 − 11.653 = 2); 2018: nenhuma zona no Brasil; 2022: só AM, zona 68 de Manaus (87.671 − 72.962 − 14.625 = 84 no 1º turno e 87.671 − 72.025 − 15.562 = 84 no 2º). Mesma distribuição por UF, ano e turno das linhas presidenciais da quarentena (4 em SE, 2 em AM, 0 em 2018)"
+  },
+  {
+   "hipotese": "o BWEB teria seções com aptos diferente de comparecimento + abstenções nessas UFs",
+   "teste": "invariante por seção no BWEB",
+   "resultado": "0 seções com diferença e 0 com comparecimento zero em SE 2014-t1 e 2014-t2 (4.760 seções), AM 2022-t1 e 2022-t2 (7.453), MA 2016-t1 (15.928) e PA 2016-t1 (16.919). AC e AL de 2016 não têm BWEB de prefeito no disco"
+  },
+  {
+   "hipotese": "as linhas de 2016 do MA e do PA teriam correspondência em outra família",
+   "teste": "seções da CEFT de 2016-t1 sem linha no BWEB de prefeito",
+   "resultado": "MA: 3 seções só na CEFT, das quais 2 com origem 'T', marca '*' e sem urna efetivada (Chapadinha 7617, zona 42, seção 220; Coroatá 7692, zona 8, seção 146) e 1 com origem 'U' e urna efetivada igual à esperada (Pindaré-Mirim 8672, zona 43, seção 112). PA: 1 seção, com origem 'T', marca '*' e sem urna efetivada (Itaituba 4715, zona 34, seção 585). Nas 11 UFs a CEFT de 2016-t1 tem 4 seções com origem 'T'; a quarta (Barra do Corda 7315, zona 23, seção 269) tem linha no BWEB"
+  },
+  {
+   "hipotese": "o CSV da camada descreveria as 11 linhas",
+   "teste": "leitura de relatorios/verificacoes/varredura_forense/C1/C1-14_quarentena_regional_x_bweb.csv e dos resultados anteriores da camada",
+   "resultado": "CSV sem nenhuma linha de dados; research/varredura_forense/resultados_anteriores/varredura_C1__*.json traz só o resumo (11 linhas, 273 aptos, 0 votos), sem chaves"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "seção sem votação (não instalada ou sem resultado de urna), contada em aptos e sem comparecimento nem abstenção",
+   "previsao": "resíduo de aptos na fonte oficial nas mesmas UFs e pleitos e em nenhuma outra; seção com urna esperada e sem urna efetivada na CEFT; nenhuma linha no BWEB; nenhum voto",
+   "o_que_os_dados_mostram": "resíduo oficial exatamente em SE 2014 e AM 2022 e em nenhuma outra zona do país nos três anos presidenciais; em 2016, 3 seções do MA e do PA com urna esperada, sem efetivada e sem BWEB, na contagem prevista. A seção não foi identificada em nenhum dos 6 casos presidenciais, e nos de 2016 a ligação com a quarentena é só pela contagem",
+   "sustenta": true
+  },
+  {
+   "hipotese": "erro de 2 (ou de 84) no campo de aptos da referência, sem seção por trás",
+   "previsao": "resíduo sem repetição entre turnos e sem seção correspondente no detalhe",
+   "o_que_os_dados_mostram": "o resíduo se repete idêntico nos dois turnos nas três zonas; a existência das seções no detalhe só era visível na pasta de quarentena, que não está no disco. Não excluída",
+   "sustenta": false
+  }
+ ],
+ "controles": "Referência por zona, exterior: 37 localidades com resíduo em 2014 (684 aptos), 33 em 2018 (470) e 41 em 2022 (573), iguais nos dois turnos; a quarentena regional não tinha linhas do exterior. 2018 no Brasil: nenhuma zona com resíduo. CEFT com origem 'T' nas 11 UFs: 4 seções em 2016-t1, nenhuma em 2014-t1, 2014-t2 e 2016-t2. Coroatá zona 8 seção 146 reaparece no BWEB de presidente de 2018-t1 com 31 aptos e 29 comparecimentos; as outras duas candidatas não aparecem em 2012, 2014, 2018 nem 2020.",
+ "materialidade": "0 votos: comparecimento e abstenções das fontes coincidem e as linhas têm comparecimento zero. O efeito é só no total de aptos: 4 eleitores por turno em 2014 (em 142.822.046 aptos da referência) e 84 por turno em 2022 (em 156.454.011); os 97 aptos atribuídos às linhas de 2016 não foram conferidos. Sem relação com margem de nenhum pleito.",
+ "o_que_falta": "A pasta storage-regional/quarantine (ou nova captura do detalhe de votação por seção de SE 2014, AM 2022 e AC, AL, MA e PA 2016) para nomear as seções; eleitorado por seção e por local de votação desses pleitos; registro dos TREs sobre seções não instaladas.",
+ "nao_conferido": "Não li as 11 linhas (pasta ausente; CSV da camada vazio): município, zona, seção e aptos de cada uma, a ausência no BWEB e a ausência nas listas de agregadas ficam como no registro de 05/11, sem reconferência. A soma de 273 aptos não foi refeita (176 conferidos por zona). As seções de SE e AM não foram identificadas. As três candidatas de 2016 (MA e PA) não foram ligadas à quarentena por chave, só pela contagem; seus aptos em 2016 não estão em nenhum arquivo do disco. AC e AL de 2016: nada conferido. Não há referência por zona de eleições municipais no disco. O significado de origem 'T' na CEFT de 2016 foi lido por analogia com 'Totalização' na CEFT de 2018, sem documentação.",
+ "altera_publicado": false,
+ "errata": "No registro, a fonte indicada (C1-14_quarentena_regional_x_bweb.csv) está vazia desde a rodada de 27/11; a referência que resta é docs/RELATORIO_EXECUCAO.md. Acrescentar que 6 das 11 linhas (SE 2014 e AM 2022) são o mesmo resíduo dos dossiês C4-04 de Aracaju, Nossa Senhora do Socorro e Manaus (zonas 27, 34 e 68), e que para MA e PA de 2016 há três seções candidatas na CEFT (Chapadinha 42/220, Coroatá 8/146, Itaituba 34/585)."
+}

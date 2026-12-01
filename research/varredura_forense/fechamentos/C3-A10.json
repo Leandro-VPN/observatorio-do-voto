@@ -1,0 +1,73 @@
+{
+ "id_sugerido": "C3-A10",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "A contagem foi refeita a partir do BU (abertura) e da passada nacional de logs (primeiro voto) e bateu: 152 seções de 2026-T2 com primeiro voto às 9h ou depois pelo relógio local da urna (as mesmas 152 do CSV do script), 90 com abertura do BU às 9h ou depois, e 27 seções sem troca de urna com mais de 60 min entre a abertura e o primeiro voto, em 486.772 (0,0055%). A regra do script usa o relógio local sem converter o fuso: inclui as 10 seções de Fernando de Noronha, onde 9h locais são o horário normal de abertura, e deixa de fora 9 seções de AM, MT, RO e MS com primeiro voto às 9h de Brasília ou depois. Com a hora de Brasília são 151 seções: 84 com abertura às 9h ou depois, 28 com troca de urna ou contingência e 39 sem nenhuma das duas; destas 39, 9 abriram entre 8h30 e 9h e votaram em seguida, 3 esperaram de 49 a 58 min e 27 esperaram mais de 60 min. Nessas 27 a urna foi ligada cedo, emitiu a zerésima e ficou pronta para receber votos (20 delas entre 8h00 e 8h01 de Brasília): não é urna ligada tarde. Em 11 das 27 houve desligamento e religamento da mesma urna entre a abertura e o primeiro voto; 9 são seções de até 63 eleitores presentes sem religamento; restam 7 seções de 87 a 252 presentes em que o log mostra a urna pronta e ociosa por 61 a 196 min, sem causa registrada. O padrão é menor em 2026-T2 que nos outros três pleitos com a mesma regra, e por isso não é próprio deste turno; a causa das 7 seções maiores não está no log, e o status permanece PLAUSIVEL-EXPLICAVEL.",
+ "reproducao": {
+  "numero_principal": "152 seções com primeiro voto ≥ 9h (hora local): 90 com abertura do BU ≥ 9h, 27 com contingência e abertura antes das 9h, 35 sem nenhuma das duas; 27 seções sem troca com espera > 60 min em 491.802 (0,0055%)",
+  "refeito": "152 seções, as mesmas do CSV (BA 25, RJ 22, MG 20, PE 15, PA 12, PR 10, SP 10): 90 com abertura ≥ 9h local; 28 com troca ou contingência (mais de um log, log de contingência ou BU de urna reserva) e abertura antes das 9h; 34 sem nenhuma das duas (o script conta 27 e 35 porque usa só a marca de contingência da base de faixas; uma das 35 tem mais de um log). Espera > 60 min sem troca: 27 em 486.772 seções com abertura e primeiro voto (0,0055%); o denominador 491.802 do registro não foi reproduzido (C3-07_resumo_pleito_classe.csv traz 486.772). Com a hora de Brasília: 151 seções (84 / 28 / 39).",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2): research/varredura_forense/bu/secoes_2026-t2.parquet (data_hora_abertura, tipo_urna_ds, comparecimento_bu) juntado por uf+municipality+zone+section a research/varredura_forense/logs/logs_2026-t2.parquet (papel='secao': min(primeiro_voto), count(*), bool_or(contingencia), min(zeresima), ligamentos_dia_instantes). Fuso por município = 8 − moda da hora de abertura do BU, igual a desloc_h de research/padroes_2t/base_2026.parquet nas 497.895 seções com esse campo. Regra local: primeiro_voto ≥ 09:00:00 no relógio da urna; regra de Brasília: primeiro_voto + desloc_h ≥ 09:00:00. Exterior (ZZ) fora. Mesmas consultas em secoes_/logs_ de 2022-t2, 2026-t1 e 2022-t1. Oito pacotes de log abertos com auditabr.logs.read_log para ler os eventos entre a abertura e o primeiro voto."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Fuso: a regra em hora local trata de modo diferente as UFs de outro fuso",
+   "teste": "Refazer com a hora de Brasília (desloc_h) e listar as seções que entram e saem",
+   "resultado": "Confirmado como defeito da regra, de efeito pequeno. Saem 10 seções de PE, todas de Fernando de Noronha (abertura às 9h locais, 8h de Brasília; estavam no grupo de 90 com abertura ≥ 9h, não no de 35). Entram 9 seções com primeiro voto entre 8h e 9h locais em AM 3, MT 3, RO 2 e MS 1; 5 delas (MT 3, AM 2) sem troca nem abertura tardia. O total passa de 152 para 151 e o grupo sem nenhuma das duas, de 34 para 39. O indicador de espera (primeiro voto − abertura) não depende do fuso e dá 27 nas duas contas."
+  },
+  {
+   "hipotese": "Primeiro voto lido errado por log incompleto ou de urna substituta",
+   "teste": "Número de logs por seção, marca de contingência e tipo de urna do BU nas 39; comparação do instante de abertura do BU com o marco 'Urna pronta para receber votos' do log",
+   "resultado": "As 39 têm um só log, sem contingência e com BU de urna de seção. A abertura do BU e a do log coincidem (diferença de 0 ou 1 s nas 39). Nos 8 pacotes abertos o primeiro 'O voto do eleitor foi computado' do dia é o instante registrado na base."
+  },
+  {
+   "hipotese": "A categoria 'sem contingência nem abertura tardia' incluiria aberturas atrasadas de menos de uma hora",
+   "teste": "Hora de abertura do BU e espera até o primeiro voto nas 39",
+   "resultado": "9 das 39 abriram entre 8h44 e 8h59 de Brasília e tiveram o primeiro voto de 1 a 24 min depois (abertura atrasada, não espera); 3 abriram entre 8h03 e 8h13 e esperaram de 49 a 58 min. O número que mede espera longa é 27, não 35 ou 39."
+  },
+  {
+   "hipotese": "Urna ligada tarde",
+   "teste": "Primeiro ligamento do dia, zerésima e abertura nas 27 com espera > 60 min",
+   "resultado": "Nas 27 a zerésima é anterior à abertura; o primeiro ligamento do dia é anterior às 8h de Brasília em 25 e ocorreu às 8h00min48 e às 8h12min01 nas outras duas; 20 ficaram prontas entre 8h00min01 e 8h00min59 e as outras 7 entre 8h01 e 8h21. A urna estava ligada e aberta no horário."
+  },
+  {
+   "hipotese": "Comparação com 2022-T2 do registro feita em universos diferentes (11 UFs contra o país)",
+   "teste": "Mesma regra na passada nacional de 2022-T2, 2026-T1 e 2022-T1",
+   "resultado": "Espera > 60 min sem troca: 2022-T2 30 em 445.856 (0,0067%); 2026-T1 72 em 490.846 (0,0147%); 2022-T1 121 em 455.949 (0,0265%); 2026-T2 27 em 486.772 (0,0055%). O registro traz 21 em 352.553 para 2022-T2 (11 UFs, leitor antigo); com o país inteiro a conclusão é a mesma."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Seção pequena sem eleitor na primeira hora",
+   "previsao": "A taxa de espera > 60 min cai fortemente com o tamanho da seção; as seções afetadas são pequenas; o log mostra a urna pronta e ociosa",
+   "o_que_os_dados_mostram": "A taxa cai com o tamanho (seções sem troca, por comparecimento): até 30 presentes 3 em 159 (1,9%); 31 a 60, 4 em 990 (0,40%); 61 a 100, 4 em 3.824 (0,10%); 101 a 200, 5 em 67.236 (0,007%); mais de 200, 11 em 414.563 (0,003%). Explica 9 das 27 (16 a 63 presentes, sem religamento). Não explica as 18 restantes: 16 delas têm mais de 100 presentes.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Interrupção técnica logo depois da abertura, resolvida na mesma urna (sem troca nem contingência)",
+   "previsao": "Novo ligamento da urna entre a abertura e o primeiro voto; no log, votação suspensa, desligamento e reinício",
+   "o_que_os_dados_mostram": "11 das 27 têm ligamento entre a abertura e o primeiro voto (ligamentos_dia_instantes). Nos dois pacotes abertos desse tipo (BA 36919/101/236 e MG 44857/109/95) o log traz 'Votação suspensa', 'Urna desligada pela chave', nova verificação de assinaturas, 'Mesário confirmou o reinício da votação' e o primeiro voto 5 a 8 min depois do religamento (11h09 → 11h14; 10h02 → 10h10).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Abertura atrasada não refletida no carimbo (a urna ficou pronta às 8h, mas a mesa só começou a atender depois)",
+   "previsao": "Urna pronta às 8h00min01, nenhum eleitor identificado até o primeiro voto, sem religamento, em seção de tamanho comum",
+   "o_que_os_dados_mostram": "É o que se vê em 7 seções de 87 a 252 presentes sem religamento. Nos pacotes abertos: PI 12190/98/389 (164 presentes) e PA 4367/89/75 (87) não têm nenhum evento além das linhas periódicas de estado entre a abertura e o primeiro voto (9h28 e 10h36); RJ 58041/152/99 (252) idem até 9h05; ES 56979/21/244 (181) registrou mesário às 8h00 e só identificou o primeiro eleitor às 9h40; MG 43834/212/174 (226) recebeu 3 justificativas e 2 consultas sem eleitor encontrado antes do primeiro voto às 9h26; MG 44857/109/94 (107) teve 5 identificadores digitados sem habilitação, registrou a urna desconectada da rede elétrica (0,00 V às 10h51, volta da rede às 11h13) e só teve voto às 11h15, na mesma zona e município em que a seção 95 foi desligada e religada. O log é compatível com a mesa parada por motivo externo à urna (falta de energia no caso de MG 44857), mas o motivo não está registrado.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Padrão próprio do 2º turno de 2026",
+   "previsao": "Contagem e taxa maiores em 2026-T2 que nos outros pleitos; as mesmas seções repetindo o atraso",
+   "o_que_os_dados_mostram": "Com a regra de Brasília: 2026-T2 151 seções (39 sem troca nem abertura tardia); 2022-T2 371 (44); 2026-T1 477 (189); 2022-T1 1.585 (264). 2026-T2 tem a menor contagem e a menor taxa de espera > 60 min dos quatro pleitos. Das 27 seções, 1 teve espera > 60 min também em 2026-T1 (mediana da espera nelas no 1º turno: 5,8 min).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Primeiro voto ≥ 9h de Brasília (total / abertura ≥ 9h / troca ou contingência com abertura antes / nenhuma das duas): 2026-T2 151 / 84 / 28 / 39; 2022-T2 371 / 245 / 82 / 44; 2026-T1 477 / 213 / 75 / 189; 2022-T1 1.585 / 1.007 / 314 / 264. Pela regra local do script: 152, 358, 384 e 1.536. Espera > 60 min sem troca: 27, 30, 72 e 121 seções (0,0055%, 0,0067%, 0,0147% e 0,0265%). Nas 27 seções de 2026-T2 o comparecimento foi de 79,27% no 2º turno e 78,29% no 1º (país: 80,78% e 78,92%).",
+ "materialidade": "Comparecimento das 152 seções: 33.798 votos (0,76% da margem de 4.430.099 do 2º turno); das 39 sem troca nem abertura tardia pela hora de Brasília: 6.659 (0,15%); das 27 com espera acima de 60 min: 4.232 (0,10%), dos quais 2.479 para o 13 e 1.645 para o 22. É um teto: os eleitores dessas seções votaram mais tarde no mesmo dia e nada no dado indica efeito sobre o resultado. O registro traz 32.682 como máximo, valor que não reproduzi (33.798 pelo comparecimento do BU; 33.749 pela soma de votos_log do CSV).",
+ "o_que_falta": "As atas das mesas receptoras das 7 seções maiores sem religamento (MG 44857/109/94, PA 4367/89/75, ES 56979/21/244, PI 12190/98/389, MG 43834/212/174, RJ 58041/152/99, MG 48410/187/365) e das 11 com religamento, com o registro de ocorrências da primeira hora (falta de energia, ausência de mesário, problema no terminal).",
+ "nao_conferido": "A causa da espera nas 7 seções maiores sem religamento (não está no log). Foram abertos 8 dos 27 pacotes de log, escolhidos entre os de maior espera e maior comparecimento, não uma amostra aleatória; os outros 19 foram classificados só pelos campos consolidados (ligamentos_dia_instantes, comparecimento). O denominador 491.802 e o valor 32.682 do registro não foram reproduzidos. Para 2022 a base de BU consolidada não traz o comparecimento, de modo que a taxa por tamanho de seção foi calculada só para 2026-T1 e 2026-T2. O fuso foi estimado pela moda da hora de abertura por município e conferido com desloc_h só em 2026.",
+ "altera_publicado": false,
+ "errata": "Correção do registro e do dossiê A-C3-010: (1) o denominador da espera > 60 min sem troca é 486.772 seções (C3-07_resumo_pleito_classe.csv), não 491.802; a taxa de 0,0055% não muda. (2) O controle de 2022-T2 (21 em 352.553) é de 11 UFs; no país inteiro são 30 em 445.856 (0,0067%), e 72 em 490.846 em 2026-T1. (3) A regra em hora local inclui as 10 seções de Fernando de Noronha (abertura normal às 9h locais) e exclui 9 de AM, MT, RO e MS; pela hora de Brasília são 151 seções: 84 com abertura às 9h ou depois, 28 com troca ou contingência e 39 sem nenhuma das duas, das quais 27 com espera acima de 60 min. (4) Materialidade máxima: 33.798 (comparecimento das 152 seções), não 32.682. O status não muda.",
+ "titulo_corrigido": "Primeiro voto às 9h de Brasília ou depois em 2026-T2: 151 seções, 39 delas sem troca de urna nem abertura tardia (27 com mais de 60 min entre a abertura e o primeiro voto)",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

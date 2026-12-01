@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C1-A02",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Refiz a contagem: a tabela secoes_t1_t2 tem 499.178 seções, 499.176 com BU nos dois turnos e 2 só no 2º turno, que são MG 41238/39/168 (Belo Horizonte) e MG 50075/47/41 (Piedade dos Gerais). No 1º turno de 2026 as duas estão no BWEB de governador e no de presidente de MG com junta e turma apuradoras 1/1 e data de abertura vazia; são as únicas com esse marcador em 384.987 seções de governador (11 UFs) e em 52.062 de presidente (MG). A CEFT de 2026-t1 marca origem 'Sistema de apuração' só nelas, e o índice do zip de MG traz para os dois stems busa.dat, imgbusa.dat, logsa.jez, rdv.dat e sa.vsc, sem bu.dat (52.060 bu.dat para 52.062 stems). O comparecimento no BWEB é 281 + 278 = 559, igual ao achado. Somando os BUs binários por município contra o oficial, 5.569 de 5.571 municípios fecham em seções, aptos e comparecimento, e os 2 que diferem diferem exatamente pelos valores dessas seções (−1 seção, −501 aptos, −281 comparecimentos; −1, −379, −278). No 2º turno as duas seções têm BU comum de urna (votacaoUE, abertura 08:00:01). São as mesmas seções dos fechamentos C4-01-MG-41238, C4-01-MG-50075 e C5-10-A. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2 seções de MG só no 2º turno em secoes_t1_t2; comparecimento no 1º turno (BWEB) 281 + 278 = 559; 5.569 de 5.571 municípios batendo com o oficial",
+  "refeito": "2 seções (_merge = right_only): MG 41238/39/168 e MG 50075/47/41; BWEB 2026-t1: 501 aptos/281 comparecimentos e 379/278, soma 880/559; 5.569 de 5.571 municípios iguais; diferenças −1/−501/−281 (41238) e −1/−379/−278 (50075)",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2): relatorios/verificacoes/virada_1t_2t_2026/secoes_t1_t2.parquet (t1_stem, t2_stem, _merge); uma linha por seção de research/bu/2026-t1/*_GOVERNADOR.parquet e research/estados/MG/2026-t1/bu.parquet (NR_JUNTA_APURADORA, NR_TURMA_APURADORA, DT_ABERTURA, QT_APTOS, QT_COMPARECIMENTO, QT_VOTOS por NR_VOTAVEL) contra research/varredura_forense/bu/secoes_2026-t1.parquet; soma por município de secoes_2026-t1.parquet (e6257_aptos, e6257_c1_comparecimento) contra research/segundo_turno_2026/mun_todos.parquet (t1_secoes, t1_eleitorado, t1_comparecimento); research/ceft/2026-t1/<UF>.parquet (DS_ORIGEM_VOTO); research/estados/MG/2026-t1/remote-inventory.json (nomes dos membros dos dois stems)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção entre turnos (seção com chave diferente no 1º turno)",
+   "teste": "Anti-junção por (uf, municipality, zone, section) entre os BUs decodificados de 2026-t2 e de 2026-t1, por base independente da tabela do estudo (research/varredura_forense/bu/secoes_2026-t1.parquet e secoes_2026-t2.parquet).",
+   "resultado": "2 BUs do 2º turno sem BU no 1º (as mesmas duas seções) e 0 no sentido inverso; 499.176 e 499.178 chaves distintas."
+  },
+  {
+   "hipotese": "BU do 1º turno existente no zip e não coletado",
+   "teste": "Índice do zip de MG (remote-inventory.json): membros dos stems o03220mg4123800390168 e o03220mg5007500470041; contagem de bu.dat.",
+   "resultado": "Os dois stems só têm busa.dat, imgbusa.dat, logsa.jez, rdv.dat e sa.vsc; o índice tem 52.060 membros bu.dat, igual à base decodificada e ao inventário."
+  },
+  {
+   "hipotese": "Dado de outro turno",
+   "teste": "Prefixo do stem (o03220 no 1º turno; o03221 no 2º), DT_EMISSAO_BU do BWEB.",
+   "resultado": "BWEB do 1º turno com emissão em 04/10/2026 22:07:21 e 22:23:23; BUs do 2º turno emitidos em 25/10/2026 17:03:43 e 17:06:15."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) Apuração pelo sistema de apuração (SA) no 1º turno",
+   "previsao": "(a) junta apuradora preenchida e abertura vazia só nessas seções; (b) CEFT 'Sistema de apuração' só nelas; (c) busa.dat no lugar de bu.dat no zip; (d) a diferença município a município entre BUs e oficial é exatamente o resultado dessas seções; (e) BU comum no 2º turno.",
+   "o_que_os_dados_mostram": "Tudo confirmado: (a) 2 de 384.987 (governador, 11 UFs) e 2 de 52.062 (presidente, MG), as mesmas; (b) 2 seções em 2026-t1 nas 11 UFs; (c) índice do zip; (d) −501/−281 e −379/−278, iguais ao BWEB; (e) votacaoUE, abertura 08:00:01, 365 e 295 comparecimentos.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Seção criada entre os turnos",
+   "previsao": "Ausente do BWEB e da CEFT do 1º turno.",
+   "o_que_os_dados_mostram": "As duas seções estão no BWEB (governador e presidente) e na CEFT do 1º turno, com votos.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) BU de urna não coletado",
+   "previsao": "bu.dat no índice do zip.",
+   "o_que_os_dados_mostram": "Não há bu.dat para esses stems.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra em 2022: 116 seções (1º turno) e 43 (2º turno) com o marcador, todas sem BU de urna, e nenhuma seção com BU com o marcador; nas 11 UFs com CEFT, 10 e 8 seções com origem 'Sistema de apuração', as mesmas do marcador (ver C1-A01). Em 2026-t1 não há outra seção com o marcador nas 11 UFs.",
+ "materialidade": "559 comparecimentos nas duas seções (presidente: 13: 233 = 130 + 103; 22: 242 = 117 + 125; saldo −9), já incluídos no total oficial. Contra: margem 13−22 do 1º turno de 2026 de −588.612 em MG e −2.238.452 no país sem exterior (mun_todos).",
+ "o_que_falta": "Conteúdo do busa.dat das duas seções e ata da junta apuradora (motivo da apuração pelo SA).",
+ "nao_conferido": "Não li busa.dat, imgbusa.dat nem logsa.jez (zips fora do HD, sem rede): a igualdade entre o BU do SA publicado e o BWEB não foi conferida. O motivo da apuração pelo SA não está nos dados. O BWEB de presidente de 2026-t1 só está no HD para MG.",
+ "altera_publicado": false,
+ "errata": ""
+}

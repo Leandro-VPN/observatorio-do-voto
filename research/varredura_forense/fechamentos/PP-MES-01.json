@@ -1,0 +1,106 @@
+{
+ "id_sugerido": "PP-MES-01",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "As contagens dos três pleitos foram refeitas por consulta própria sobre a extração (research/varredura_forense/mesarios/<pleito>/part-*.parquet) e bateram em todos os números: 23, 23 e 20 títulos de mesário registrados em municípios diferentes no dia do pleito (2022-t2, 2026-t1, 2026-t2), menor intervalo 1 s, 3 s e 21 s, até 60 s em 5, 4 e 3 casos. A hipótese de número digitado errado tem previsões confirmadas em parte dos casos: em 47 dos 66 o título tem dois registros numa seção e um só na outra; no lado do registro único o título quase nunca é eleitor da seção (1/27, 1/20, 0/22, contra 33% a 37% na referência), não volta à mesma seção no outro turno em 2026 (0 de 42 unidades, contra 86% na referência) e em 26 dos 66 casos há, na mesma seção, outro título com um único registro no outro período do dia e a mesma distância de até 4 dígitos (9/27, 9/20, 8/22 unidades, contra 2,2% a 2,9% na referência) — esse outro título é o mesário habitual da seção (presente no outro turno). A hipótese rival de uma mesma pessoa presente nos dois lugares não se sustenta como presença física na maioria: nenhum título repete o mesmo par de municípios nos dois turnos de 2026 e os 8 casos com registro completo nas duas seções têm registros a 66–463 s um do outro em municípios diferentes. Ficam sem causa identificada: 40 das 69 unidades de registro único sem proximidade de dígitos (distância 5 ou mais), os 8 casos completos nas duas seções, 13 casos dentro da mesma zona eleitoral (o acaso daria cerca de 0,1) e 2 títulos de 2022 que aparecem no mesmo par de municípios também no dia do 1º turno. Por isso o status fica PLAUSIVEL-EXPLICAVEL: explicação benigna compatível e parcialmente confirmada, não confirmada para todos os casos; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "títulos de mesário registrados em seções de municípios diferentes no dia do pleito: 23 (2022-t2), 23 (2026-t1), 20 (2026-t2)",
+  "refeito": "23 / 23 / 20. Também bateram: títulos distintos 1.845.628 / 1.986.933 / 1.988.365; pares (título, seção) 1.850.860 / 1.994.272 / 1.993.318; seções com registro 470.703 / 498.972 / 499.087; títulos em mais de uma seção 5.153 / 7.171 / 4.824; por alcance (mesmo município e zona | mesmo município, outra zona | mesma UF, outro município | UFs diferentes) 5.123|7|20|3, 7.140|8|20|3, 4.802|2|16|4; menor intervalo 1 / 3 / 21 s; até 60 s 5 / 4 / 3; até 600 s 15 / 14 / 10; padrão de registros por seção 1 e 2: 15 / 18 / 14, 2 e 2: 2 / 4 / 2, 1 e 1: 6 / 1 / 4; nenhum título de caso em comum entre os três pleitos.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) sobre research/varredura_forense/mesarios/<pleito>/part-*.parquet: linhas com evento = 'Mesário # registrado' e ts no dia do pleito; agrupamento direto por (tid, uf, municipality, zone, section, ts) e depois por (tid, seção), sem o SELECT DISTINCT de scripts/mesarios_analise.py; casos = tid com mais de um (uf, municipality); intervalo = menor diferença entre todos os registros do dia das duas seções, hora convertida para Brasília pela UF. Conferência linha a linha com research/varredura_forense/mesarios/repetidos_<pleito>.parquet (alcance de outro município): 46/46/40 linhas iguais em tid, seção, n_registros, intervalo_min_s e dist_min_log. Nenhum pacote de log foi aberto; a chave em build/ não foi lida; nenhum número de título foi visto."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "linhas duplicadas por membros aninhados do pacote (depth 1) ou por outro aplicativo",
+   "teste": "contagem por papel/depth/app e refazer os casos só com depth 0",
+   "resultado": "todas as linhas são app VOTA e papel 'secao'; nenhuma (seção, título, instante) duplicada; só com depth 0 os casos continuam 23/23/20 (1 das 132 unidades de caso tem linha em depth 1)."
+  },
+  {
+   "hipotese": "evento de outro dia (1º turno ou teste) contado no dia do pleito",
+   "teste": "filtro pelo dia em ts; contagem separada das linhas de outros dias",
+   "resultado": "os logs do 2º turno trazem também o dia do 1º turno (3.455.210 linhas em 2022-t2 e 3.736.271 em 2026-t2), todas fora da contagem; no dia do 1º turno, medido pelos logs do 2º, há 27 (02/10/2022) e 22 (04/10/2026) títulos em municípios diferentes."
+  },
+  {
+   "hipotese": "o mesmo log embalado em pacotes de dois municípios",
+   "teste": "títulos em comum, no dia, entre as duas seções de cada caso",
+   "resultado": "em todos os 66 casos as duas seções têm exatamente 1 título em comum (o do caso); os demais mesários são diferentes."
+  },
+  {
+   "hipotese": "número lido não é título (parser) ou colisão do identificador",
+   "teste": "colunas digitos e dv_ok das linhas de registro; tamanho do identificador",
+   "resultado": "100% das linhas de registro do dia têm 12 dígitos e dígitos verificadores válidos; o identificador tem 64 bits (colisão desprezível para cerca de 2 milhões de títulos por pleito). O conteúdo bruto do log não foi relido."
+  },
+  {
+   "hipotese": "fuso horário cria intervalos curtos falsos",
+   "teste": "casos em UFs com hora diferente de Brasília",
+   "resultado": "os casos em MT e MS têm as duas seções na mesma UF; o intervalo não depende da conversão. Oeste do AM e Fernando de Noronha seguem a hora da UF (aproximação do script); não há caso no AM."
+  },
+  {
+   "hipotese": "a referência de intervalos ao acaso não tem o mesmo padrão dos casos",
+   "teste": "pares ao acaso por tipo (2 registros x 1 registro de manhã x 1 registro no fim) e, por caso, troca de um dos lados por 20.000 unidades ao acaso do mesmo tipo em outro município",
+   "resultado": "a referência do resumo (33,0% / 13,7% / 31,6% até 60 s) é dominada por pares em que os dois lados têm abertura e encerramento; para 2 registros x 1 registro a proporção ao acaso é 20,7% / 5,5% / 10,2%. Esperado por caso até 60 s: 3,6 / 1,8 / 2,3 contra 5 / 4 / 3 observados."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "número digitado errado no terminal, que coincide com o título de mesário de outro município — previsão (a): completo numa seção, uma única vez na outra",
+   "previsao": "dois registros (abertura e encerramento) numa seção e um só na outra",
+   "o_que_os_dados_mostram": "15/23, 18/23 e 14/20 casos (47 de 66); 1 e 1 em 6, 1 e 4 (11); 2 e 2 em 2, 4 e 2 (8).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "número digitado errado — previsão (b): na seção do registro único há outro título a poucos dígitos",
+   "previsao": "dist_min_log pequena no lado único e normal no lado completo. dist_min_log (scripts/mesarios_titulos.py, função distancia) é o menor número de posições diferentes entre o título e qualquer outro título citado em linha de mesário do MESMO arquivo de log (todos os dias do log), com troca de dois vizinhos contando 1; é calculada antes do embaralhamento e não mede dígito a mais ou a menos",
+   "o_que_os_dados_mostram": "lado único: distância até 4 em 11/27, 9/20 e 9/22 (41% a 45%) contra 5,5% / 5,2% / 5,9% nos registros únicos de títulos sem repetição e 3,5% / 3,0% / 3,2% em todos; até 2 em 8/27, 3/20, 2/22 contra 1,4% / 1,3% / 1,7%; mediana 5 / 5,5 / 6 contra 7. Lado com 2 registros: até 4 em 2 de 63 (como a referência). Assinatura mais estrita — outro título com um único registro no outro período do dia e a mesma distância de até 4: 9/27, 9/20, 8/22 unidades (26 dos 66 casos) contra 2,17% / 2,42% / 2,88% (binomial p < 1e-6 em cada pleito). Mas 40 das 69 unidades de registro único têm distância 5 ou mais.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "número digitado errado — previsão (c): o registro único é seguido logo depois de novo registro com outro título (correção)",
+   "previsao": "outro título de registro único na mesma seção até 10 minutos depois",
+   "o_que_os_dados_mostram": "não ocorre: 0/27, 2/20 e 0/22. O que aparece é troca por período: em 19/27, 15/20 e 13/22 unidades há outro título com um único registro no outro período do dia; esse título complementar está na mesma seção no outro dia de votação em 18/20, 16/17 e 19/19 dos complementares, e o título do caso em 1, 0 e 0. Ou seja, o número ficou valendo naquele período e o mesário habitual da vaga aparece com o seu título no outro período e no outro turno.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "número digitado errado — previsão (d): taxa estável e proporcional ao número de registros",
+   "previsao": "mesma taxa por registro nos três pleitos",
+   "o_que_os_dados_mostram": "6,53 / 6,14 / 5,26 casos por milhão de registros (3.519.974 / 3.748.481 / 3.805.471 registros); 12,4 / 11,5 / 10,0 por milhão de pares (título, seção); qui-quadrado de homogeneidade 0,53 com 2 graus de liberdade.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "número digitado errado — previsão (e): nenhum título repete o mesmo par de lugares nos dois turnos",
+   "previsao": "o lado do registro único não reaparece no outro turno; o lado completo reaparece",
+   "o_que_os_dados_mostram": "2026: nenhum título de caso aparece nos mesmos dois municípios no outro turno (0 de 43); unidades de registro único presentes na mesma seção no outro turno 0/20 e 0/22 (referência 85,6% para registro único e 96,7% para 2 registros); lado com 2 registros presente na mesma seção no outro turno 22/26 e 15/18. 2022-t2 (dia do 1º turno lido nos logs do 2º): 2 dos 23 títulos aparecem nos mesmos dois municípios também em 02/10/2022 — um no PA, com um registro de manhã em cada município nos dois turnos, e um na BA, com registro único de manhã num município e completo no outro nos dois turnos; os dois têm distância 1 num dos lados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "número digitado errado — o título do lado único não é do caderno da seção",
+   "previsao": "linha 'Mesário # não é eleitor da seção' no lado único",
+   "o_que_os_dados_mostram": "é eleitor da seção em 1/27, 1/20 e 0/22 unidades de registro único, contra 32,9% / 37,3% / 35,7% dos registros únicos e 30,8% / 32,3% / 32,1% dos registros duplos numa amostra de 1% das seções; no lado com 2 registros dos casos, 5/19, 7/26, 3/18.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "rival: a mesma pessoa registrada como mesário em dois lugares",
+   "previsao": "registro completo nas duas seções; mesmo par de lugares nos dois turnos; intervalos compatíveis com deslocamento",
+   "o_que_os_dados_mostram": "completo nas duas: 8 de 66 (2, 4, 2). Nesses 8 o menor intervalo entre registros das duas seções é 77 e 81 s (2022-t2), 66, 98, 342 e 463 s (2026-t1), 225 e 244 s (2026-t2); entre as aberturas, 443 a 1.751 s. Pares: um município de PE x São Paulo/SP; dois municípios da zona 94 de SP; Rio de Janeiro x Angra dos Reis; Camaragibe x São Lourenço da Mata; Ataléia/MG x Goianésia/GO; Jardinópolis x Brodowski (zona 204); Arujá x Santa Isabel; Santa Maria da Serra x São Pedro (zona 130) — 3 na mesma zona, 2 entre UFs. Em nenhum dos 8 o título está nos dois municípios no outro turno; em 2 deles o log da seção traz, no outro turno, um título a 2 e a 4 dígitos do repetido (em São Paulo/SP 2022 é o título que ocupou a mesma vaga, com abertura e encerramento, no 1º turno).Em 1 caso de 2026-t1 o mesmo título tem habilitações por biometria nas duas seções em horários sobrepostos (08:14–13:04 e 09:04–16:02), o que indica duas pessoas. Não há coordenada de município no disco: distância em km não calculada.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "pessoa ligada à zona eleitoral que passou por seções de municípios vizinhos (mesma zona)",
+   "previsao": "casos concentrados em pares de municípios da mesma zona, com intervalos de vários minutos ou horas",
+   "o_que_os_dados_mostram": "13 dos 66 casos estão na mesma zona (5, 2, 6), contra cerca de 0,04 esperado por pleito em pares ao acaso de mesários da mesma UF em municípios diferentes; só 1 dos 26 casos com assinatura de dígitos é da mesma zona. Intervalos dos 13: 81, 98 e 244 s nos três completos nas duas seções; 584 a 3.543 s em cinco; cerca de 9 h em cinco (registro de manhã num município e no encerramento em outro). Sem lista oficial não dá para dizer quem é.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "intervalos curtos são coincidência de horário (abertura e encerramento concentrados)",
+   "previsao": "frequência de intervalos curtos igual à de pares ao acaso do mesmo padrão",
+   "o_que_os_dados_mostram": "até 60 s: 5 / 4 / 3 observados contra 3,6 / 1,8 / 2,3 esperados (total 12 contra 7,8; Poisson p = 0,10); até 600 s: 39 contra 32,7 (p = 0,15); até 5 s: 4 contra 0,74 (p = 0,007, limiar escolhido depois de ver os dados; 3 dos 4 são de 2022-t2, no encerramento). Os intervalos curtos são tão ou um pouco mais frequentes que o acaso, não menos.",
+   "sustenta": true
+  }
+ ],
+ "controles": "Mesma regra nos três pleitos: 23 / 23 / 20 casos, taxa homogênea por registro. Dia do 1º turno medido dentro dos logs do 2º: 27 (2022) e 22 (2026). Referência de registros únicos de títulos sem repetição (173.023 / 229.147 / 173.729 unidades): distância até 4 em 5,5% / 5,2% / 5,9%; assinatura de par com mesma distância até 4 em 2,2% / 2,4% / 2,9%, o que dá cerca de 1.900 / 2.800 / 2.500 pares desse tipo por pleito e uma taxa de coincidência com mesário de outro município de 0,48% / 0,32% / 0,32% deles. Amostra de 1% das seções (4.747 / 5.055 / 5.058) para o perfil de eventos. Persistência de (título, seção) do 1º para o 2º turno de 2026: 96,7% com 2 registros, 85,6% com 1 registro. Títulos repetidos no mesmo município e zona (5.123 / 7.140 / 4.802) não foram reanalisados além da contagem.",
+ "materialidade": "Nenhum voto depende do registro de mesário. Em 2026 o título repetido habilitou eleitores (linha 'Mesário # habilitou o eleitor', sempre junto de 'Biometria do mesário # encontrada nos arquivos coletados') nas duas seções em 3 casos do 1º turno e 1 do 2º, só em uma em 11 e 8, em nenhuma em 9 e 11. Ligadas à ocorrência única: 45 habilitações em 7 das 20 unidades no 1º turno (máximo 12 numa seção) e 31 em 3 das 22 no 2º turno (máximo 25 numa seção) — teto de 76 liberações de eleitor em 2026, feitas por alguém presente na seção sob aquele número. Os logs de 2022 não têm essa linha; lá, 2 das 27 unidades de registro único têm 6 linhas de biometria de mesário encontrada. Margem de referência: não se aplica.",
+ "o_que_falta": "Lista oficial de convocação e de presença de mesários por seção (TRE) dos 66 casos, que diz em qual seção cada titular estava; regra do software da urna para aceitar o título de mesário que não é eleitor da seção (validação de dígito verificador, conferência com cadastro, uso da biometria); na extração, a distância de edição (dígito a mais ou a menos) entre os títulos do mesmo log e a distância direta entre o título repetido e o título complementar, calculadas antes do embaralhamento; coordenadas dos municípios; o texto do esclarecimento do TSE de 23/11/2026.",
+ "nao_conferido": "Nada que exija o número do título: quais dígitos diferem, se a diferença é de substituição ou de deslocamento, se o título complementar e o repetido são mesmo vizinhos entre si (usei a igualdade da menor distância como aproximação), se os títulos existem no cadastro. Não conferido contra cadastro oficial de mesários. Nenhum pacote de log foi aberto: a recontagem é independente de mesarios_analise.py, mas depende da extração de mesarios_titulos.py (leitura das linhas, escolha do log da seção), que não foi refeita. Distância em km entre municípios não calculada (research/ibge/municipios.json não tem coordenada); nomes de município de 2026 lidos de build/mes_casos_2026-t1.log e build/mes_casos_2026-t2.log, não recalculados; nomes de 2022 não levantados. O sentido das linhas de biometria e de 'habilitou o eleitor' foi inferido do próprio log, sem documentação. 2022-t1 e 2024 não têm extração. O esclarecimento do TSE não foi lido (sem rede). Os testes de significância tratam os casos como independentes; o limiar de 5 s foi escolhido depois de ver os dados.",
+ "altera_publicado": false,
+ "errata": "(1) Onde o registro diz que a proporção de intervalos de até 60 s é 'igual ou menor que a de pares de seções tirados ao acaso (33,0%, 13,7% e 31,6%)': em 2026-t1 ela é maior (4/23 = 17,4% contra 13,7%) e, com pares ao acaso do mesmo padrão de registros, o esperado é 3,6 / 1,8 / 2,3 casos contra 5 / 4 / 3 observados — o correto é 'compatível com o acaso, um pouco acima'. (2) A hipótese de 'diferença de poucos dígitos' tem assinatura em 26 dos 66 casos, não em todos; 40 das 69 unidades de registro único têm distância 5 ou mais. (3) A referência de 23% para 'outro mesário com registro único em fase diferente' inclui títulos repetidos dentro do mesmo município; só com títulos sem repetição e separando por manhã/fim do dia ela é 14,3% (2022-t2), 20,3% e 18,9%. (4) Acrescentar: em 2022-t2, 2 dos 23 títulos aparecem nos mesmos dois municípios também no dia do 1º turno (a frase do registro, restrita a 2026, continua correta); 13 dos 66 casos estão na mesma zona eleitoral; 8 têm registro completo nas duas seções."
+}

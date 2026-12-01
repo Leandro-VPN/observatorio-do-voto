@@ -1,0 +1,61 @@
+{
+ "id_sugerido": "C3-A05",
+ "status_final": "EXPLICADO",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Este achado e o C7-09-series são o mesmo conjunto visto por duas camadas: as 400 linhas (seção, urna) do CSV do C3 e as 400 do C7 coincidem uma a uma (75 urnas, comparecimento 78.109). Refiz a contagem a partir do BWEB bruto dos 15 pleitos de 2012-t1 a 2026-t1 (75 urnas e 400 seções, as mesmas 400 chaves do CSV; zero em 2020, 2024 e 2026-t1) e a parte da CEFT direto dos parquets de 2018 a 2026-t1 (4 urnas e 10 seções, 5 e 18, 4 e 8, 2 e 7); bateu. De 2018 em diante, onde o BWEB traz os campos, a divisão é exata: 303 seções têm junta apuradora preenchida e nenhuma abertura, e 23 têm abertura e nenhuma junta. O mecanismo que os dados mostram é um só: a seção sem urna própria no resultado é apurada pelo sistema de apuração (voto em cédula digitado numa urna) ou tem o BU gerado por RED, e o 'número da urna efetivada' passa a ser o da urna em que isso foi feito. Nas 34 urnas com CEFT (81 seções), cada grupo tem no máximo uma seção com origem 'Urna Eletrônica' (17 grupos; em 16 é a seção da própria urna e em 1 uma seção em que ela entrou como contingência) e todas as outras 64 seções têm origem 'Sistema de apuração', SA, C ou 'BU gerado por RED'. Em 2022, das 155 seções só 11 têm arquivo de BU de urna (9 da própria seção e 2 de RED); as outras 144 não têm BU de urna e 143 delas não têm log de urna. Nenhum dos 2.132 pares de seções com a mesma urna tem votos iguais, e no único grupo com dois BUs da mesma urna (SP 71072/389, seções 524 e 529) os hashes e os votos são diferentes; as hipóteses de seção agregada e de erro de digitação não se sustentam; a de urna de contingência que serviu duas seções aparece em um grupo. Fica sem confirmação individual o que está fora das 11 UFs (319 seções, 286 do exterior), em especial SE 31054/1 seções 167 e 242 em 2018-t1.",
+ "reproducao": {
+  "numero_principal": "BWEB: 75 urnas e 400 seções; CEFT (11 UFs): 34 urnas e 82 seções; certificado repetido: 3",
+  "refeito": "BWEB bruto: 75 urnas e 400 seções (1, 5, 6, 11, 2, 1, 12, 16, 0, 0, 15, 6, 0, 0 e 0 urnas de 2012-t1 a 2026-t1; 2, 10, 26, 30, 4, 2, 77, 94, 113 e 42 seções nos pleitos com casos), comparecimento 78.109, as mesmas 400 chaves do CSV. CEFT de 2018 a 2026-t1, direto dos parquets: 2018-t1 4 urnas e 10 seções, 2018-t2 5 e 18, 2022-t1 4 e 8, 2022-t2 2 e 7, e zero em 2020-t1, 2020-t2, 2024-t1, 2024-t2 e 2026-t1 (igual ao CSV). O CSV da CEFT tem 82 linhas, das quais 81 estão entre as 400 do BWEB (uma seção de 2012-t2 aparece duas vezes na CEFT de formato antigo). Os 3 certificados repetidos foram conferidos no BU decodificado e na CEFT. As 400 linhas do CSV do C3 são as mesmas 400 do CSV do C7 (interseção 400).",
+  "bateu": true,
+  "como": "BWEB: research/bu/<pleito>/<UF>_<CARGO>.parquet (PRESIDENTE nos anos gerais, 28 arquivos; PREFEITO nos municipais e GOVERNADOR em 2026-t1, 11 UFs), DISTINCT de SG_UF, CD_MUNICIPIO, NR_ZONA, NR_SECAO e NR_URNA_EFETIVADA, sem os valores -1, 0, #NULO# e vazio, urnas com mais de uma seção; para essas seções, DT_ABERTURA, NR_JUNTA_APURADORA, DS_AGREGADAS, DS_TIPO_URNA, QT_COMPARECIMENTO e o vetor NR_VOTAVEL:QT_VOTOS. CEFT: research/ceft/<pleito>/*.parquet, DISTINCT por seção, NR_URNA_EFETIVADA fora de (-1, 0, #NULO#, vazio), agrupado por urna com mais de uma seção; DS_ORIGEM_VOTO e NR_URNA_ESPERADA por linha. BU de 2022: research/varredura_forense/bu/secoes_2022-t1.parquet e secoes_2022-t2.parquet (numero_interno_urna, tipo_arquivo_ds, tipo_urna_ds, corresp_tipo, bu_sha256, numero_serie_fv, comp_cargos_max, lista de votos do presidente). Logs: research/varredura_forense/logs/logs_2022-t1.parquet e logs_2022-t2.parquet. A origem do voto de 2012 a 2016 (CEFT de formato antigo) foi lida de relatorios/verificacoes/varredura_forense/C7/C7-09_series_repetidas_secoes.csv, não refeita."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Seção contada mais de uma vez (o BWEB tem uma linha por votável)",
+   "teste": "Chave (pleito, UF, município, zona, seção, urna) nos dois CSVs.",
+   "resultado": "400 chaves distintas em cada um; interseção 400. Nenhuma urna repetida aparece em mais de uma UF."
+  },
+  {
+   "hipotese": "Arquivo de BU copiado de uma seção para outra",
+   "teste": "Vetor de votos por seção dentro de cada urna (todos os pleitos) e hash do BU onde existe (2022).",
+   "resultado": "0 de 2.132 pares com vetor de votos igual; 14 pares do exterior têm o mesmo comparecimento com votos diferentes. Em 2022 só um grupo tem dois arquivos de BU da mesma urna (SP 71072/389/524 e 529): hashes 8cc8e8876297... e 4c0642c9b105..., 292 e 299 comparecimentos, mídias de votação diferentes (3b787bb6 e f65bdd5e). Cópia de arquivo daria BU idêntico; não há nenhum."
+  },
+  {
+   "hipotese": "Erro de digitação do número da urna no cadastro",
+   "teste": "Um erro de digitação não dependeria da origem do voto nem deixaria a seção sem BU de urna.",
+   "resultado": "Nas 11 UFs, todas as seções do grupo que não são a seção da própria urna têm origem diferente de urna (64 de 64, salvo a seção de contingência de MA 2018-t1); em 2022, 144 de 144 seções sem BU de urna. Nos pleitos sem seção apurada em sistema de apuração repetida (2020, 2024, 2026-t1) não há nenhuma urna repetida entre cerca de 1,2 milhão de linhas de CEFT."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(iii) Equipamento que emitiu o resultado de mais de uma seção: urna usada pelo sistema de apuração (cédulas) ou por RED",
+   "previsao": "As seções do grupo, fora a da própria urna, têm origem 'Sistema de apuração'/RED na CEFT, não têm abertura nem BU e log de urna, e têm votos diferentes entre si.",
+   "o_que_os_dados_mostram": "CEFT (34 urnas, 81 seções): 16 grupos só com seções de sistema de apuração (a urna não é a titular de nenhuma), 17 grupos com uma seção 'Urna Eletrônica' e as demais de sistema de apuração, 1 grupo com duas seções de 'BU gerado por RED em urna de contingência' (SP 71072/389). Origem por seção: sistema de apuração 62 (31 'Sistema de apuração', 12 'SA' em 2012, 19 'C' em 2014 e 2016), urna 17, RED 2. Nenhuma das 62 tem abertura no BWEB. BWEB do país, 2018 e 2022 (326 seções em 49 grupos): junta apuradora preenchida e sem abertura em 303 seções; com abertura e sem junta em 23; nenhuma seção com as duas coisas ou sem nenhuma. 28 grupos são só de seções de junta, 19 têm uma seção com abertura e as demais de junta, e 2 têm duas seções com abertura e nenhuma de junta (SP 71072/389 em 2022-t1 e SE 31054/1 em 2018-t1). 2022: 144 de 155 seções sem arquivo de BU de urna; dessas, 143 sem log de urna. Os 3 certificados repetidos são RED: SP 71072/389 (acima); BA 34495/129, em que o BU da seção 46 (urna 1260088, 'RED em urna de seção') e o da 143 (urna de contingência 1299186) foram assinados pelo certificado da 1299186; SP 71072/418 (2022-t2), em que os BUs das seções 261 e 466, cada um com sua urna, foram assinados pelo certificado de uma terceira urna. Nos três pares os hashes e os comparecimentos são diferentes (262 e 146; 297 e 332; 292 e 299).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(ii) Urna de contingência que serviu duas seções",
+   "previsao": "A urna é efetivada, com origem 'Urna Eletrônica' e divergência, numa seção que não é a sua.",
+   "o_que_os_dados_mostram": "Um grupo: MA 8036/33 em 2018-t1, urna 1627177, efetivada na seção 767 (esperada 1182842, com abertura às 08:00) e também numa seção de sistema de apuração. Em SP 71072/389 a mesma urna de contingência gerou por RED o BU de duas seções do mesmo local (1775), com encerramentos às 20:10 e 20:24. Não é o caso geral.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(i) Seções agregadas",
+   "previsao": "Seções agregadas saem numa só linha, com a lista em DS_AGREGADAS; não geram duas seções principais com a mesma urna e, se gerassem, seria com urna de origem 'Urna Eletrônica' nas duas.",
+   "o_que_os_dados_mostram": "As seções dos grupos são seções principais distintas, com votos distintos, e as que não são a da própria urna têm origem sistema de apuração ou RED. A agregação não explica o padrão: em nenhum dos 2.132 pares uma seção aparece na lista DS_AGREGADAS da outra (campo disponível em 2018 e 2022).",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Exterior (ZZ): votação em cédula apurada numa mesma urna",
+   "previsao": "Muitas seções por urna, de municípios (cidades no exterior) diferentes, sem abertura, sem BU e sem log de urna.",
+   "o_que_os_dados_mostram": "26 urnas e 286 seções (até 31 seções numa urna, em 2018-t2), nenhuma com abertura; as 262 de 2018 e 2022 têm junta apuradora preenchida (as 24 de 2014 não têm o campo); em 2022, as 132 seções do exterior nos grupos não têm BU nem log de urna. Não há CEFT de ZZ no repositório para ver a origem do voto.",
+   "sustenta": true
+  }
+ ],
+ "controles": "CEFT das 11 UFs, pleitos sem nenhuma urna repetida: 2020-t1, 2020-t2, 2024-t1, 2024-t2 e 2026-t1. Seções com origem 'Sistema de apuração' na CEFT inteira e quantas estão em grupo de urna repetida: 2018-t1 16 e 7; 2018-t2 23 e 16; 2022-t1 10 e 3; 2022-t2 8 e 5; 2020-t1 4 e 0; 2020-t2 1 e 0; 2024-t2 1 e 0; 2026-t1 2 e 0. Fora do exterior, 48 dos 49 grupos ficam numa só zona, 42 num só município e 8 num só local de votação. Achado aparentado: C2-12-A (seções apuradas por sistema de apuração não têm manifesto de urna).",
+ "materialidade": "Comparecimento das 400 seções: 78.109 (49.590 no exterior e 28.519 no Brasil). Seções sem abertura (as apuradas fora da urna, mais todas as de 2012 a 2016, em que o BWEB não traz a abertura): 71.842. Por pleito: 2018-t1 21.954, 2018-t2 12.895, 2022-t1 23.352, 2022-t2 4.065 (contra a diferença nacional de 2.139.645 votos no 2º turno de 2022, valor do registro). São votos apurados em cédula ou recuperados por RED; nenhum par tem votos iguais.",
+ "o_que_falta": "CEFT do exterior (ZZ) e das UFs fora do conjunto (SE, MT, AM, RN, GO, MS, AC, TO); atas das juntas apuradoras; BU e log do sistema de apuração dessas seções.",
+ "nao_conferido": "De 2012 a 2016 o BWEB não traz abertura nem junta apuradora, e a origem do voto vem do CSV (CEFT de formato antigo, colunas inferidas); nesses pleitos só refiz a contagem e os vetores de votos. Fora das 11 UFs não há CEFT: nas 319 seções (286 do exterior) a origem do voto não foi vista, só os sinais indiretos (junta apuradora preenchida e sem abertura em 2018 e 2022; sem BU e log de urna em 2022). SE 31054/1 seções 167 e 242 (2018-t1) têm abertura às 08:00:00 nas duas e encerramentos às 19:29 e 20:16; nenhuma das duas tem junta apuradora, que é o desenho de RED numa mesma urna visto em SP 71072/389, mas sem CEFT de SE e sem BU de 2018 isso não foi confirmado. O código de origem 'C' (2014 e 2016) foi tratado como apuração de cédulas por ocupar o lugar de 'SA'; não há documentação dele nos dados. A assinatura dos arquivos do sistema de apuração não foi verificada. Nenhum pacote de log foi aberto.",
+ "altera_publicado": false,
+ "errata": "No registro: o CSV da CEFT tem 82 linhas mas 81 seções distintas entre as 400 do BWEB. A frase 'nas urnas repetidas, só uma seção tem abertura' vale de 2018 em diante; de 2012 a 2016 o BWEB não traz a abertura em nenhuma das 74 seções. Este achado e o C7-09-series são o mesmo conjunto e podem ser fundidos."
+}

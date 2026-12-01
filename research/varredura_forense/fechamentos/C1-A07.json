@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C1-A07",
+ "status_final": "NAO_TESTAVEL",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Status mantido em NAO_TESTAVEL na revisão, pelo mesmo critério do C2-12-B: as 103 seções sem BU estão explicadas (99 de junta apuradora + 4 anuladas), mas os 54 logs de Lisboa não estão no pacote publicado e, sem eles, as checagens de log dessas seções não têm dado. Refiz as duas contagens do exterior no 1º turno de 2022 e as duas batem: 1.018 seções no BWEB, 915 com BU, 103 sem BU (20.215 comparecimentos) e 54 BUs sem log (18.843). As 103 sem BU são 99 seções APURADA com junta apuradora preenchida e abertura vazia (20.210 comparecimentos, 58 localidades, 8 números de urna efetivada) mais 4 seções ANULADA (5 comparecimentos), exatamente as 99 + 4 já identificadas e iguais ao inventário do zip (1.014 stems, 397 outros = 1 + 4 × 99); essa parte está explicada (sistema de apuração e anulação). Os 54 BUs sem log são todos de uma única localidade, Lisboa (município 29955, zona 1), e são todos os 54 BUs de urna de Lisboa; as outras 4 seções de Lisboa foram ao sistema de apuração. Nenhum campo do BU os distingue dos outros 861 (votacaoUE, fase oficial, mesma versão de software) e o manifesto assinado pela urna é igual: 8 arquivos, incluindo .logjez, .rdv e .imgbu da própria seção, isto é, a urna gerou e assinou os três arquivos e eles só não estão no zip publicado (861 logs, 861 imagens e 960 RDVs = 861 + 99 de SA, para 915 BUs). Nesses 54, o hash e a assinatura do BU conferem com o manifesto e com a cadeia de certificados, e aptos, comparecimento, nominais, brancos e nulos do BU são iguais aos do BWEB seção a seção. O padrão não se repete (Lisboa: 58 BUs e 58 logs em 2022-t2, 103 e 103 nos dois turnos de 2026; exterior inteiro com log para todos os BUs em 2022-t2 e em 2026) e não é explicado pelo encerramento tardio de Lisboa (19:53 a 20:15 no relógio da urna), porque 32 seções de Dublin, Buenos Aires, Frankfurt e Berlim encerradas depois das 19:30 têm log. A causa da ausência dos três arquivos no pacote de Lisboa não está nos dados: a explicação compatível é publicação ou transmissão incompleta daquela localidade, não confirmada, e para essas 54 seções as checagens que dependem do log não são possíveis. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "1.018 seções no BWEB; 915 com BU; 103 sem BU (99 APURADA, 4 ANULADA; 20.215 comparecimentos); 54 BUs sem log (18.843 comparecimentos)",
+  "refeito": "1.018; 915; 103 = 99 (junta 1/1, abertura vazia; 20.210 comparecimentos) + 4 ANULADA (5); 0 BU sem seção no BWEB; 54 BUs sem log, 18.843 comparecimentos (13: 11.255; 22: 5.679), todos de Lisboa",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2): uma linha por seção de research/bu/2022-t1/ZZ_PRESIDENTE.parquet (CD_MUNICIPIO, NR_ZONA, NR_SECAO, QT_APTOS, QT_COMPARECIMENTO, DS_TIPO_URNA, NR_JUNTA_APURADORA, DT_ABERTURA, DT_ENCERRAMENTO, DT_BU_RECEBIDO, QT_VOTOS por DS_TIPO_VOTAVEL e NR_VOTAVEL) contra research/varredura_forense/bu/secoes_2022-t1.parquet (uf = 'ZZ'; municipality, zone, section, tipo_arquivo_ds, env_fase_ds, versao_votacao, data_hora_abertura, data_hora_encerramento, e544_*) e research/integridade/resultado_local_demais_ufs/2022-t1_ZZ.parquet (urna, log_local, n_arquivos_manifesto, bu_hash_ok, bu_assinatura_ok, cadeia_ok). Manifestos: leitura dos 54 arquivos research/assinaturas/2022-t1/ZZ/<stem>.vscmr e de 29 dos outros com scripts/integridade_lib.parse_manifest (nomes dos arquivos do bloco assinado pela urna). Logs: research/varredura_forense/logs/logs_<pleito>.parquet (uf = 'ZZ', depth = 0). Inventário: relatorios/disco/inventario_zips_pais.csv."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Falha de coleta: os logs de Lisboa existem no zip e não foram baixados",
+   "teste": "Contagem de membros do zip no inventário (linha 2022-t1;ZZ) contra os logs lidos na varredura.",
+   "resultado": "O zip tem 915 BUs, 915 assinaturas, 861 logs, 861 imagens de BU e 960 RDVs; a varredura leu 861 logs do exterior, nenhum de Lisboa. A falta está no zip, não na coleta."
+  },
+  {
+   "hipotese": "Erro de junção entre BU, assinatura e log (stem)",
+   "teste": "Junção por stem entre a base de BUs e a conferência de integridade; chave do BU lida do conteúdo.",
+   "resultado": "915 de 915 casam; os 54 sem log têm stems o00406-29955 0001 <seção>, todos com município 29955 e zona 1 no conteúdo do BU."
+  },
+  {
+   "hipotese": "A urna não gerou log nessas seções (manifesto menor)",
+   "teste": "Nomes dos arquivos no bloco do manifesto assinado pela urna, nos 54 e numa amostra de 29 dos outros 861.",
+   "resultado": "Idênticos: 8 arquivos (.bu, .chvtp, .hash, .imgbu, .jufa, .logjez, .rdv, .ver), todos com o stem da própria seção; arquivo .vscmr de 46.767 a 46.769 bytes nos dois grupos."
+  },
+  {
+   "hipotese": "Os 54 são BUs de outro tipo (RED, contingência, SA)",
+   "teste": "Campos do BU: tipo_arquivo_ds, tipo_urna_ds, env_fase_ds, env_tipo, versao_votacao, dados_tipo.",
+   "resultado": "Iguais aos dos outros 861: votacaoUE, seção, oficial, versão 8.26.0.0; 54 certificados de urna distintos (um por seção), cadeia até a AC URNA."
+  },
+  {
+   "hipotese": "As 103 sem BU incluem seções além das 99 de SA e das 4 anuladas",
+   "teste": "Classificação das 103 por DS_TIPO_URNA, junta e abertura.",
+   "resultado": "99 APURADA com junta 1/1 e abertura vazia; 4 ANULADA com junta −1 (Boston 38; Caracas 78 e 79; Ciudad Guayana 91). Nenhuma outra."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) As 103 seções sem BU são seções de sistema de apuração (99) e anuladas (4)",
+   "previsao": "Marcador de junta apuradora nas 99 e em nenhuma seção com BU; stems sem BU no zip = 99; 4 membros de SA por stem.",
+   "o_que_os_dados_mostram": "Confirmado: 99 com o marcador, 0 das 915 com BU; 1.014 stems − 915 BUs = 99; 397 = 1 + 4 × 99; as 4 anuladas não têm stem.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Em Lisboa a urna gerou log, RDV e imagem do BU, e esses arquivos não entraram no pacote publicado (publicação ou transmissão incompleta de uma localidade)",
+   "previsao": "(a) os 54 formam uma localidade inteira, não seções espalhadas; (b) o manifesto assinado lista os arquivos ausentes; (c) BU íntegro e igual ao BWEB; (d) faltam juntos log, imagem e RDV; (e) o padrão não aparece em outros pleitos na mesma localidade.",
+   "o_que_os_dados_mostram": "(a) 54 de 54 em Lisboa, que são todos os BUs de urna de Lisboa; (b) 54 de 54 manifestos listam .logjez, .rdv e .imgbu; (c) hash e assinatura do BU conferem nos 54 e o BU é igual ao BWEB nos 54; (d) pela contagem do zip: logs 861, imagens 861, RDVs 960 = 861 + 99; (e) Lisboa completa em 2022-t2 (58/58) e em 2026 (103/103 nos dois turnos). O motivo (o que ocorreu na transmissão ou na montagem do pacote) não está nos dados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(3) Encerramento tardio explica a falta do log",
+   "previsao": "Seções de outras localidades com encerramento tardio também sem log.",
+   "o_que_os_dados_mostram": "Não: 32 seções de Dublin (16), Buenos Aires (12), Frankfurt (3) e Berlim (1) encerraram depois das 19:30 (relógio da urna, DT_ENCERRAMENTO do BWEB) e têm log; 334 das 861 seções com log tiveram o BU recebido depois de 19:31 (hora de Brasília), início do recebimento dos de Lisboa.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(4) Os 54 são seções apuradas por outro meio (SA)",
+   "previsao": "Junta apuradora no BWEB; ausência de BU de urna.",
+   "o_que_os_dados_mostram": "Não: junta −1, abertura e encerramento preenchidos, BU de urna assinado pela própria urna.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Exterior, BUs com log: 2022-t2 984 de 984; 2026-t1 1.281 de 1.281; 2026-t2 1.281 de 1.281. Lisboa: 58/58 (2022-t2), 103/103 (2026-t1) e 103/103 (2026-t2). No inventário nacional, BU sem log aparece fora do exterior só em casos isolados (por exemplo PA 2022-t2: 5 BUs de um município sem log, com imagem e RDV); em nenhuma outra UF ou pleito faltam juntos log, imagem e RDV de uma localidade inteira.",
+ "materialidade": "54 BUs sem log: 41.979 aptos e 18.843 comparecimentos (13: 11.255; 22: 5.679; saldo +5.576), todos com BU de urna íntegro e já totalizados. 103 seções sem BU: 20.215 comparecimentos (99 de SA: 13: 7.894; 22: 9.253; 4 anuladas: 5 comparecimentos, só nulos). Contra: margem 13−22 do 1º turno de 2022 de +6.187.159 no país e de +16.385 no exterior (138.933 × 122.548, soma do BWEB).",
+ "o_que_falta": "Os arquivos .logjez, .rdv e .imgbu das 54 seções de Lisboa (o hash de cada um está no manifesto assinado, o que permite conferi-los se forem obtidos); informação do TSE sobre a transmissão ou a montagem do pacote do exterior no 1º turno de 2022; nomes dos membros do zip do exterior (só há contagem no HD).",
+ "nao_conferido": "Não li os membros do zip do exterior por nome (sem índice no HD, sem rede): a falta de RDV e de imagem do BU nas 54 seções vem da contagem do inventário (960 = 861 + 99; 861), não de lista nominal. Não conferi o conteúdo do log dessas 54 seções porque ele não está publicado; todas as checagens de log (horários de voto, eventos) ficam sem dado para elas. Dos outros 861 manifestos li uma amostra de 29, não todos. O motivo da ausência dos arquivos e o motivo da apuração por SA em 4 seções de Lisboa e nas outras 95 não estão nos dados. Os horários de encerramento são do relógio da urna (hora local), não convertidos para um fuso comum.",
+ "altera_publicado": false,
+ "errata": ""
+}

@@ -1,0 +1,60 @@
+{
+ "id_sugerido": "C8-09-A1",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz com código próprio a correlação de 1ª ordem entre urnas vizinhas de número de série em prédios diferentes da mesma zona: 2022-t2 manual +0,0431, manual sem contingência +0,0330, contingência +0,0952; 2026-t1 contingência +0,0657, manual +0,0007; resultado +0,0008 (resíduo M1, 2022-t2) e +0,0028 (fatia de A, 2026-t1) — iguais ao CSV. Dois componentes explicam os cinco desfechos acima do limiar, cada um com previsão testada. (1) Contingência: é a série da urna SUBSTITUTA. Ordenando as mesmas seções pela série da urna ESPERADA (a original, do CEFT) e usando a troca como desfecho, a correlação some (+0,0046 em 2022-t2 e +0,0014 em 2026-t1, dentro do nulo), enquanto pela série da urna efetivada ela é +0,047 e +0,066; sem as seções com urna substituída, a contingência de 2026-t1 fica em −0,009 (nulo) e a de 2022-t2 cai de 0,095 para 0,019. As urnas de reserva de uma zona têm números próximos e entram em prédios diferentes: a vizinha de série de uma substituta é outra substituta em 19,2% dos pares em 2022-t2 (taxa de base 4,7%) e em 8,5% em 2026-t1 (0,6%). (2) Manual em 2022-t2: é o modelo da urna. Tirando o efeito de modelo dentro do prédio, a correlação cai de 0,0431 para 0,0083 e de 0,0330 para 0,0069; o resto (z 2,9) é o efeito de lote dentro do modelo descrito em C8-02-A3 e é da urna, não do lugar: pela ordem de série de 2022, o manual de 2026 das mesmas seções, então com outras urnas, dá +0,002. Em 2026-t1 não aparece porque os prédios mistos de modelo misturam quase só UE2020 e UE2022, que não diferem no manual. Achado de método: o nulo do script está descentrado (média −0,005 a −0,006), porque permuta o desfecho mantendo fixo o prédio de cada posição; com a permutação corrigida (a ordem embaralhada leva junto desfecho e prédio) o nulo fica em 0 ± 0,004. Isso não muda os cinco desfechos de processo (z de 15 a 51) nem a conclusão sobre o resultado, mas os valores-p do registro para o resultado (0,995; 0,831) não valem: os corretos são 0,74 (z 0,4) e 0,06 (z 1,8). Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "rho lag-1 (C8-09_autocorrelacao_serie.csv, rho_lag1_outro_predio): 2022-t2 manual +0,0431; contingência +0,0952; manual sem contingência +0,0330; res_pp +0,0008; 2026-t1 contingência +0,0657; manual +0,0007; share_a +0,0028; 5 de 15 desfechos acima do limiar (BH 5%)",
+  "refeito": "2022-t2 manual +0,0431 (332.839 pares); manual sem contingência +0,0330; contingência +0,0952; res_pp +0,0008 (292.204 pares); encerramento sem contingência +0,0004; 2026-t1 contingência +0,0657; manual +0,0007; manual sem contingência +0,0009; share_a +0,0028 (354.971 pares); encerramento sem contingência −0,0056. Nulo do script refeito: média −0,005 a −0,006, faixa de 95% de cerca de −0,010 a −0,002, como no CSV. 5 de 15 relido do CSV (2022-t2: manual, contingência, manual sem contingência; 2026-t1 e 2026-t2: contingência).",
+  "bateu": true,
+  "como": "DuckDB + numpy, sem importar o script. Número de série = dígitos de cert_cn (relatorios/integridade/integridade_todas_urnas.parquet); desfechos como em C8-02 (base_2022, bins_2022, secoes_2022, secoes_indicadores_P2026); prédio = UF|município|zona|local. Dentro de cada zona as seções são ordenadas pela série; o desfecho é centrado no prédio; correlação entre posições consecutivas da mesma zona em prédios diferentes. Dois nulos, 200 permutações: o do script (permuta o desfecho dentro da zona, prédio fixo na posição) e o corrigido (permuta a ordem dentro da zona levando desfecho e prédio; a máscara 'prédios diferentes' é refeita). Série da urna esperada e troca: research/ceft/<pleito>/<UF>.parquet (NR_URNA_ESPERADA, NR_URNA_EFETIVADA)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o nulo por permutação do script está descentrado",
+   "teste": "comparação do nulo do script com a permutação corrigida, nos mesmos dados",
+   "resultado": "nulo do script: média −0,0061 (res_pp 2022-t2), −0,0049 (share_a 2026-t1), −0,0058 (contingência 2022-t2); nulo corrigido: média entre −0,0004 e +0,0003, faixa de 95% de cerca de −0,004 a +0,004. A causa: ao permutar só o desfecho, pares marcados como 'prédios diferentes' recebem valores que vieram do mesmo prédio, e valores centrados no mesmo prédio são negativamente correlacionados. Com o p bilateral em módulo do script, um valor positivo pequeno recebe p perto de 1"
+  },
+  {
+   "hipotese": "com o nulo corrigido algum desfecho muda de lado",
+   "teste": "z e p corrigidos para os desfechos refeitos",
+   "resultado": "continuam acima: contingência 2022-t2 z 51,5 e 2026-t1 z 31,2; manual sem contingência 2022-t2 z 14,8. Continuam dentro: res_pp 2022-t2 z 0,4 (p 0,74); manual sem contingência 2026-t1 z 0,3; encerramento sem contingência 2022-t2 z 0,1. Passam a nominais: fatia de A 2026-t1 z 1,8 (p 0,06); encerramento sem contingência 2026-t1 −0,0056, z −2,4 (p 0,025), 1 em 15 testes"
+  },
+  {
+   "hipotese": "a contingência é atributo da urna registrada (substituta), posterior à troca",
+   "teste": "mesma correlação com as seções ordenadas pela série da urna esperada e troca no CEFT como desfecho; e sem as seções com urna substituída",
+   "resultado": "pela esperada +0,0046 (2022-t2) e +0,0014 (2026-t1); pela efetivada +0,0468 e +0,0662. Sem substituídas: 2026-t1 −0,009 (faixa do nulo −0,042 a +0,040); 2022-t2 +0,0189 (resta a marca de contingência no log de urnas que não foram substituídas, 0,16% a 0,46% das seções)"
+  },
+  {
+   "hipotese": "pares vizinhos em prédios diferentes são pares de fronteira (última seção de um prédio, primeira do seguinte) e carregam a ordem da seção",
+   "teste": "sinal esperado da contaminação",
+   "resultado": "um gradiente do desfecho pela ordem da seção dentro do prédio produziria correlação NEGATIVA entre pares de fronteira; os cinco desfechos acima do limiar são positivos, logo a ordem da seção não os explica (pode responder pelo −0,0056 do encerramento em 2026-t1)"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "urnas de reserva com séries contíguas são usadas nas trocas da mesma zona",
+   "previsao": "a correlação existe pela série da urna efetivada e some pela série da urna esperada; some sem as seções substituídas; substitutas são vizinhas de série entre si",
+   "o_que_os_dados_mostram": "confirmado nos três pontos (ver artefatos); P(vizinha é substituta | substituta) 19,2% contra 4,7% em 2022-t2 e 8,5% contra 0,6% em 2026-t1",
+   "sustenta": true
+  },
+  {
+   "hipotese": "faixas de série = modelo de urna com leitor biométrico diferente (manual, 2022-t2)",
+   "previsao": "tirando o efeito de modelo a correlação cai; o que sobra não aparece no manual das mesmas seções em outro pleito",
+   "o_que_os_dados_mostram": "+0,0431 → +0,0083 e +0,0330 → +0,0069 (z 2,9 com o nulo corrigido). Placebo nas 321.645 seções presentes nos dois pleitos: ordem de série de 2022 × manual de 2022 +0,0347; × manual de 2026 +0,0020; ordem de série de 2026 × manual de 2026 +0,0046; × manual de 2022 −0,0038",
+   "sustenta": true
+  },
+  {
+   "hipotese": "séries contíguas distribuídas a prédios vizinhos com perfil parecido (o lugar)",
+   "previsao": "a correlação apareceria igual no desfecho de outro pleito pelas mesmas posições",
+   "o_que_os_dados_mostram": "o placebo dá +0,002 contra +0,035",
+   "sustenta": false
+  }
+ ],
+ "controles": "2022-t2 e 2026-t1 com a mesma regra e os dois nulos. Manual sem contingência: +0,033 em 2022-t2 e +0,001 em 2026-t1; em 2022-t2 havia 6.086 prédios com mais de um modelo entre UE2009 e UE2020; em 2026-t1, 4.759, quase todos UE2020 com UE2022, que não diferem no manual (−0,02 p.p.). 2026-t2 (amostra): +0,0773 na contingência, relido do CSV, coerente com um 2º turno (as substitutas do 1º turno permanecem).",
+ "materialidade": "Desfechos de processo. Resultado: correlação de +0,0008 (2022-t2) e +0,0028 (2026-t1) entre os desvios de seções vizinhas de série, z 0,4 e 1,8 com o nulo corrigido; uma correlação de 0,003 corresponde a menos de 0,001% da variância do desvio dentro do prédio e não se traduz em votos. Nenhum efeito sobre votos medido.",
+ "o_que_falta": "Registro das urnas de reserva por zona; lote de fabricação por número de urna.",
+ "nao_conferido": "Não refiz 2026-t2 (amostra). Não recalculei a variância das janelas de 20 séries (colunas var_janelas e bh_var), só a correlação de 1ª ordem; a contagem 5 de 15 foi relida do CSV. O nulo corrigido foi calculado para 10 das 15 linhas. O −0,0056 do encerramento em 2026-t1 (p 0,025) não foi investigado além do argumento do par de fronteira. Não reli os zips originais nem os recibos de hash.",
+ "altera_publicado": false,
+ "errata": "Correção sugerida no registro e no script: os valores-p de permutação do resultado em margem_referencia ('2022-t2 p 0,995; 2026-t1 p 0,831; 2026-t2 p 1,000') vêm de um nulo descentrado e devem ser trocados pelos do nulo corrigido (2022-t2 p 0,74; 2026-t1 p 0,06; 2026-t2 a recalcular). A conclusão 'resultado sem autocorrelação acima do limiar' se mantém. Em autocorrelacao_serie, permutar a ordem das seções (desfecho e prédio juntos) e refazer a máscara de prédios diferentes."
+}

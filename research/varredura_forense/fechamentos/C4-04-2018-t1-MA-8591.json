@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C4-04-2018-t1-MA-8591",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a soma de Pastos Bons (MA) em 2018-t1 direto do BWEB bruto (48 seções, zona 17): aptos 12983, comparecimento 10082, abstenções 2901; a referência tem 12983, 10176 e 2807. Bateu com o script: aptos 0, comparecimento -94, abstenções +94. É o único caso da família em que o comparecimento difere. No 2º turno o município fecha em zero (12983, 9870, 3113 nas duas fontes). A diferença não pôde ser atribuída a uma seção pela referência, que é por zona, mas uma seção se destaca: a 17/25 tem 288 aptos e só 70 comparecimentos no 1º turno, contra 206 no 2º; é a menor razão entre turnos de todas as 431.546 seções do país com os mesmos aptos nos dois turnos (0,34; mediana 1,01), encerrou às 20:54:12 e teve troca de urna registrada na CEFT (esperada 1630192, efetivada 1620274, com outro cartão de carga). Somando os 94 da diferença, a seção teria 164 comparecimentos, ainda abaixo do 2º turno. Isso é compatível com um boletim que traz só parte da votação da seção depois da troca de urna, com o comparecimento oficial registrado por outro meio; mas uma terceira fonte, o perfil de comparecimento derivado do cadastro, acompanha o BWEB e não a referência (diferença de +11 comparecimentos e 0 abstenções em relação ao BWEB nos dois turnos). Ou seja, duas fontes dão 70 para a seção e só a referência republicada em 2025 carrega os 94 a mais. Não há no disco resultado oficial de votos por município ou seção para dizer se esses 94 comparecimentos têm votos totalizados. Fica PLAUSIVEL-EXPLICAVEL: a seção provável está identificada, o mecanismo não.",
+ "reproducao": {
+  "numero_principal": "BWEB - referência: aptos 0, comparecimento -94, abstenções +94",
+  "refeito": "BWEB 12983/10082/2901 x referência 12983/10176/2807 = 0/-94/+94 (2018-t1); 2018-t2: 12983/9870/3113 nas duas fontes",
+  "bateu": true,
+  "como": "DuckDB sobre research/bu/2018-t1/MA_PRESIDENTE.parquet e research/bu/2018-t2/MA_PRESIDENTE.parquet, filtro cast(CD_MUNICIPIO as int) = 8591, group by NR_ZONA, NR_SECAO (max e min de QT_APTOS, QT_COMPARECIMENTO, QT_ABSTENCOES; soma de QT_VOTOS; NR_URNA_EFETIVADA, DT_ABERTURA, DT_ENCERRAMENTO, DS_TIPO_URNA, DS_AGREGADAS, NR_JUNTA_APURADORA); referência em research/segundo_turno_2026/ref/munzona_2018_presidente_zonas.parquet (turnos 1 e 2, zona 17). CEFT: research/ceft/2018-t1/MA.parquet e 2018-t2/MA.parquet. Cadastro: research/eleitorado/perfil_comparecimento/perfil_comparecimento_abstencao_2018.zip, membro do MA, soma de QT_APTOS, QT_COMPARECIMENTO e QT_ABSTENCAO por NR_TURNO."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção, de tipo ou de duplicata no script",
+   "teste": "Soma refeita no BWEB bruto com chaves inteiras; contagem de chaves duplicadas, de seções com QT_* variando entre linhas, de aptos diferente de comparecimento + abstenções e de votos diferente de comparecimento.",
+   "resultado": "Não é artefato: 48 chaves distintas nos dois turnos, nenhuma variação, nenhuma quebra de invariante; as somas são idênticas às do CSV do script."
+  },
+  {
+   "hipotese": "Referência de outro turno ou de outro cargo",
+   "teste": "Comparação com a referência dos dois turnos.",
+   "resultado": "A referência do 1º turno (10176) não coincide com o BWEB de nenhum turno (10082 e 9870); a do 2º turno coincide exatamente com o BWEB do 2º. Não é troca de turno. Os aptos são 12983 em todas as combinações."
+  },
+  {
+   "hipotese": "Seção anulada, agregada ou apurada pela junta",
+   "teste": "DS_TIPO_URNA, DS_AGREGADAS e NR_JUNTA_APURADORA nas 48 seções; origem do voto na CEFT.",
+   "resultado": "As 48 são apuradas, nenhuma tem junta, 11 têm agregadas (as mesmas nos dois turnos, e a 17/25 não é uma delas); na CEFT as 48 têm origem Urna Eletrônica. As hipóteses do registro (anulada, agregada contada duas vezes) não se aplicam."
+  },
+  {
+   "hipotese": "Diferença presente em outro cargo ou só em presidente",
+   "teste": "Seção 17/25 em research/bu/2018-t1/MA_GOVERNADOR.parquet.",
+   "resultado": "Mesmos valores (288 aptos, 70 comparecimentos, 70 votos, mesma urna e mesma hora de encerramento). A referência em disco só existe para presidente."
+  },
+  {
+   "hipotese": "BWEB gerado antes do fim da totalização",
+   "teste": "Data de geração do arquivo.",
+   "resultado": "Gerado em 10/10/2018 19:52:58, três dias depois do pleito. Não exclui uma retificação posterior; a referência foi republicada em 29/07/2025."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1) A diferença está na seção 17/25, que teve troca de urna e cujo boletim traz só parte dos eleitores que compareceram",
+   "previsao": "A seção tem comparecimento anormalmente baixo no 1º turno em relação ao 2º, troca de urna na CEFT e encerramento tardio; as demais seções do município são normais.",
+   "o_que_os_dados_mostram": "Seção 17/25: 70 comparecimentos no 1º turno e 206 no 2º (razão 0,34, a menor do país entre 431.546 seções; só 4 ficam abaixo de 0,5 e o percentil 0,1 é 0,894); urna esperada 1630192 e efetivada 1620274 com cartão de carga diferente (0AACABD8 e 05A41A36), divergência marcada com dois asteriscos; abertura 08:02:07 e encerramento 20:54:12 (239 das 15.830 seções do MA encerraram às 20h ou depois). A outra seção do município com troca de urna, a 17/35, tem 108 e 109 comparecimentos. Entre as 317 seções do MA com troca de urna, origem Urna Eletrônica e razão calculável (100 aptos ou mais, mesmos aptos nos dois turnos), a mediana da razão é 1,03 e o mínimo é esta seção. A atribuição dos 94 à seção é inferência: a referência não tem seção.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) O comparecimento oficial inclui 94 eleitores registrados no cadastro e ausentes do boletim",
+   "previsao": "O perfil de comparecimento (cadastro) fica 94 acima do BWEB no 1º turno, descontada a linha de base do 2º.",
+   "o_que_os_dados_mostram": "Não: perfil no 1º turno 12994/10093/2901 e no 2º 12994/9881/3113; em relação ao BWEB, +11 aptos, +11 comparecimentos e 0 abstenções nos dois turnos. O cadastro acompanha o BWEB; em relação à referência do 1º turno o perfil tem 83 comparecimentos a menos e 94 abstenções a mais.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) A referência republicada registra para a seção um comparecimento apurado por outro meio (ata da mesa, votação em cédula depois da falha, ou lançamento manual)",
+   "previsao": "Só a referência difere; o total de aptos é igual; a diferença troca comparecimento por abstenção em valor igual.",
+   "o_que_os_dados_mostram": "Compatível: aptos iguais, +94 comparecimentos e -94 abstenções só na referência. Não há como distinguir, com o que está em disco, entre 94 eleitores que votaram e cujos votos não estão no boletim, 94 votos contados por outra via e ausentes do BWEB, ou um lançamento da referência sem voto correspondente.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(4) Erro de 94 no campo de comparecimento da referência, sem relação com a seção 17/25",
+   "previsao": "Nenhuma seção do município com sinal próprio.",
+   "o_que_os_dados_mostram": "Há uma seção com sinal extremo, o que torna a coincidência pouco provável, mas a hipótese não é excluída pelos dados.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra nos seis pleitos presidenciais (C4-04_<pleito>_municipios.csv): 11 linhas município x pleito com diferença, em 7 municípios; Pastos Bons é a única com diferença de comparecimento, e a única linha com diferença em 2018-t1. Razão de comparecimento entre turnos (cache research/varredura_forense/C4/secoes_bweb_2018-t1 e t2_PRESIDENTE.parquet, seções do Brasil com 100 aptos ou mais e mesmos aptos nos dois turnos): 431.546 seções, mediana 1,011, percentil 0,1 de 0,894; abaixo de 0,5 só quatro (esta, duas no AM com 132 e 202 aptos e uma no MA com 122). CEFT de 2018-t1 no MA: 328 seções com troca de urna e origem Urna Eletrônica, 254 delas com cartão de carga diferente; nenhuma outra produz diferença com a referência.",
+ "materialidade": "No máximo 94 comparecimentos, em um município, cuja contrapartida em votos não pôde ser verificada. A seção 17/25 tem no BWEB 45 votos para o 13, 15 para o 17, 5 para o 12 e 5 nulos. Margem do 1º turno de 2018 no BWEB: 1.245.081 votos no MA (2.062.592 x 817.511) e 17.934.985 no país (49.276.990 x 31.342.005). Para os cargos proporcionais do estado não há base em disco.",
+ "o_que_falta": "Votação por seção oficial de 2018 do MA (votos da seção 17/25 na totalização); ata da mesa receptora e da junta da 17ª zona sobre a seção 25 no 1º turno (troca de urna, eventual votação em cédula, recuperação de dados); detalhe de votação por seção de 2018.",
+ "nao_conferido": "Se os 94 comparecimentos a mais da referência pertencem de fato à seção 17/25; se há votos totalizados para eles; o que ocorreu na seção entre a troca de urna e o encerramento às 20:54; por que o cadastro acompanha o BWEB. Não há logs nem arquivos de urna de 2018 no disco. O perfil de comparecimento não tem seção, só município e zona.",
+ "altera_publicado": false,
+ "errata": ""
+}

@@ -1,0 +1,62 @@
+{
+ "id_sugerido": "C1-A09",
+ "status_final": "EXPLICADO",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Refiz a série por consulta própria sobre a CEFT das 11 UFs, uma linha por seção, e ela bate: 7.033 de 352.922 (1,99%) em 2018-t1, 5.915 de 316.697 (1,87%) em 2020-t1, 8.029 de 366.736 (2,19%) em 2022-t1, 4.614 de 376.597 (1,23%) em 2024-t1 e 2.365 de 384.987 (0,61%) em 2026-t1. A 'mudança de padrão' é a troca do campo DS_DIVERGENCIA (marca '**', vazio como '#NULO#') por TP_DIVERGENCIA (marca 'C', vazio nulo) a partir de 2024; ela não sobrevive como explicação, porque nos nove pleitos a marca coincide com a comparação direta NR_URNA_ESPERADA diferente de NR_URNA_EFETIVADA: entre 98,7% e 99,8% das seções com urna diferente estão marcadas, e só uma seção em toda a série tem marca com urna igual; não há quebra em 2024. A queda de 2022-t1 para 2026-t1 (−1,575 p.p.) é quase toda efeito de composição do parque: pelo número da urna esperada, as urnas UE2009, UE2010 e UE2011 (36,2% das seções em 2022-t1, com 3,4% a 6,3% de troca) saíram, e as UE2020 e UE2022 passaram de 40,1% para 79,5% das seções (0,3% a 0,7% de troca). A decomposição dá −1,469 p.p. (93,3%) de composição e −0,106 p.p. (6,7%) dentro do modelo; nos três modelos presentes nos dois anos a taxa é parecida (UE2013 4,05% e 4,45%; UE2015 1,40% e 1,03%; UE2020 0,68% e 0,55%). Na mesma seção a taxa acompanha o modelo do ano e não o lugar: seções com UE2009 em 2022 e UE2020 em 2026 vão de 3,62% para 0,57%, e seções com UE2020 em 2022 e UE2013 em 2026 vão de 0,97% para 4,38%. O padrão aparece nas 11 UFs. A taxa por modelo não é constante em todos os anos (2024-t1 tem UE2013 com 14,7% e taxas mais altas também nas UE2020 e UE2022), o que fica descrito e sem causa identificada, mas não muda a conta entre 2022-t1 e 2026-t1. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "8.029 de 366.736 seções (2,19%) em 2022-t1 e 2.365 de 384.987 (0,61%) em 2026-t1; série 1,99% / 1,87% / 2,19% / 1,23% / 0,61%",
+  "refeito": "8.029 de 366.736 (2,189%) e 2.365 de 384.987 (0,614%); 2018-t1 7.033 de 352.922 (1,993%); 2020-t1 5.915 de 316.697 (1,868%); 2024-t1 4.614 de 376.597 (1,225%). Pelo caminho independente (urna esperada diferente da efetivada, sem usar a marca): 7.055, 5.925, 8.077, 4.665 e 2.380.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2) sobre research/ceft/<pleito>/<UF>.parquet, 11 UFs, pleitos de 2018-t1 a 2026-t1: uma linha por (CD_MUNICIPIO, NR_ZONA, NR_SECAO) com max de NR_URNA_ESPERADA, NR_URNA_EFETIVADA, DS_ORIGEM_VOTO e do campo de divergência (DS_DIVERGENCIA até 2022, TP_DIVERGENCIA em 2024 e 2026); nenhuma seção tem mais de uma linha. Marca = valor em ('**', '*', 'C'). Modelo da urna esperada pelo número da urna, com faixas tiradas das seções sem troca e com um só log (research/varredura_forense/logs/logs_<pleito>.parquet, modelo_urna): UE2009 1.000.000 a 1.219.999; UE2010 1.220.000 a 1.349.999; UE2011 1.350.000 a 1.649.999; UE2013 1.650.000 a 1.699.999; UE2015 1.750.000 a 1.850.099; UE2020 2.000.000 a 2.249.999; UE2022 2.250.000 a 2.499.999 (em 2018 há ainda 33.884 seções na faixa 1.500.000 a 1.599.999, modelo não identificado nos logs, que só começam em 2022). Decomposição de Kitagawa entre 2022-t1 e 2026-t1 (média das duas ponderações; modelo ausente num ano usa a taxa do outro). Mesma seção: junção de 2022-t1 com 2026-t1 por UF, município, zona e seção."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o campo mudou de significado em 2024 (DS_DIVERGENCIA '**' para TP_DIVERGENCIA 'C') e a queda seria de definição",
+   "teste": "marca contra a comparação direta urna esperada diferente de efetivada, por pleito",
+   "resultado": "seções com urna diferente que estão marcadas: 2018-t1 7.033 de 7.055 (99,69%); 2018-t2 99,48%; 2020-t1 99,83%; 2020-t2 98,74%; 2022-t1 8.029 de 8.077 (99,41%); 2022-t2 99,36%; 2024-t1 4.614 de 4.665 (98,91%); 2024-t2 98,92%; 2026-t1 2.365 de 2.380 (99,37%). Marca com urna igual: 1 seção (2020-t2). A marca significa a mesma coisa antes e depois de 2024; a queda aparece igual sem usar a marca (2,202% para 0,618%)"
+  },
+  {
+   "hipotese": "linhas duplicadas por seção ou universo diferente entre anos",
+   "teste": "linhas por seção e número de seções por pleito",
+   "resultado": "uma linha por seção em todos os pleitos; 366.736 e 384.987 seções, iguais ao registro e às tabelas de integridade"
+  },
+  {
+   "hipotese": "seções de sistema de apuração, RED ou valores vazios inflariam a taxa de 2022",
+   "teste": "marca por DS_ORIGEM_VOTO",
+   "resultado": "2022-t1: 8.007 das 8.029 marcas são de origem 'Urna Eletrônica' (22 de RED ou sistema de apuração); 2026-t1: 2.362 de 2.365. Em 2022-t1 há 17 seções com urna esperada −1 (15 marcadas); nenhuma em 2026-t1"
+  },
+  {
+   "hipotese": "as faixas de número da urna não corresponderiam ao modelo",
+   "teste": "percentis 0,1% e 99,9% do número da urna esperada por modelo_urna do log, em 2022-t1, 2024-t1 e 2026-t1",
+   "resultado": "faixas sem sobreposição entre os percentis nos três pleitos; poucos valores fora da faixa nos extremos (mínimo e máximo), compatíveis com seções em que o log é de outra urna"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "a queda acompanha a renovação do parque: urna de modelo antigo é trocada mais vezes, e a proporção de urnas antigas caiu",
+   "previsao": "(a) taxa por modelo parecida em 2022-t1 e 2026-t1; (b) queda concentrada no efeito de composição; (c) na mesma seção, a taxa segue o modelo do ano; (d) vale em todas as UFs",
+   "o_que_os_dados_mostram": "(a) UE2013 4,05% e 4,45%; UE2015 1,40% e 1,03%; UE2020 0,68% e 0,55%; os modelos que saíram tinham 3,64% (UE2009), 3,43% (UE2010) e 6,31% (UE2011), e o que entrou tem 0,29% (UE2022). (b) composição −1,469 p.p. (93,3%), dentro do modelo −0,106 p.p. (6,7%); com a composição de 2026 e as taxas de 2022 a taxa seria 0,725%, contra 0,614% observados. (c) UE2009→UE2020 3,62% → 0,57% (16.896 seções); UE2010→UE2022 3,49% → 0,31% (33.582); UE2011→UE2022 6,49% → 0,29% (10.699); UE2020→UE2020 0,73% → 0,53% (58.021); UE2020→UE2015 0,58% → 1,14% (24.834); UE2020→UE2013 0,97% → 4,38% (2.783); UE2015→UE2013 1,48% → 4,77% (1.490). (d) nas 11 UFs a parcela de UE2020 e UE2022 vai de 38% a 43% para 77% a 83%, e a taxa cai em todas (por exemplo RJ 3,29% → 0,72%; MG 1,68% → 0,39%)",
+   "sustenta": true
+  },
+  {
+   "hipotese": "mudança de semântica do campo em 2024",
+   "previsao": "quebra em 2024 na concordância entre a marca e a diferença de número de urna; queda em todos os modelos a partir de 2024",
+   "o_que_os_dados_mostram": "concordância de 98,9% a 99,8% em toda a série, sem quebra; em 2024-t1 a taxa dentro do modelo subiu em relação a 2022-t1 (UE2020 0,68% → 0,91%; UE2013 4,05% → 14,75%), o contrário do previsto",
+   "sustenta": false
+  },
+  {
+   "hipotese": "menos substituições em 2026 por motivo geral, independente do modelo",
+   "previsao": "queda parecida em todos os modelos; efeito dentro do modelo dominante",
+   "o_que_os_dados_mostram": "efeito dentro do modelo de −0,106 p.p. em −1,575 (6,7%); UE2013 sobe de 4,05% para 4,45%",
+   "sustenta": false
+  }
+ ],
+ "controles": "Taxa por modelo da urna esperada (marca da CEFT, 11 UFs), 1º turno: 2018 UE2009 2,52%, UE2010 2,31%, UE2011 3,55%, UE2013 1,99%, UE2015 0,53%, faixa 1,5 milhão 1,27%; 2020 2,31%, 2,43%, 2,48%, 0,91%, 0,48%; 2022 3,64%, 3,43%, 6,31%, 4,05%, 1,40% e UE2020 0,68%; 2024 UE2013 14,75%, UE2015 0,96%, UE2020 0,91%, UE2022 0,60%; 2026 UE2013 4,45%, UE2015 1,03%, UE2020 0,55%, UE2022 0,29%. Os números de 2022-t1 e 2026-t1 batem com os do fechamento C8-03-A2 (diferença máxima de 0,05 p.p.). 2º turno: 2022-t2 1,699% e 2024-t2 0,355% (10 UFs), com composição −1,179 p.p. e dentro do modelo −0,165 p.p. Passos intermediários: 2022-t1 → 2024-t1 (−0,964 p.p.) = composição −1,410 e dentro do modelo +0,446; 2024-t1 → 2026-t1 (−0,611 p.p.) = composição −0,089 e dentro do modelo −0,522. Ou seja, 2024-t1 teve taxas por modelo mais altas que 2022 e 2026 (UE2013 com 14,75%, de 7% a 27% nas nove UFs com mais de 400 seções desse modelo), e essa diferença se cancela na comparação 2022-t1 × 2026-t1. De 2018 para 2022 a taxa subiu dentro de todos os modelos antigos (+0,943 p.p.), enquanto a composição puxou para baixo (−0,747 p.p.).",
+ "materialidade": "Não é contagem de votos: a troca de urna não altera o resultado da seção, que vem do BU da urna efetivada. Seções envolvidas: 8.029 em 2022-t1 e 2.365 em 2026-t1 nas 11 UFs. Para ordem de grandeza, a diferença entre os números 13 e 22 para presidente é de 6.187.159 votos no 1º turno de 2022 e de 2.225.037 no 1º turno de 2026 (soma de ref_v13 e ref_v22 em research/varredura_forense/bu/confere_<pleito>_<UF>.csv).",
+ "o_que_falta": "Leiame da CEFT de 2024 e 2026 com a definição oficial de TP_DIVERGENCIA (os dados mostram que o uso é o mesmo de DS_DIVERGENCIA, mas a definição não foi lida); cadastro oficial de modelo por número de urna; motivo da taxa alta das UE2013 no 1º turno de 2024; CEFT de 2026-t2 e das outras 16 UFs.",
+ "nao_conferido": "Não li o Leiame da CEFT (não localizado no disco; sem rede). O modelo vem de faixas do número da urna observadas nos logs de 2022 a 2026, não de cadastro; para 2018 e 2020 as mesmas faixas foram aplicadas sem log para conferir, e a faixa 1.500.000 a 1.599.999 de 2018 ficou sem nome de modelo. Não investiguei a causa das variações dentro do modelo entre anos (alta de 2018 para 2022 nos modelos antigos; UE2013 e demais em 2024-t1). Não refiz 2026-t2 (sem CEFT) nem as UFs fora das 11. Não calculei o comparecimento das seções com troca. Em site/ e docs/ não encontrei menção a essa série.",
+ "altera_publicado": false,
+ "errata": "No registro, o status passa de NAO_TESTAVEL para EXPLICADO quanto à queda entre 2022-t1 e 2026-t1 (93% efeito de composição do parque de urnas). A 'mudança de codificação' de 2024 é troca de nome e de marca do campo ('**' para 'C'), sem mudança de uso: a marca coincide com urna esperada diferente da efetivada em 98,7% a 99,8% dos casos em todos os pleitos. Fica como observação nova, sem causa identificada, a taxa de 14,75% nas seções com UE2013 esperada em 2024-t1 (1.715 de 11.631).",
+ "titulo_corrigido": "Divergência urna esperada × efetivada na CEFT cai de 2,19% (2022-t1) para 0,61% (2026-t1); a marca do campo mudou de nome em 2024, sem mudança de uso",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

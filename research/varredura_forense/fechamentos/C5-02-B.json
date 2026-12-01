@@ -1,0 +1,55 @@
+{
+ "id_sugerido": "C5-02-B",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz o modelo do prédio para o candidato nº 14 no 1º turno de 2026 a partir da base por seção e bateu: 450 seções acima do prédio e nenhuma abaixo, 19,09 por 10 mil contra 4,96 no nulo que refiz (5,09 no script), excesso de 6.531 votos e diferença mediana de 5,36 p.p. O nº 14 é RENAN SANTOS (MISSÃO), com 2.675.871 votos (2,24% dos válidos). O padrão não é de voto regionalizado: as 450 seções estão em 24 UFs, 225 municípios e 447 prédios diferentes (uma por prédio), e o candidato de voto regional do mesmo pleito, o nº 55 (12,3% em GO), tem 12 seções listadas e taxa igual à do nulo (4,13 contra 3,77). É padrão de seção com eleitorado diferente do prédio: 289 das 450 são a seção de maior número do prédio (47,5 esperadas ao acaso) e, no perfil por seção de 2022 (11 UFs), 174 das 222 com perfil têm idade ou escolaridade fora do P95 em relação ao prédio (16,7% no conjunto), com mediana de 10,5 p.p. a menos de eleitores de 60 anos ou mais e 5,5 p.p. a mais de 16 e 17 anos. O mesmo desenho aparece com o nº 50 em 2014 (422 seções, 318 na de maior número) e com o nº 12 em 2018 (866, 623 na de maior número). Como o candidato só concorre no 1º turno, a persistência entre turnos não se aplica; nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026-t1, candidato nº 14: 450 seções acima do prédio, 19,09 por 10 mil contra 5,09 simulada; soma de excesso_votos 6.531; diferença mediana 5,36 p.p. Controles: 2014-t1 nº 50 com 422 listadas (36,35 contra 7,33); 2018-t1 nº 12 com 867 (23,86 contra 2,71); 2022-t1 nº 12 com 49 (4,80 contra 3,63).",
+  "refeito": "2026-t1 nº 14: 235.693 seções testadas, 450 com z≥4 e 0 com z≤−4, todas listadas; 19,09 por 10 mil; nulo refeito (3 réplicas): 117 seções, 4,96 por 10 mil; excesso 6.530,9; diferença mediana 5,36 p.p. 2014-t1 nº 50: 422 acima e 1 abaixo, 36,35 (nulo 6,73). 2018-t1 nº 12: 866 acima e 22 abaixo, 23,83 (nulo 2,71). 2022-t1 nº 12: 49 listadas, 4,80 (nulo 3,64). 2026-t1 nº 55: 12 listadas, 4,13 (nulo 3,77); nº 70: 61 listadas, 4,50 (nulo 4,13).",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (t1_v14, t1_validos, t1_aptos, t1_comp, voting_place; nos controles t1_v50, t1_v12): fatia do candidato nos válidos contra as outras seções elegíveis do prédio (≥ 3 pares, esperado mínimo de 5 votos), rho por UF, BH a 5%, |z|≥4; nulo com fatia única por prédio e beta-binomial com o rho estimado. Nome do candidato em research/bahia-presidente-2022-2026/2026-t1/candidates.parquet (NR_CANDIDATO=14: NM_URNA_CANDIDATO 'RENAN SANTOS', SG_PARTIDO 'MISSÃO'). Em 2018 obtive 866 listadas acima contra 867 no registro (1 seção de diferença, fontes diferentes)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Fatia pequena: a aproximação normal marca só o lado alto",
+   "teste": "Nulo discreto (beta-binomial) refeito para o nº 14 e para os outros dois terceiros de 2026 com fatia parecida (nº 55 com 2,18% e nº 70 com 2,89%).",
+   "resultado": "O nulo já dá 117 seções no lado alto e 0 no baixo para o nº 14: a assimetria é do teste. Mas a contagem não: 450 contra 117 no nº 14, e 76 contra 69 no nº 55 e 147 contra 135 no nº 70 (z≥4). Com fatia igual, só o nº 14 tem excedente."
+  },
+  {
+   "hipotese": "Voto regionalizado",
+   "teste": "Distribuição das listadas por UF, município e prédio; correlação entre a taxa de listadas por UF e a fatia do candidato na UF; comparação com o nº 55, de voto concentrado em GO.",
+   "resultado": "24 UFs, 225 municípios, 447 prédios para 450 seções; maiores contagens em SP 107, PR 53, MG 49, RJ 38, SC 36; correlação taxa × fatia por UF de 0,32. O nº 55 (12,33% em GO, 2,18% no país) tem 12 listadas. Em 2018 o nº 12 tem 40,95% no CE e a taxa de listadas é maior em RJ, ES e SP (correlação −0,30). O teste compara a seção com o próprio prédio, o que já retira o componente regional."
+  },
+  {
+   "hipotese": "As mesmas seções são as listadas pela margem A−B (C5-02-A)",
+   "teste": "Cruzamento das 450 com as listadas da margem em 2026-t1 e 2026-t2.",
+   "resultado": "9 das 450 são listadas pela margem no 1º turno e 6 no 2º. São, na maior parte, outras seções."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Candidato com voto concentrado em eleitores mais jovens; a seção mais nova do prédio destoa",
+   "previsao": "(1) as listadas se concentram na seção de maior número do prédio; (2) têm menos eleitores de 60+ e mais de 16–17 que as vizinhas; (3) em todas as seções, a fatia do nº 14 contra o prédio acompanha o desvio de idade.",
+   "o_que_os_dados_mostram": "(1) 289 de 450 contra 47,5 esperadas. (2) perfil de 2022 (research/perfil/2022/<UF>.parquet), 222 listadas com perfil: 174 com algum desvio acima do P95 (16,7% no conjunto), 137 no de 16–17 anos; medianas de −10,5 p.p. em 60 anos ou mais, +5,5 p.p. em 16–17 e −10,5 p.p. em baixa escolaridade. (3) em 182.224 seções, correlação do desvio da fatia do nº 14 com o desvio de 60+: −0,20; de 16–17: +0,19; de baixa escolaridade: −0,24.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Seção especial sem relação com idade (voto regionalizado dentro do município)",
+   "previsao": "Listadas concentradas em poucos municípios ou prédios, sem padrão de número de seção nem de perfil.",
+   "o_que_os_dados_mostram": "447 prédios para 450 seções; 64% na seção de maior número; 78% com perfil destoante.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Padrão próprio de 2026",
+   "previsao": "Sem equivalente nos pleitos de controle.",
+   "o_que_os_dados_mostram": "2014, nº 50: 422 listadas, 318 na seção de maior número (39,0 esperadas). 2018, nº 12: 866 listadas, 623 na de maior número (94,2 esperadas). 2022, nº 12: 49 listadas, 15 na de maior número (5,6 esperadas), taxa perto do nulo.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra e mesma fonte. Taxa por 10 mil observada/nulo refeito: 2014 nº 50: 36,35/6,73; 2018 nº 12: 23,83/2,71; 2022 nº 12: 4,80/3,64; 2026 nº 14: 19,09/4,96; 2026 nº 55: 4,13/3,77; 2026 nº 70: 4,50/4,13. Nas 450 seções de 2026, no mesmo 1º turno, a fatia de B fica 5,7 p.p. abaixo das vizinhas (mediana) e a de A 0,7 p.p. acima.",
+ "materialidade": "As 450 seções têm 126.569 comparecimentos e 121.048 votos válidos no 1º turno; o nº 14 teve 9.796 votos nelas, 6.531 acima do que a fatia das vizinhas daria — 0,24% dos 2.675.871 votos do candidato, que não foi ao 2º turno. No 2º turno, as mesmas 450 seções (124.198 válidos) têm saldo A−B de +8.306 votos líquidos e 12.113 absolutos em relação ao prédio (0,19% e 0,27% da margem de 4.430.099); 92 têm z≥2 para A e 7 têm z≤−2, e 6 são listadas pela margem.",
+ "o_que_falta": "Perfil do eleitorado por seção de 2026 nas 27 UFs, para trocar o perfil de 2022 (11 UFs) pelo do ano.",
+ "nao_conferido": "O perfil usado é o de 2022 e cobre 222 das 450 seções. Não abri o arquivo de perfil de 2026 (research/eleitorado/perfil_comparecimento/perfil_comparecimento_abstencao_2026.zip). A persistência entre turnos não é testável para um candidato que só concorre no 1º turno. Os nomes dos candidatos de controle (nº 50 em 2014 e nº 12 em 2018 e 2022) foram lidos do registro, não conferidos em cadastro. Não abri log nem BU de seções.",
+ "altera_publicado": false,
+ "errata": "A coluna nome de C5-02_secoes_destoantes.csv está vazia para o nº 14 em 2026-t1; o cadastro local traz RENAN SANTOS (MISSÃO). Os nºs 55 e 70 são RONALDO CAIADO (PSD) e ESCRITOR AUGUSTO CURY (AVANTE). Em 2018-t1, nº 12, refiz 866 listadas acima (o registro traz 867)."
+}

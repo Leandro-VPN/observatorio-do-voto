@@ -1,0 +1,89 @@
+{
+ "id_sugerido": "C3-A02",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a contagem por caminho próprio: 1, 11, 9, 3 e 6 urnas de 2022-t1 a 2026-t1 (BWEB bruto e assinatura do manifesto) e 21 em 2026-t2 (recebimento do sistema de resultados, BU da urna e assinatura das 28 UFs), 51 no total; bateu. As 21 de 2026-t2 são 20 do PA e 1 de SC (o registro diz 21 do PA); 12 são de Jacareacanga (município 4200, zona 102), de 2 a 181 s. A hipótese de boletim transmitido com a votação aberta não se sustenta: em 2026-t2 nenhuma das 497.897 seções do Brasil tem último voto do log depois do recebimento, e nas 51 urnas os votos do log são iguais ao comparecimento do BU recebido. A hipótese do relógio adiantado foi testada no log da própria urna, que registra a hora digitada pelo operador na carga: nas 15 urnas de 2026-t2 cujo log abri, o relógio foi adiantado à mão de 160 a 517 s em relação ao relógio que a urna trazia, sempre mais que o intervalo negativo; nas outras 6, a medida aproximada (hora de carga do BU menos a primeira linha do log) dá de +134 a +477 s. Entre as 921 seções do Brasil recebidas antes das 17:08:53 não há caso nas 340 urnas com esse indicador abaixo de 60 s e há 11 nas 98 com 330 s ou mais. Nos pleitos anteriores, 22 dos 30 casos têm salto para a frente maior que o intervalo; 6 não têm (Curitiba 3 em 2022-t2 e 1 em 2026-t1, Guaraqueçaba 1, Baião 1), 1 não tem medida e 1 (RS 88994/131/8) teve só a data corrigida. O status passa a EXPLICADO para o conjunto, com esses 8 casos antigos sem confirmação individual; o salto é medido contra o relógio anterior da urna, que não tem aferição externa. Nenhum voto está envolvido: são minutos de diferença entre o relógio da urna e o do servidor.",
+ "reproducao": {
+  "numero_principal": "51 urnas com recebimento no TSE anterior à assinatura do BU: 30 de 2022-t1 a 2026-t1 e 21 do PA em 2026-t2, 12 em Jacareacanga (zona 102), de 0,03 a 3,02 min",
+  "refeito": "2022-t1 1, 2022-t2 11, 2024-t1 9, 2024-t2 3, 2026-t1 6 (30; de -0,02 a -27,67 min) e 2026-t2 21 (20 PA e 1 SC; 12 em Jacareacanga, de -2 a -181 s = 0,03 a 3,02 min). Com as 28 UFs em 2026-t2 continuam 21.",
+  "bateu": true,
+  "como": "Pleitos de 2022 a 2026-t1: research/bu/<pleito>/<UF>_<CARGO>.parquet, uma linha por seção (DT_BU_RECEBIDO, DT_EMISSAO_BU, DT_ENCERRAMENTO, nos formatos dd/mm/aaaa e aaaa-mm-dd), junto com assinado_em de relatorios/integridade/integridade_todas_urnas.parquet pela chave município/zona/seção tirada do nome do pacote; condição recebimento < assinatura + desloc_h. 2026-t2: recebimento de relatorios/verificacoes/fechamento_2026t2/secoes_fechamento_recebimento.parquet; data_hora_encerramento, data_hora_emissao e bu_data_geracao de research/varredura_forense/bu/secoes_2026-t2.parquet; assinado_em de integridade_todas_urnas.parquet (14 UFs) e de research/integridade/resultado_t2_demais_ufs/*.parquet (14 UFs); último voto e votos do dia de research/varredura_forense/logs/logs_2026-t2.parquet (depth 0). O caminho não usa a linha do tempo C3-01 do script."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Fuso: Jacareacanga fica no oeste do PA e poderia ter deslocamento diferente",
+   "teste": "desloc_h de todas as seções do PA na base de fechamento; coerência com a hora de abertura e de recebimento.",
+   "resultado": "desloc_h = 0 nas 20.827 seções dos 144 municípios do PA, inclusive Jacareacanga (4200, zona 102) e Afuá (4057, zona 16; 04057 é Afuá, não Jacareacanga). As 21 urnas estão em desloc_h = 0. Com deslocamento de 1 h, as 22 seções da zona 102 recebidas entre 16:59:34 e 17:08:53 estariam todas cerca de 1 h antes do encerramento; com 0, de -50 a +374 s. O resultado não depende de correção de fuso."
+  },
+  {
+   "hipotese": "Erro de junção ou de formato de data",
+   "teste": "Contagens por pleito pelo BWEB bruto, com os dois formatos de data; duplicidade de chave na assinatura e no log.",
+   "resultado": "Mesmas 30 seções do CSV C3-02_negativos.csv e as mesmas 21 de 2026-t2. Nenhuma chave duplicada na assinatura (0 de 499.178) nem mais de um log depth 0 por seção. Um único carimbo de recebimento por seção no BWEB."
+  },
+  {
+   "hipotese": "Ordem interna da urna invertida (assinatura antes da emissão)",
+   "teste": "Em 2026-t2: encerramento <= emissão <= geração do arquivo <= assinatura, tudo no relógio da urna.",
+   "resultado": "0 inversões em 497.897 seções do Brasil. Medianas: encerramento->emissão 120 s, emissão->arquivo 33 s, arquivo->assinatura 15 s (p01 14 s, p99 117 s)."
+  },
+  {
+   "hipotese": "O carimbo de recebimento do sistema de resultados não é a chegada do BU",
+   "teste": "Segundo carimbo do servidor (hash_time de research/segundo_turno_2026/bu_todos_decodificados.parquet, 14 UFs) contra a assinatura.",
+   "resultado": "13 seções têm hash_time anterior à assinatura: 5 das 21 (PA 4391/2/6, 5657/14/215, 4200/102/54, 5134/27/35, 5274/2/91) e 8 que o carimbo de recebimento não mostra, porque nelas ele é de 21h (Afuá 4057/16: seções 19, 23, 77, 80, 104; PR 78778/52: 30, 32, 54). Nessas 8 o salto aproximado na carga é de +252 a +413 s. O efeito aparece nos dois carimbos do servidor."
+  },
+  {
+   "hipotese": "A lista de 2026-t2 estava incompleta (só 14 UFs com assinatura)",
+   "teste": "Inclusão das 14 UFs de research/integridade/resultado_t2_demais_ufs.",
+   "resultado": "Nenhum caso a mais: 21 em 497.897 seções do Brasil."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Relógio da urna adiantado em relação ao servidor, por ajuste manual na carga",
+   "previsao": "O log da urna registra a hora digitada pelo operador; nas urnas com intervalo negativo o relógio foi adiantado mais que o intervalo, e nas urnas sem adiantamento o intervalo não é negativo.",
+   "o_que_os_dados_mostram": "Linhas 'Data e hora que foi digitada pelo operador' (SCUE, na carga) e 'Ajuste de Data e Hora ... foi digitada pelo operador' (ADH). Jacareacanga, 12 urnas com intervalo negativo: salto de +160 a +344 s (seção 12: -10 s na carga e +297 s num ajuste em 20/10/2026) contra intervalos de -2 a -181 s. PA 4413/12/416: +517 s (intervalo -144); PA 4391/2/62: +235 (-77); SC 80586/48/67: -138 s na carga e +497 s num ajuste em 17/10 (-24). Somando o salto, o tempo entre assinatura e recebimento fica de 55 a 373 s nas 15, dentro da faixa do país (mediana 235 s nas 921 recebidas cedo). Das 7 urnas da zona 102 sem intervalo negativo que abri, 4 têm salto de -143 a +78 s e 3 têm +245 a +358 s com recebimento mais tardio. Na zona 102 inteira (55 seções, todas carregadas em 28/09/2026) o salto varia por urna: não é um desvio único da zona.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Relação dose-resposta no país (2026-t2)",
+   "previsao": "Entre as seções com recebimento logo depois do encerramento, os intervalos negativos se concentram nas urnas com maior salto na carga.",
+   "o_que_os_dados_mostram": "Indicador = hora de carga do BU (a hora digitada) menos o carimbo da primeira linha do log (relógio anterior); nos 22 logs abertos ele excede o salto real em 64 a 134 s (mediana 91; dois casos com 201 e 347). Nas 921 seções do Brasil recebidas até 17:08:53: indicador < 60 s, 340 urnas, 0 negativos, mínimo +55 s; 60-150 s, 271 urnas, 2 negativos (os dois com ajuste posterior registrado no log); 150-240 s, 112 e 2; 240-330 s, 79 e 6; >= 330 s, 98 e 11. Mediana do indicador: país 91 s, PA 104 s, zona 102 de Jacareacanga 326 s (35 de 51 com 240 s ou mais), Afuá zona 16 385 s, PA zona 2 278 s, PR zona 52 359 s.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "A mesma urna aparece adiantada no 1º turno, com a mesma carga",
+   "previsao": "Urna com intervalo negativo no 2º turno e sem ajuste entre os turnos tem intervalo pequeno ou negativo no 1º.",
+   "o_que_os_dados_mostram": "Urna 2415628 (Jacareacanga, seção 57, salto +236 s): -47 s no 1º turno e -181 s no 2º. Nas outras 11 o 1º turno tem intervalo positivo (de +52 a +1.479 s), porque 9 seções da zona receberam o mesmo carimbo de 17:08:44 a 17:08:47 no 1º turno (o primeiro recebimento das 11 UFs nesse dia), o que não permite medir o adiantamento. A seção 12 passou de +356 s no 1º turno para -153 s no 2º depois do ajuste de +297 s em 20/10. A previsão se confirma onde pode ser medida; no 1º turno o teste tem pouco poder.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Abertura antes das 8h locais no log",
+   "previsao": "Urna adiantada registraria abertura antes das 8h.",
+   "o_que_os_dados_mostram": "Não testável: a urna só abre às 8h do próprio relógio, então o log marca 08:00:01 mesmo adiantado (as 12 de Jacareacanga abrem entre 08:00:01 e 08:06:36, 10 delas às 08:00:01). A consequência seria abrir e encerrar alguns minutos antes da hora oficial; nas 12 urnas o último voto é de 16:47:03 ou antes.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Boletim transmitido antes de a votação terminar",
+   "previsao": "Votos no log depois do instante de recebimento e BU recebido com comparecimento menor que o final.",
+   "o_que_os_dados_mostram": "2026-t2: 0 de 497.897 seções do Brasil com último voto (log) depois do recebimento; nas 21, o último voto é de 10:40:02 a 16:57:44 e os votos do log são iguais ao comparecimento do BU da urna e ao do sistema de resultados (21 de 21). Pleitos anteriores (cerca de 1,78 milhão de seções-pleito): 2 seções com último voto depois do recebimento, SP 64254/291/358 (2024-t2) e RS 88994/131/8 (2026-t1), as duas com primeiro voto às 09:01 e encerramento às 18:03, comparecimento do BWEB igual aos votos do log (283 e 279) e BU com assinatura e hash conferidos; o relógio delas está cerca de 1 h adiantado. Nos 30 casos antigos o comparecimento do BWEB é igual aos votos do log.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Relógio 1 h adiantado (casos de -13 a -28 min)",
+   "previsao": "Hora digitada 1 h à frente do relógio anterior; primeiro voto perto das 09:01 e encerramento perto das 18:03 no relógio da urna.",
+   "o_que_os_dados_mostram": "MG 53414/262/90 (2022-t2): o log registra relógio em 13:50:07 e hora digitada 14:50:00 na carga de 27/10/2022 (+3.593 s); primeiro voto 09:01:31. BA 34134/170/129 e SP 64254/291/358 (2024-t2): indicador de +3.581 e +3.646 s, primeiro voto 09:04:55 e 09:01:12. RS 88994/131/8 (2026-t1): o log mostra a data corrigida de 12/09 para 22/09 com a mesma hora; a hora não pode ser aferida pelo salto, mas o primeiro voto é 09:01:20 e o último (17:57:41) é posterior ao recebimento (17:39:37).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Carimbo tomado de um ponto de transmissão com relógio próprio atrasado",
+   "previsao": "Todas as urnas transmitidas pelo mesmo ponto teriam o mesmo desvio, sem relação com o ajuste de cada urna.",
+   "o_que_os_dados_mostram": "No mesmo local de votação de Jacareacanga (1090) a seção 15 (salto +232 s) tem -92 s e a seção 14 (salto -143 s) tem +204 s; o sinal acompanha o ajuste de cada urna. Os pontos de transmissão não estão nos dados, e a hipótese não pode ser excluída para os 6 casos antigos sem salto.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra por pleito, entre as seções recebidas até 10 min depois da assinatura (onde um negativo pode aparecer), por faixa do indicador de salto (< 150 s / 150-330 s / >= 330 s): 2022-t1 0 de 292 / 1 de 61 / 0 de 34; 2022-t2 5 de 1.930 / 1 de 402 / 3 de 148; 2024-t1 0 de 675 / 1 de 178 / 7 de 94; 2024-t2 0 de 741 / 1 de 158 / 0 de 44; 2026-t1 0 de 1.407 / 1 de 301 / 3 de 117 (mais 7 casos em urnas sem indicador dentro de 30 min, entre eles os de relógio 1 h adiantado). Em 2026-t2 só 921 seções do Brasil têm carimbo de recebimento anterior a 19:09 (PA 349), o que explica a concentração no PA: uma urna adiantada só aparece se o carimbo vier minutos depois do encerramento. Zonas com indicador mediano ainda maior (PR zona 22, 1.301 s; SP zona 90, 598 s) não têm nenhuma seção recebida cedo e não têm casos. O ajuste de data e hora (ADH) aparece em 42 logs de 2026-t2 no catálogo de mensagens; 2 das 21 urnas o têm.",
+ "materialidade": "Nenhum voto em disputa: é diferença de minutos entre dois relógios, e votos do log = comparecimento do BU nas 51 urnas. Comparecimento das urnas envolvidas: 9.812 (6.313 nas 30 anteriores, 3.499 nas 21 de 2026-t2, das quais 1.848 nas 12 de Jacareacanga). Referência: diferença entre os dois candidatos no PA em 2026-t2 de 490.509 votos (colunas v13 e v22 da base de fechamento) e margem nacional do registro de 4.401.534. A zona 102 inteira tem 9.745 comparecimentos (4.802 x 4.769).",
+ "o_que_falta": "Definição oficial do carimbo de recebimento (DT_BU_RECEBIDO e campos da/ha do sistema de resultados) e de qual relógio ele vem; aferição do relógio de referência usado nas cargas dos cartórios citados; horário dos pontos de transmissão; BWEB de 2026-t2.",
+ "nao_conferido": "Abri 22 logs de 2026-t2 e 4 de pleitos anteriores para este grupo (limite de 30 pacotes); nas outras 6 urnas de 2026-t2 e em 26 dos 30 casos antigos o salto é o indicador aproximado, que não vê ajustes posteriores à carga. Não foram confirmados individualmente: PA 4235/35/38 e PR 75353/2/95, 75353/4/319 (salto de +158 s para intervalo de -169 s), 75353/176/484 e 75850/6/58 em 2022-t2; PR 75353/174/427 em 2026-t1; PA 4391/2/66 em 2024-t1 (sem indicador). O relógio anterior de cada urna serve de referência sem aferição externa; a distribuição nacional do indicador (p25 38 s, mediana 91 s, p75 171 s) indica que ele costuma coincidir com a hora digitada, mas isso não foi verificado urna a urna. Não conferi a tabela de desloc_h município a município, nem o CEFT dessas urnas.",
+ "altera_publicado": false,
+ "errata": "No texto do achado, as 21 urnas de 2026-t2 são 20 do PA e 1 de SC (SC 80586/48/67), e não 21 do PA. O total de 51 e os demais números não mudam."
+}

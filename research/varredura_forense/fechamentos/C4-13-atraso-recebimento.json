@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C4-13-atraso-recebimento",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "EXPLICADO",
+ "resumo": "Os dois números se reproduzem por caminhos independentes: 2022-t2, da emissão do BU ao recebimento, mediana de 81,6 min e p99 de 175,4 min (BWEB bruto, 472027 seções); 2026-t2, do encerramento ao recebimento, mediana de 217,0 min e p99 de 308,4 min (encerramento lido do parquet de logs e recebimento lido dos arquivos cs.json, 497884 seções do Brasil). A diferença de 135 min não é tempo de transmissão: em 2026-t2 não há nenhum recebimento registrado entre 17:08:53 e 19:09:11 (0 de 497895 seções do Brasil; 921 antes, 496974 depois). Contados a partir de 19:09:11, os recebimentos de 2026-t2 têm quase a mesma distribuição que os de 2022-t2 contados a partir das 17:00 (mediana 91,2 x 86,2 min; p90 134,8 x 128,9; p99 181,8 x 180,0). O intervalo termina nove minutos depois das 19:00, hora em que encerraram 6351 seções com votação estendida (RJ 2805, SP 1571, BA 936, PE 657, PB 275), o que é compatível com a recepção ou o seu registro só ter recomeçado depois do encerramento das seções prorrogadas. O motivo do intervalo não está nos dados, e duas coisas não fecham com um simples deslocamento: a ordem das UFs depois do reinício não é a de 2022 (correlação de postos de -0,38 entre as medianas por UF) e as seções prorrogadas aparecem todas numa faixa estreita, de 112 a 134 min depois do reinício. Por isso o status passa de EXPLICADO para PLAUSIVEL-EXPLICAVEL. Nenhum voto está envolvido.",
+ "reproducao": {
+  "numero_principal": "Mediana 2026-t2 217,0 min (encerramento->recebimento) x 2022-t2 81,6 min (emissão->recebimento); p99 308 x 175 min; recebidos no dia seguinte: 0 e 1",
+  "refeito": "2022-t2: p50 81,6, p90 124,2, p99 175,4 min (472027 seções com datas; 582 negativos; 1 recebido em dia posterior). 2026-t2: p50 217,0, p90 263,1, p99 308,4 min (497884 seções do Brasil; 0 no dia seguinte).",
+  "bateu": true,
+  "como": "2022-t2: research/bu/2022-t2/*_PRESIDENTE.parquet, uma linha por seção com max de DT_BU_RECEBIDO, DT_EMISSAO_BU e DT_ENCERRAMENTO (formato dd/mm/aaaa hh:mm:ss); recebimento menos emissão, somando à hora da urna o deslocamento de fuso do município (coluna desloc_h de relatorios/verificacoes/fechamento_2026t2/secoes_fechamento_recebimento.parquet). 2026-t2, sem usar o parquet do relatório anterior para as horas: encerramento_confirmado e bu_arquivo do log depth = 0 em research/varredura_forense/logs/logs_2026-t2.parquet; recebimento = campos da e ha de cada seção em research/segundo_turno_2026/config/<UF>-cs.json (27 UFs e ZZ); junção por UF, município, zona e seção (499176 pares). O recebimento coincide com o do parquet anterior em 497895 de 497895 seções; o encerramento coincide em 481586 (o parquet anterior usa outro instante do log em parte das seções), sem efeito nos quantis."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Fuso: hora da urna em hora local e hora de recebimento em hora de Brasília",
+   "teste": "Mediana do encerramento por grupo de deslocamento em 2022-t2 e mediana do atraso com e sem a correção.",
+   "resultado": "A hora da urna é local (mediana de encerramento 15:01 no grupo de deslocamento 2, 16:01 no grupo 1, 17:01 no grupo 0 e 18:02 em Fernando de Noronha) e a correção é necessária: sem ela as medianas de 2022-t2 seriam 164, 107, 83 e -45 min; com ela, 44, 47, 83 e 16 min. 1018 seções de 2022-t2 não têm município na tabela de deslocamento (exterior) e entram com deslocamento zero; restringindo ao Brasil a mediana é 81,7 min."
+  },
+  {
+   "hipotese": "Medidas diferentes nos dois anos (emissão do BU em 2022, encerramento em 2026)",
+   "teste": "Diferença entre emissão e encerramento em 2022-t2; as duas medidas em 2026-t2.",
+   "resultado": "A emissão ocorre 2,2 min (mediana) depois do encerramento em 2022-t2 (p99 5,7 min). Em 2026-t2 a mediana a partir do instante em que o arquivo do BU é gerado é 213,9 min, contra 217,0 a partir do encerramento. A diferença de medida vale cerca de 3 min e não explica 135."
+  },
+  {
+   "hipotese": "Carimbo de recebimento de natureza diferente (DT_BU_RECEBIDO do BWEB x data e hora do cs.json)",
+   "teste": "Histograma dos recebimentos por 30 min nos dois pleitos.",
+   "resultado": "Em 2022-t2 os recebimentos começam às 17:00 (37374 na primeira meia hora, 396 mil até as 19:00). Em 2026-t2 há 920 entre 17:00 e 17:09, nenhum entre 17:09 e 19:09 e 12226 entre 19:09 e 19:30. Não foi possível verificar se o campo do cs.json registra a chegada do BU ou o seu processamento."
+  },
+  {
+   "hipotese": "Controle de 2024 citado no registro",
+   "teste": "Linhas do CSV C4-13_atraso_emissao_recebimento_por_uf.csv por pleito; formato das datas no BWEB de 2024.",
+   "resultado": "O CSV não tem linhas de 2024: o BWEB de 2024 traz as datas no formato aaaa-mm-dd e o leitor do script espera dd/mm/aaaa. O controle 2024-t1/t2 do registro não foi de fato calculado. Calculei aqui: 2024-t1 mediana de 96,0 min e p99 de 202,3 (376597 seções, 11 UFs); 2024-t2 mediana de 55,8 e p99 de 130,7 (77186 seções, 10 UFs)."
+  },
+  {
+   "hipotese": "Valores extremos distorcendo a comparação",
+   "teste": "Máximo, mínimo e contagem de negativos em 2022-t2.",
+   "resultado": "2022-t2 tem um máximo de 7.273.120 min (uma seção com data de emissão fora do pleito) e 582 seções com recebimento anterior à emissão (mínimo -947 min); mediana e p99 não são afetados. Esses casos pertencem à checagem de relógio (C4-10)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "A diferença de medianas é um intervalo de cerca de duas horas sem recebimentos registrados, e não transmissão mais lenta",
+   "previsao": "Existe uma janela vazia logo depois das 17:00; contados a partir do fim dessa janela, os recebimentos de 2026-t2 têm a distribuição dos de 2022-t2.",
+   "o_que_os_dados_mostram": "Janela de 17:08:53 a 19:09:11 sem nenhum recebimento. Seções encerradas antes das 19:00 e recebidas depois do reinício (490612): minutos depois de 19:09:11 com p01 11,2, p10 45,8, p50 91,2, p90 134,8, p99 181,8; 2022-t2, minutos depois das 17:00: 13,7, 33,5, 86,2, 128,9, 180,0.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "O intervalo decorre da prorrogação da votação até as 19:00 em parte das seções",
+   "previsao": "Há seções encerradas às 19:00 em bloco (e não espalhadas), e o reinício ocorre logo depois das 19:00.",
+   "o_que_os_dados_mostram": "6351 seções com encerramento às 19:00 ou depois, concentradas nos minutos 19:00 a 19:05 (1994, 1478, 937, 682, 486, 282) e em poucas UFs; só 1257 seções encerraram entre 17:30 e 18:59. O reinício é às 19:09:11, com 2764 seções nos cinco minutos seguintes. Compatível, mas a decisão de reter ou de não receber até o fim da prorrogação não está documentada nos arquivos em disco; uma indisponibilidade do sistema que terminasse perto das 19:09 daria o mesmo desenho.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Depois do reinício a fila é a mesma de 2022, só deslocada",
+   "previsao": "As UFs que chegam cedo em 2022 chegam cedo depois do reinício.",
+   "o_que_os_dados_mostram": "Não: a correlação entre as medianas por UF é negativa (Pearson -0,48, postos -0,38). AC passa de 47 para 138 min, DF de 19 para 140, AM de 53 para 182, TO de 27 para 156; PB de 57 para 31, MA de 100 para 63. As seções prorrogadas chegam todas entre 111,7 e 133,6 min depois do reinício (p01 a p99). A ordem depois do reinício parece ser de processamento, não de chegada.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Transmissão em lote por local de votação",
+   "previsao": "Seções do mesmo prédio com o mesmo instante de recebimento.",
+   "o_que_os_dados_mostram": "Não testado neste fechamento.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Emissão do BU ao recebimento, BWEB bruto: 2022-t1 mediana 130,3 min, p99 274,7 (472024 seções; 466 recebidas em dia posterior); 2022-t2 81,6 e 175,4; 2024-t1 96,0 e 202,3 (11 UFs); 2024-t2 55,8 e 130,7 (10 UFs). Em nenhum desses pleitos há meia hora sem recebimentos entre 17:00 e 19:00 (2022-t2: 37374, 97474, 119324 e 142241 seções nas quatro primeiras meias horas; 2024-t1: 8905, 29486, 98369, 123396). As 921 seções de 2026-t2 recebidas antes do intervalo têm mediana de 6,4 min entre encerrar e ser recebidas (PA 349, PB 117, SC 116, RO 85, MG 81). 2014 só tem data de recebimento e 2018 não tem o campo.",
+ "materialidade": "Nenhum voto: é tempo entre o encerramento e o registro do recebimento. O conteúdo dos boletins não depende desse intervalo; a conferência de conteúdo está em outras checagens (BU do sistema de resultados x BU do pacote da urna).",
+ "o_que_falta": "Histórico oficial de recebimento por seção do 2º turno de 2026 com a definição do carimbo (chegada x processamento); ato ou comunicado do TSE sobre a prorrogação até as 19:00 e sobre o início da divulgação; registros de transmissão dos pontos de transmissão.",
+ "nao_conferido": "Por que não há recebimentos entre 17:08:53 e 19:09:11; se o campo de data e hora do cs.json é a chegada do BU ou o seu processamento; por que 921 seções têm carimbo anterior ao intervalo; a hipótese de lote por local de votação; o 1º turno de 2026 (não há medida equivalente calculada). A tabela de deslocamento de fuso é a do relatório anterior: conferi só que ela é coerente com a hora de encerramento por grupo, não município a município.",
+ "altera_publicado": false,
+ "errata": ""
+}

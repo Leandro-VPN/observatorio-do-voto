@@ -1,0 +1,76 @@
+{
+ "id_sugerido": "C7-04-2022-2026",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "A contagem foi refeita fora do script (BWEB de 2022 e BUs decodificados de 2026) e bateu: 436.924 seções pareadas pela chave com aptos dentro de ±25% (436.922 no script; as 2 a mais existem só na decodificação de 2026 e nenhuma está entre as 367), 367 com (A, B) exatamente iguais nos dois pleitos, 8 com o vetor de votos inteiro igual e 26 com A e B trocados. O excesso existe só contra o nulo local (196,7), que sorteia 2026 da taxa do prédio e ignora que a mesma seção tem quase o mesmo eleitorado quatro anos depois. Um nulo empírico sem forma funcional mostra que não há acúmulo na igualdade exata: as 8 células vizinhas de (dA, dB) = (0, 0) têm em média 388,5 seções e o ajuste liso prevê 391,4 ± 8,5, contra 367 observadas (razão 0,94); o mesmo vale nos controles (108 contra 108,0 em 2018->2022; 56 contra 62,6 em 2014->2018). O crescimento 56 -> 108 -> 367 acompanha o estreitamento da distribuição das diferenças (desvio-padrão de dA 32,4 -> 21,5 -> 15,4): a densidade gaussiana na origem prevê 40 -> 88 -> 293. O nulo local é reproduzido por um placebo que cruza a seção de 2022 com a seção vizinha do mesmo prédio em 2026 (228,5), e a mesma seção coincide 1,6 vez mais do que a vizinha: é a persistência da própria seção. As 367 seções não são seções minúsculas (mediana de 246 votos válidos contra 258 no geral) e seus BUs de 2022 e 2026 têm hashes diferentes, o que em pleitos distintos é esperado e não discrimina. O vetor inteiro igual (8) também fica no nível das células vizinhas (7,25), e nas 8 seções o número de aptos mudou entre os pleitos.",
+ "reproducao": {
+  "numero_principal": "367 seções com (A, B) exatamente iguais em 2022 e 2026 entre 436.922 pareadas; nulo local 196,7 (razão 1,87); nulo de persistência 347,0 (razão 1,06; p 0,149); vetor inteiro igual 8; A/B trocados 26",
+  "refeito": "436.924 pareadas (459.608 com chave comum e elegíveis nos dois pleitos, antes do filtro de aptos); (A, B) iguais 367; vetor inteiro igual 8; A/B trocados 26; comparecimento igual 8.538. Controles: 2018->2022 391.840 pareadas, 108, 2, 16; 2014->2018 309.391 pareadas, 56, 0, 10. Tudo igual a C7-04_entre_pleitos_resumo.csv.",
+  "bateu": true,
+  "como": "DuckDB (memory_limit 3GB, threads 2): tabela por seção de 2022 a partir de research/bu/2022-t2/*_PRESIDENTE.parquet (QT_APTOS, QT_COMPARECIMENTO, QT_VOTOS por NR_VOTAVEL 13, 22, 95, 96) e de 2026 a partir de research/varredura_forense/bu/2026-t2/*/part-*.parquet (e6258_aptos, e6258_c1_comparecimento, e6258_c1_branco, e6258_c1_nulo, e6258_c1_votaveis); elegível = uf <> 'ZZ', comparecimento >= 50, A > 0, B > 0, comparecimento = soma dos votos, nos dois pleitos; junção interna por (uf, município, zona, seção); |aptos_2026/aptos_2022 - 1| <= 0,25; contagem de A e B iguais. A (13) e B (22) são os mesmos números nos dois pleitos. Controles com 2014 (13 e 45) e 2018 (13 e 17) pela BWEB. Scripts auxiliares na pasta temporária da sessão."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção entre pleitos (chave de seção casando seções diferentes) ou de leitura",
+   "teste": "Refazer a junção por tabela própria; conferir os totais com o CSV do script; ver se a seção pareada continua no mesmo local e com aptos parecidos",
+   "resultado": "Contagens idênticas às do script nos três pares de pleitos. Das 367 seções, 357 mantêm o mesmo número de local de votação (97,3%, contra 96,5% nas pareadas) e 9 têm aptos igual nos dois pleitos (2,5% contra 1,8%)."
+  },
+  {
+   "hipotese": "O 'excesso' vem do nulo local, que não preserva a persistência da seção",
+   "teste": "Placebo: comparar (A, B) da seção em 2022 com (A, B) da seção seguinte do mesmo local em 2026 (e o inverso), que preserva prédio e tamanho mas não a identidade da seção",
+   "resultado": "352.805 pares de seções vizinhas no mesmo local; (A, B) iguais em 187 e 182 (dois sentidos); na escala das pareadas: 228,5, perto do nulo local do script (196,7). Mesma seção: 367. Nos controles o placebo dá 2014->2018: 44,8; 2018->2022: 87,5; 2022->2026: 228,5 (nulo local 49,6; 82,5; 196,7)."
+  },
+  {
+   "hipotese": "Seções minúsculas, onde repetir o resultado é fácil",
+   "teste": "Votos válidos em 2026 das seções com (A, B) iguais contra as pareadas; observado contra média das 8 células vizinhas por faixa",
+   "resultado": "Mediana de válidos 246 contra 258 (5º percentil 140 contra 170). Com menos de 100 válidos: 7 das 367 (1,9%). A taxa cai com o tamanho (3,0 por mil abaixo de 100 válidos; 0,77 por mil em 250-299), como esperado, e em toda faixa o observado segue os vizinhos (faixa de válidos: observado contra média das 8 células vizinhas): 0-100: 7 contra 7,6; 100-150: 16 contra 13,2; 150-200: 52 contra 56,4; 200-250: 118 contra 130,2; 250-300: 138 contra 140,1; 300-350: 34 contra 40,0; 350+: 2 contra 0,9."
+  },
+  {
+   "hipotese": "BU de 2022 reaproveitado em 2026",
+   "teste": "research/varredura_forense/bu/secoes_2022-t2.parquet e secoes_2026-t2.parquet: bu_sha256 e numero_interno_urna das seções com (A, B) iguais",
+   "resultado": "As 367 seções têm BU nos dois pleitos; 0 com hash igual; nenhum hash de 2022 aparece em 2026 no universo inteiro. O teste discrimina pouco: BUs de pleitos diferentes diferem por construção (identificação do pleito, datas, assinatura)."
+  },
+  {
+   "hipotese": "Mesma urna física nos dois pleitos carregando o resultado",
+   "teste": "numero_interno_urna igual em 2022 e 2026: taxa nas seções com (A, B) iguais contra a taxa geral, a taxa por UF e a taxa nas células vizinhas",
+   "resultado": "18 das 367 seções usaram a mesma urna nos dois pleitos (4,9%), contra 2,74% nas pareadas (11.962 de 436.917); binomial p 0,014. A repetição de urna é regional (SP 10,1% das seções pareadas, PR 5,7%, RS 3,3%, quase zero nas demais) e 16 das 18 estão em SP; esperado dado a UF: 12,1; dado o município: 14,6. Nas 8 células vizinhas a fatia com a mesma urna é 4,7% (146 de 3.108) e, só entre seções com a mesma urna, a origem tem 18 contra 18,25 de média nas vizinhas. As seções com a mesma urna variam menos entre pleitos (desvio-padrão de dA 11,9 contra 15,5); não há acúmulo na igualdade exata."
+  },
+  {
+   "hipotese": "Vetor inteiro igual (8) como sinal mais forte que (A, B)",
+   "teste": "Listar as 8 seções; contar as células vizinhas em 4 dimensões (dA, dB, dbranco, dnulo)",
+   "resultado": "As 8 estão em CE (2), PA (2), SP (2), PE e MG; em todas o número de aptos mudou entre 2022 e 2026 (0 com aptos igual). Média das 8 células a 1 voto de distância: 7,25; das 80 células com diferença máxima 1: 7,10."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Persistência da seção mais acaso: o mesmo eleitorado vota de forma parecida e a igualdade exata é só o centro de uma distribuição lisa de diferenças",
+   "previsao": "A célula (dA, dB) = (0, 0) não fica acima das células vizinhas; o número de coincidências entre pares de pleitos acompanha a densidade da distribuição de (dA, dB) na origem; o nulo que troca a seção pela vizinha do prédio cai para o nível do nulo local",
+   "o_que_os_dados_mostram": "Centro da grade de contagens (dA de -1 a 1 nas linhas, dB de -1 a 1 nas colunas; a origem é o valor do meio): 385 377 397 / 367 367 382 / 410 405 385. Média das 8 vizinhas 388,5; das 4 mais próximas 382,8; ajuste de Poisson log-quadrático com raio 2: 391,4 ± 8,5; raio 3: 390,2 ± 5,7. Observado 367 (razão 0,945; z -1,03). 2014->2018: desvio-padrão de dA 32,4 e de dB 32,7, densidade gaussiana na origem 40,2, observado 56; 2018->2022: desvio-padrão de dA 21,5 e de dB 20,8, densidade gaussiana na origem 88,1, observado 108; 2022->2026: desvio-padrão de dA 15,4 e de dB 15,1, densidade gaussiana na origem 293,2, observado 367. A gaussiana fica 20-30% abaixo (a distribuição real é mais pontuda), mas reproduz o crescimento: observado x1,93 e x3,40; gaussiana x2,19 e x3,33. Correlação da fatia de A entre pleitos: 0,855; 0,951; 0,973 (iguais às do registro).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Resultado de 2022 repetido em 2026 além do acaso (contagem reaproveitada)",
+   "previsao": "Acúmulo em (0, 0) acima das células vizinhas; vetor inteiro igual acima das vizinhas e com aptos também igual; concentração em seções com a mesma urna além do que a geografia explica",
+   "o_que_os_dados_mostram": "Nenhuma das três: 367 contra 388,5 (limite superior unilateral de 95% para seções além do previsto: cerca de 13); vetor inteiro 8 contra 7,25 e nenhum com aptos igual; mesma urna 18 contra 18,25 nas vizinhas.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Hipótese do registro: persistência seção a seção da fatia que o nulo local não preserva",
+   "previsao": "Um nulo que preserve a persistência não mostra excesso",
+   "o_que_os_dados_mostram": "O nulo de persistência do script dá 347,0 ± 20,3 (razão 1,06; p 0,149; lido de C7-04_entre_pleitos_resumo.csv, não refeito); o nulo empírico das células vizinhas, feito aqui, dá 388,5 (razão 0,94).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Hipótese do registro: mesmo eleitorado e comparecimento estável entre 2022 e 2026",
+   "previsao": "Diferenças pequenas e centradas perto de zero em 2022->2026, mais do que nos pares de pleitos anteriores",
+   "o_que_os_dados_mostram": "dA médio 1,6 (dp 15,4) e dB médio -2,4 (dp 15,1); em 2018->2022 as médias eram 22,0 e -7,5 e em 2014->2018 -26,0 e 6,5 (em 2014 e 2018 o adversário de A era outro candidato). Comparecimento igual em 8.538 seções (1,95%).",
+   "sustenta": true
+  }
+ ],
+ "controles": "Mesma regra em 2014->2018 e 2018->2022, recontado: (A, B) iguais 56 e 108; observado contra média das 8 células vizinhas: 2014->2018: 56 contra 62,6 (ajuste 63,4 ± 3,4); 2018->2022: 108 contra 108,0 (ajuste 108,6 ± 4,5); 2022->2026: 367 contra 388,5 (ajuste 391,4 ± 8,5). Placebo da seção vizinha do mesmo prédio: 2014->2018: 44,8; 2018->2022: 87,5; 2022->2026: 228,5. Placebo interno: células a 1-3 votos de distância (a origem não se destaca). A/B trocados: 10, 16 e 26, abaixo ou no nível dos nulos do script (14,2; 16,2; 43,0).",
+ "materialidade": "Repetir uma contagem não move voto. Limite formal: comparecimento de 2026 nas 367 seções = 90.711 (0,07% dos 128.235.243); nelas, 44.107 votos em A e 43.553 em B. Diferença nacional em 2026: 4.430.099 votos. Pelo teste das células vizinhas o número de seções além do acaso é compatível com zero (diferença -21,5; limite superior unilateral de 95% cerca de 13 seções, perto de 3.200 votantes).",
+ "o_que_falta": "Nada externo para a contagem. Para as 8 seções com vetor inteiro igual: o RDV dos dois pleitos e o cadastro de eleitores da seção (mostraria quanto do eleitorado é o mesmo).",
+ "nao_conferido": "Não rodei de novo os dois nulos do script (local e de persistência, 100 simulações cada); li C7-04_entre_pleitos_resumo.csv. Não abri BUs nem logs brutos; hashes e número interno da urna são os gravados nos parquets, não recalculados. Não conferi se a seção com a mesma chave em 2022 e 2026 é fisicamente a mesma (só o número do local e os aptos dentro de ±25%). O ajuste log-quadrático piora com raio maior (deviance/gl 1,35 com raio 4), por isso usei a média das 8 células vizinhas e o raio 2. 'Proporção igual com n diferente' (147 contra 76,1 / 132,2 no CSV) não foi refeita nem testada pelos vizinhos. O 1º turno não foi testado.",
+ "altera_publicado": false,
+ "errata": ""
+}

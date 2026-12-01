@@ -30,9 +30,9 @@ def main():
     db = duckdb.connect()
     db.execute("SET memory_limit='512MB'")
     db.read_json(str(compact), format='newline_delimited').create_view('logs')
-    assert db.execute('SELECT count(*),sum(vote_events) FROM logs').fetchone() == (34424, 8941487)
+    assert db.execute('SELECT count(*),sum(vote_events) FROM logs').fetchall()[0] == (34424, 8941487)
     assert db.execute('''SELECT count(*) FROM logs WHERE after_17_manual_sequence>after_17_recorded
-      OR after_17_manual_sequence>manual_sequence_votes OR after_17_recorded>vote_events''').fetchone()[0] == 0
+      OR after_17_manual_sequence>manual_sequence_votes OR after_17_recorded>vote_events''').fetchall()[0][0] == 0
     db.read_parquet(str(ROOT / 'captures/bweb_2t_BA_311020221535.parquet')).create_view('bu')
     correspondence = pd.read_csv(ROOT / 'support/ceft_2t_BA_311020221100.csv', sep=';', encoding='latin1', dtype=str)
     db.register('correspondence', correspondence)
@@ -60,7 +60,7 @@ def main():
         l.manual_sequence_votes*1.0/nullif(l.vote_events,0) manual_share_observed
       FROM b LEFT JOIN logs l ON b.municipality=l.municipality AND b.zone=l.zone
         AND b.section=l.section AND l.identity_status='PARSED' ''')
-    assert db.execute('SELECT count(*) FROM sections').fetchone()[0] == 68848
+    assert db.execute('SELECT count(*) FROM sections').fetchall()[0][0] == 68848
     db.execute('''CREATE TEMP TABLE operations_context AS
       SELECT cast(CD_MUNICIPIO AS INTEGER) municipality,cast(NR_ZONA AS INTEGER) AS zone,
         cast(NR_SECAO AS INTEGER) section,max(DS_DIVERGENCIA) divergence_raw,

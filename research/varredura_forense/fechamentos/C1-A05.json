@@ -1,0 +1,44 @@
+{
+ "id_sugerido": "C1-A05",
+ "status_final": "EXPLICADO",
+ "status_anterior": "NAO_TESTAVEL",
+ "resumo": "Os 77 membros fora do padrão dos zips do 2º turno de 2026 foram nomeados lendo o diretório central dos 28 zips oficiais (só leitura). São arquivos '<identificador>.id' de 47 bytes, cujo conteúdo é o próprio nome; o identificador tem 44 caracteres em base64. Nas 14 UFs em que o repositório tem a captura do sistema de resultados, os 61 identificadores são exatamente o 'hash' que aquele sistema usa no endereço dos arquivos de cada seção (61 de 61). Todos os 77 nomes contêm a sequência '-bu' (76) ou '-log' (1), que são os sufixos dos arquivos que o zip reúne. Entre os 401.869 identificadores de seção das 14 UFs, exatamente 61 contêm '-bu' ou '-log', e são exatamente esses 61 que estão nos zips. Ou seja: o empacotamento escolheu arquivos pelo padrão do nome e levou junto, por coincidência de caracteres, o arquivo-marcador de 77 seções. Não são BU, log, RDV nem assinatura, e nenhum arquivo de urna está fora do lugar.",
+ "reproducao": {
+  "numero_principal": "77 membros residuais em 19 UFs (inventário de contagens no HD)",
+  "refeito": "221 membros fora do padrão BU/log/RDV/assinatura/imagem nos 28 zips: 28 leiame.pdf, 116 do sistema de apuração no exterior (29 seções x 4 arquivos) e 77 '.id' em 19 UFs",
+  "bateu": true,
+  "como": "build/c1_10_nomes_2026t2.py (diretório central por HTTP Range no endereço oficial) -> relatorios/verificacoes/varredura_forense/C1/C1-10_2026t2_outros_nomes.csv e C1-10_2026t2_membros_por_tipo.csv; build/c1_10_le_ids.py (conteúdo dos 77) -> C1-10_2026t2_ids_conteudo.csv; cruzamento com a coluna hash de research/segundo_turno_2026/bu_todos_decodificados.parquet"
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "erro de contagem do inventário local",
+   "teste": "releitura do diretório central dos 28 zips",
+   "resultado": "total 2.496.140 membros; 499.178 de cada tipo (BU, log, assinatura, imagem), 499.207 RDV (29 do sistema de apuração), 221 outros; o resíduo de 77 se confirma"
+  },
+  {
+   "hipotese": "arquivos de urna com nome trocado",
+   "teste": "tamanho e conteúdo dos 77",
+   "resultado": "47 bytes cada; conteúdo igual ao nome; não são BU, log, RDV nem assinatura"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "arquivo-marcador da seção levado para o zip porque o nome contém '-bu' ou '-log'",
+   "previsao": "todo identificador de seção que contenha '-bu' ou '-log' está no zip, e nenhum outro; a quantidade nacional fica perto de 499.178 x (41/64^3 + 40/64^4) = 79",
+   "o_que_os_dados_mostram": "nas 14 UFs com identificador conhecido: 61 identificadores contêm '-bu' ou '-log' e os 61 estão no zip; nenhum '.id' do zip fica sem par; total nacional 77 (esperado 79)",
+   "sustenta": true
+  },
+  {
+   "hipotese": "arquivos incluídos de propósito para um subconjunto de seções",
+   "previsao": "os identificadores não teriam em comum uma sequência de caracteres; a escolha seguiria UF, zona ou tipo de seção",
+   "o_que_os_dados_mostram": "os 77 têm '-bu' ou '-log' no nome e se espalham por 19 UFs na proporção do número de seções",
+   "sustenta": false
+  }
+ ],
+ "controles": "Nos outros cinco pleitos o resíduo é 0 com a mesma regra (o arquivo '.id' não aparece nos zips de 2022, 2024 e do 1º turno de 2026).",
+ "materialidade": "Nenhum voto: são arquivos de 47 bytes sem conteúdo eleitoral.",
+ "o_que_falta": "Confirmação do TSE sobre a função do arquivo '.id' e sobre o padrão de seleção usado para montar o zip. Nas 5 UFs sem captura do sistema de resultados (16 arquivos: AM 3, AP 1, DF 1, ES 2, GO 4, MA 3, RO 1, TO 1) o identificador da seção não está no HD para cruzar.",
+ "nao_conferido": "A correspondência identificador-seção nas UFs fora da captura do sistema de resultados; por que o arquivo só aparece no 2º turno de 2026.",
+ "altera_publicado": false,
+ "errata": ""
+}

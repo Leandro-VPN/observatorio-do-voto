@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C8-01-A2",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "O número foi refeito por dois caminhos e bate: a média ponderada do resíduo M5 nos 29 municípios da região intermediária de Irecê (BA 2907) em 2026 é −1,504 p.p. (t −4,818), e o próprio M5, reestimado do zero no mesmo universo, devolve as mesmas previsões (diferença máxima 0,0). Com 2.000 permutações o limite p95 é 4,60 (o do script, com 200, é 4,79) e o grupo é o único dos 133 acima dele (p 0,025). Em votos: a fatia do 13 observada é 72,82% contra 74,33% previstos, 3.936 votos a menos que o previsto em 261.714. O M5 só usa seções de prédios com 3 ou mais seções, que são 65% dos votos da região (261.714 de 402.923). O resíduo é quase todo diferença entre a Bahia e as UFs de treino: com o 1º turno da MESMA seção e treino nas outras UFs sobra −1,07 p.p. (a Bahia inteira fica em −0,34); com treino dentro da Bahia, deixando a região de fora, sobra −0,42 p.p. (EP 0,115; −1.691 votos em 402.923), o 6º maior desvio absoluto entre as 10 regiões intermediárias da Bahia (Salvador +1,08; Vitória da Conquista −0,65; Guanambi −0,51). Não é traço persistente do lugar: em 2022 o M5 dá −0,34 p.p. (t −1,67) e o modelo por seção dentro da Bahia dá +0,01 (EP 0,12). O que há em 2026 é que a fatia do 13 entre as duas candidaturas quase não mudou entre os turnos na região (75,64% → 75,84%, +0,21 p.p.) enquanto subiu 1,51 p.p. no resto da Bahia, partindo de um 1º turno mais alto e com menos votos de terceiros a transferir; a causa dessa diferença de 2026 não foi identificada com os dados locais. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "média ponderada do resíduo M5 −1,50 p.p. (t −4,82; limite p95 4,79) em 2026; 29 municípios; 261.714 votos; 2022: −0,34 p.p. (t −1,67; limite 4,29) (C8-01_m5_scan_grupos.csv e C8-01_m5_scan_limites.csv)",
+  "refeito": "−1,50400 p.p.; t −4,8180; 29 municípios; n2 261.714; −3.936 votos; observado 72,82% e previsto 74,33%. M5 reestimado: mesma média (−1,50400) e previsão idêntica à do CSV nos 29 municípios e em toda a BA (diferença máxima 7e-15). Limite p95 com 2.000 permutações próprias: 4,597 (p99 5,182); p do máximo 0,025. 2022: −0,3361 p.p.; t −1,6664; n2 238.006; −800 votos.",
+  "bateu": true,
+  "como": "pandas/numpy + scikit-learn, sem importar o script C8 nem anomalias_2t.py. (1) Média ponderada por n2 de residuo_pp de relatorios/verificacoes/anomalias_2t/m5_municipios_<ano>.csv nos municípios da região (região intermediária de research/ibge/municipios.json ligada por ibge em relatorios/verificacoes/eleitorado_populacao/municipios.csv); t = soma(n2·resíduo padronizado na UF)/raiz(soma n2²), com código próprio; limite por permutação própria dos rótulos de município dentro da UF (2.000 permutações). (2) O próprio M5 refeito do zero: seções de research/padroes_2t/base_<ano>.parquet restritas ao universo de research/anomalias_2t/secoes_<ano>.parquet, somadas por município; HistGradientBoostingRegressor (300 iterações, taxa 0,06, folha mínima 20, semente 20261030) treinado nas outras UFs, alvo logit da fatia do 13 entre as duas candidaturas no 2º turno, pesos n2. (3) Modelos por seção com o 1º turno da MESMA seção (frações de cada opção do 1º turno sobre o comparecimento, abstenção, habilitação manual, logit da fatia do 13, log de n1): treino nas seções das outras UFs e treino dentro da UF deixando de fora, por vez, cada região intermediária; resíduo somado na região com peso n2 e erro-padrão por cluster de município."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o grupo passa do limite só por ruído do limite (200 permutações): t 4,818 contra 4,795, e o p do máximo do próprio CSV é 0,055",
+   "teste": "limite e p com 2.000 permutações",
+   "resultado": "limite 4,60; p 0,025: o grupo fica acima do limite também com mais permutações. Na família de 4 níveis × 2 anos espera-se cerca de 0,4 grupo acima por acaso; foram 2 (este e Serra Talhada em 2022)"
+  },
+  {
+   "hipotese": "erro nos insumos municipais ou no modelo",
+   "teste": "soma das seções da base por município contra as colunas do CSV; reestimação do M5",
+   "resultado": "somas idênticas no universo do M5 (n2 114.615.945 = soma do CSV); previsão reestimada idêntica. O universo exclui prédios com menos de 3 seções: 451.873 de 499.176 seções e 114,6 de 124,1 milhões de votos no país; na região, 65,0% dos votos"
+  },
+  {
+   "hipotese": "o universo parcial (só prédios com 3+ seções) cria o resíduo",
+   "teste": "M5 com todas as seções; resíduo por seção dentro e fora do universo",
+   "resultado": "com todas as seções −1,30 p.p. (em vez de −1,50); no modelo por seção dentro da BA, −0,43 nas seções do universo e −0,40 nas de fora: não é efeito do recorte"
+  },
+  {
+   "hipotese": "um município grande carrega o grupo",
+   "teste": "contagem de sinais e exclusão do maior município",
+   "resultado": "29 de 29 municípios com resíduo M5 negativo; sem Irecê (37.928 votos; −1,56 p.p.; −591 votos) a média é −1,495. Relativo à média da BA (−0,549), o grupo fica em −0,95 p.p."
+  },
+  {
+   "hipotese": "o resíduo é do nível de agregação (município) e some com a mesma seção",
+   "teste": "modelo por seção com o 1º turno da mesma seção, treinado nas outras UFs",
+   "resultado": "−1,07 p.p. na região (BA inteira −0,34): o nível de seção sozinho não elimina"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "heterogeneidade do modelo por UF: o M5, treinado fora da Bahia, não capta como o voto se moveu entre os turnos no interior baiano",
+   "previsao": "o resíduo cai muito quando o modelo é treinado dentro da Bahia; regiões vizinhas do interior têm resíduo M5 do mesmo sinal; a região deixa de ser extrema entre as da UF",
+   "o_que_os_dados_mostram": "treino dentro da BA: −0,42 p.p. (72% menor), 6º de 10 em valor absoluto; M5 das regiões vizinhas: Vitória da Conquista −1,34, Guanambi −1,17, Santo Antônio de Jesus −0,77; média da BA −0,55. Sobra −0,42 (EP 0,115 por cluster de município; 23 de 29 municípios negativos), do tamanho dos desvios das outras regiões (de −0,65 a +1,08)",
+   "sustenta": true
+  },
+  {
+   "hipotese": "característica local persistente (liderança ou candidato regional) que o modelo não capta",
+   "previsao": "resíduo do mesmo sinal e tamanho em 2022",
+   "o_que_os_dados_mostram": "2022: M5 −0,34 p.p. (t −1,67; 21 de 29 municípios negativos); por seção dentro da BA +0,007 (EP 0,122); por seção com treino fora −0,001. A variação entre turnos de 2022 foi igual à do resto da BA (−1,70 contra −2,03 p.p.; em logit −0,109 contra −0,103). Não há persistência",
+   "sustenta": false
+  },
+  {
+   "hipotese": "menor crescimento do comparecimento entre os turnos na região",
+   "previsao": "incluir a variação de comparecimento da seção elimina o resíduo",
+   "o_que_os_dados_mostram": "o comparecimento subiu 2,15 p.p. na região e 3,31 no resto da BA, mas com essa variável no modelo o resíduo fica em −0,40 (contra −0,42)",
+   "sustenta": false
+  },
+  {
+   "hipotese": "teto: 1º turno já muito alto para o 13 e poucos votos de terceiros a transferir",
+   "previsao": "composição do 1º turno diferente da do resto da UF; modelos que usam a composição absorvem parte",
+   "o_que_os_dados_mostram": "13 com 69,7% do comparecimento no 1º turno (resto da BA 62,2%); terceiros 3,6% (4,9%); brancos e nulos 4,1% (5,5%). Os modelos já usam essas frações e ainda sobra −0,42 a −1,07: explica parte, não tudo",
+   "sustenta": true
+  }
+ ],
+ "controles": "2022 com a mesma especificação: −0,34 p.p. (t −1,67) no M5 e +0,01 no modelo por seção. As outras 9 regiões intermediárias da BA em 2026 pelo modelo por seção dentro da UF: Salvador +1,08; Santo Antônio de Jesus +0,12; Ilhéus-Itabuna −0,18; Vitória da Conquista −0,65; Guanambi −0,51; Barreiras −0,49; Juazeiro +0,43; Paulo Afonso +0,39; Feira de Santana +0,06. Nível do voto: o 13 teve na região cerca de 6 p.p. a mais que no resto da BA no 1º turno de 2026 (75,6% contra 69,6% entre as duas candidaturas) e 7,6 p.p. em 2022: diferença de nível estável; o resíduo é da variação entre turnos de 2026.",
+ "materialidade": "No universo do M5: 3.936 votos do 13 abaixo do previsto em 261.714 (saldo de até 7.872 se cada um fosse voto do adversário), 0,09% a 0,18% da margem de 4.430.099. Pelo modelo por seção dentro da BA, na região inteira: 1.691 votos em 402.923 (saldo de até 3.381; 0,08% da margem). A região toda soma 402.923 votos nas duas candidaturas, 9,1% da margem.",
+ "o_que_falta": "Resultado e alianças da disputa estadual e municipal na região em 2026; perfil do eleitorado de 2026 por seção; malha de vizinhança para testar se o desvio acompanha uma fronteira regional.",
+ "nao_conferido": "O limite de permutação do script (200 permutações, semente 20261105) não foi refeito com a mesma semente; refiz com 2.000 permutações e semente própria. A geografia do IBGE foi usada como está em research/ibge/municipios.json. Os modelos por seção são meus (não fazem parte do estudo) e dependem de hiperparâmetros; rodei uma especificação e uma variante com a variação de comparecimento. Não investiguei candidaturas ou lideranças regionais nem a disputa estadual (não há dado local). Não abri logs nem BUs brutos; parti da base por seção já consolidada, cuja margem nacional do 2º turno de 2026 é 4.430.087 (12 votos abaixo dos 4.430.099 informados; diferença não investigada). Não reli zips nem recibos de hash. Não procurei o número em relatório divulgado.",
+ "altera_publicado": false,
+ "errata": "No registro, acrescentar que o M5 cobre só seções de prédios com 3 ou mais seções (65% dos votos desta região) e que o p do máximo no CSV (0,055, com 200 permutações) e a marca 'acima do limite' divergem por ruído de simulação; com 2.000 permutações o limite é 4,60 e o p 0,025."
+}

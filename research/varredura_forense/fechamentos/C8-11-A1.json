@@ -1,0 +1,61 @@
+{
+ "id_sugerido": "C8-11-A1",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a contagem direto na CEFT, sem passar pela lista de exceções de relógio do script: seções com urna esperada igual à efetivada e data de carga igual à data do pleito são 38 em 2022-t1, 16 em 2022-t2 e 4 em 2026-t1 (58), as mesmas 58 seções do CSV. A causa é uma carga nova de seção ('Votação') feita no próprio dia, que regrava a tabela de correspondência: nas 58 a CEFT traz o mesmo código de carga do lado esperado e do efetivado, e o log principal da seção é de carga em modo 'Votação' feita no dia, com zerésima emitida depois dela (58 de 58). Não é o procedimento de contingência (nenhum dos 58 logs principais tem marca de contingência) nem RED (58 BUs do tipo votacaoUE). Na maioria não é 'a mesma urna recarregada': em 43 das 58 o pacote traz um log anterior de 'Urna de contingência' (urna reserva que recebeu no dia a carga da seção), em 5 há carga anterior da própria seção (recarga), em 6 não há log anterior, em 2 o modo anterior não foi lido e 2 são cadeias com três cargas (MA). Nos 16 casos do 2º turno de 2022, 15 têm urna diferente da que a seção usou no 1º turno. O comparecimento do BU é igual aos votos do log da carga final nas 58 (14.523 votos). Em duas seções do MA o log de uma carga anterior do mesmo dia registra 1 voto computado que não está no BU da carga final (2 votos no total); não há como saber pelos dados se esses eleitores votaram de novo. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "58 seções com carga no dia da eleição e urna esperada = efetivada na CEFT (38 em 2022-t1, 16 em 2022-t2, 4 em 2026-t1), em 43 zonas",
+  "refeito": "58 (38 / 16 / 4), as mesmas seções; 43 zonas. Pelo log, por caminho separado: cargas em modo 'Votação' feitas no dia, nas 11 UFs, 40 / 16 / 4 (as 2 a mais de 2022-t1 são SP 72451/147/76, com urna esperada -1, e RJ 59099/62/47, com esperada 1269699 e efetivada 1123794: carga nova no dia sem atualização do lado esperado).",
+  "bateu": true,
+  "como": "DuckDB sobre research/ceft/<pleito>/<UF>.parquet: DISTINCT por SG_UF, CD_MUNICIPIO, NR_ZONA, NR_SECAO; condição NR_URNA_ESPERADA = NR_URNA_EFETIVADA e os 10 primeiros caracteres de DT_CARGA_URNA_EFETIVADA iguais a DT_PLEITO (formatos dd/mm/aaaa em 2022 e aaaa-mm-dd em 2024/2026); junção completa com as 58 linhas de classe 'carga original no dia, CEFT confirma a data' de relatorios/verificacoes/varredura_forense/C8/C8-11_relogio_excecoes_x_ceft.csv (nenhuma sobra de um lado ou de outro). Depois, por seção: research/varredura_forense/bu/secoes_<pleito>.parquet (numero_interno_urna, codigo_carga, data_hora_carga, n_trailer_cargas, tipo_arquivo_ds, comp_cargos_max) e research/varredura_forense/logs/logs_<pleito>.parquet (depth, papel, serial, modo_carga, carga, codigo_carga, zeresima, abertura, contingencia, votos_dia, votos_por_dia, secoes_declaradas). Dois pacotes de log abertos (MA)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "O universo do script (lista de exceções de relógio) deixa casos de fora ou inclui casos a mais",
+   "teste": "Contagem direta na CEFT das 11 UFs, sem a lista de exceções, e contagem separada pelo log (carga em modo 'Votação' com data do pleito).",
+   "resultado": "CEFT: 38, 16 e 4, as mesmas 58 seções. Log: 40, 16 e 4; as 2 a mais de 2022-t1 têm esperada diferente da efetivada na CEFT e por isso estão na classe 'troca'."
+  },
+  {
+   "hipotese": "Erro de junção ou de data (carga de outro turno, formato de data)",
+   "teste": "Código de carga do BU contra o do log principal; hora de carga do BU, da CEFT e do log; urna do BU contra a da CEFT.",
+   "resultado": "O código de carga do BU é o do log principal nas 58; numero_interno_urna do BU = NR_URNA_EFETIVADA nas 58; a carga do log fica de 1 a 5 min depois da hora de carga do BU/CEFT (o BU guarda a hora digitada, o log a hora da gravação). Nos pleitos de 2022 a CEFT traz o mesmo CD_CARGA do lado esperado e do efetivado nas 54; nas 4 de 2026-t1 também."
+  },
+  {
+   "hipotese": "A mesma urna aparece em outra seção no mesmo pleito",
+   "teste": "Procura do número de cada uma das 58 urnas como esperada ou efetivada em outra seção da CEFT do mesmo pleito.",
+   "resultado": "0 casos."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Carga nova de seção feita no dia (em urna reserva ou na própria urna), que regrava a tabela de correspondência",
+   "previsao": "O log principal é de carga em modo 'Votação' com data do pleito, sem marca de contingência, com zerésima depois da carga; o código de carga do BU é o dessa carga; a CEFT traz o mesmo código nos dois lados; o BU é de urna (não de RED) e seu comparecimento é igual aos votos dessa carga.",
+   "o_que_os_dados_mostram": "58 de 58 em todos os itens: modo_carga 'Votação', contingencia False, zeresima preenchida e posterior à carga, codigo_carga do log = codigo_carga do BU, tipo_arquivo_ds 'votacaoUE', comp_cargos_max = votos_dia do log principal (14.523 votos: 9.980, 3.585 e 958). A abertura é posterior à carga nas 58 (de 12 min a 2 h 20 min depois).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "É a mesma urna da seção, recarregada (mesma série, novo código de carga)",
+   "previsao": "O log anterior aninhado no pacote é de carga 'Votação' da própria seção; no 2º turno, a urna é a mesma do 1º turno.",
+   "o_que_os_dados_mostram": "Só em parte. Log anterior no pacote: 'Urna de contingência' (urna reserva) em 43; carga 'Votação' da própria seção em 5 (SP 68411/155 seções 10 e 27 e SP 71072/256/179 em 2022-t1; SP 70971/268/3 e PR 79359/89/224 em 2022-t2; duas delas também com log de contingência); sem log anterior em 6 (BA 35653/173 seções 9, 24, 175 e 176; PR 74934/143/475; SC 83739/34/62); modo não lido em 2 (MG 41858/324/75 e MG 48852/190/107); cadeia urna original, contingência e carga nova em 2 (MA). Nos 14 casos de urna com número de série real no log (UE2020 em diante) o log anterior tem a mesma série do principal: 11 eram urna reserva, 1 tinha carga da própria seção, 1 tinha as duas e 1 não tem o modo. No 2º turno de 2022, 15 das 16 urnas são diferentes da efetivada no 1º turno na mesma seção (CEFT 2022-t1); só SP 70971/268/3 é a mesma. Das 38 urnas do 1º turno, 35 são a esperada da seção no 2º turno.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Urna de contingência pelo procedimento de contingência, registrada como esperada",
+   "previsao": "Log principal com modo 'Urna de contingência|Votação' e instante de contingência; BU com mais de uma carga no trailer.",
+   "o_que_os_dados_mostram": "0 de 58 com marca de contingência no log principal. O trailer de cargas não existe nos BUs de 2022 (n_trailer_cargas = 0 nas 471.908 seções de 2022-t1); nos 4 casos de 2026-t1 o trailer tem 1 carga (no país, 3.032 BUs de urna têm 2 ou mais). A previsão (a) da tarefa (mais de uma carga no trailer ou BU de RED) não se confirma em nenhum dos 58: o caminho aqui é carga nova, não contingência.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Votos registrados antes da carga do dia entram no BU",
+   "previsao": "Votos do log da carga anterior somados aos da carga final = comparecimento do BU.",
+   "o_que_os_dados_mostram": "Em 56 seções não há voto em carga anterior no dia. Em 2 há 1 voto computado antes da carga final, e o BU contém só os votos da carga final: MA 9598/102/12 (2022-t1): urna original com zerésima às 07:44, 1 voto computado às 08:05:11, votação suspensa às 08:15 e 08:29; contingência às 08:36, sem votos; carga nova às 09:38, zerésima às 09:49, 198 votos, BU com 198. MA 7005/12/149 (2022-t2): contingência às 08:35, zerésima às 08:42, 1 voto computado às 09:04:35, suspensa às 09:11; carga nova às 11:54, zerésima às 12:24, 128 votos, BU com 128. A carga nova começa do zero; os dados não dizem se esses dois eleitores votaram de novo.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra na CEFT das 11 UFs: 2018-t1 6, 2018-t2 8, 2020-t1 12, 2020-t2 9, 2022-t1 38, 2022-t2 16, 2024-t1 3, 2024-t2 0, 2026-t1 4 (2012 a 2016 têm outro formato de arquivo e não foram contados). Cargas no dia com esperada diferente da efetivada: 38, 3, 11, 0, 58, 11, 30, 0, 3. Pelo log (11 UFs): carga 'Votação' no dia 40 / 16 / 3 / 0 / 4 / 3 de 2022-t1 a 2026-t2, todas com zerésima; carga pelo procedimento de contingência no dia 54 / 11 / 30 / 0 / 3 / 0. Fora das 11 UFs o log mostra 1 caso em 2022-t2 e 2 em 2026-t2.",
+ "materialidade": "Comparecimento das 58 seções: 14.523 (9.980 em 2022-t1, 3.585 em 2022-t2, 958 em 2026-t1), todo ele igual aos votos do log da carga final. Votos computados em carga anterior do dia e ausentes do BU: 2 (1 em 2022-t1 e 1 em 2022-t2, no MA). Referência: diferença nacional do 2º turno de 2022 de 2.139.645 votos (valor do registro).",
+ "o_que_falta": "Atas das mesas e das juntas das duas seções do MA (para saber se o eleitor do voto anterior votou de novo) e os registros de carga dos cartórios; CEFT de 2026-t2.",
+ "nao_conferido": "Abri 2 pacotes de log (MA 9598/102/12 de 2022-t1 e MA 7005/12/149 de 2022-t2); o resto vem dos parquets consolidados de log e de BU. Nas urnas antigas o log traz um número de série fixo (67305985), então não dá para afirmar que o log anterior aninhado é da mesma máquina; nos 14 casos com série real ele é. Nas 6 seções sem log anterior não sei se a urna era reserva ou a da seção. Não conferi o motivo de cada carga do dia (falha da urna original antes da abertura é a leitura natural, mas só as atas dizem), nem a margem de 2.139.645 em fonte oficial, nem os pleitos de 2012 a 2016.",
+ "altera_publicado": false,
+ "errata": "No registro: a hipótese 'recarga da mesma urna' vale para a minoria dos casos (5 confirmados); em 43 das 58 a urna era reserva e recebeu no dia uma carga nova da seção. O campo de materialidade pode citar os 2 votos computados em carga anterior do dia (MA 9598/102/12 em 2022-t1 e MA 7005/12/149 em 2022-t2) que não constam do BU. Status sugerido: EXPLICADO."
+}

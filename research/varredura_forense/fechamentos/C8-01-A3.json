@@ -1,0 +1,60 @@
+{
+ "id_sugerido": "C8-01-A3",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "O número de 2022 foi refeito e bate: média ponderada do resíduo M5 nos 25 municípios da região intermediária de Serra Talhada (PE 2603) de −0,634 p.p. (t −4,584), com o M5 reestimado do zero devolvendo a mesma previsão. Com 2.000 permutações o limite p95 é 4,42 (script: 4,29) e o p do máximo 0,034. Em votos: 82,86% observados contra 83,50% previstos, 1.708 votos a menos que o previsto em 269.375. O resíduo é do modelo municipal treinado nas outras UFs, não das seções: com o 1º turno da MESMA seção ele some nos dois treinos (+0,02 p.p. com treino nas outras UFs; +0,11 p.p., EP 0,07, com treino dentro de Pernambuco deixando a região de fora). Também não persiste: em 2026 o M5 dá +0,41 p.p. (t 1,92), sinal contrário. A variação bruta entre os turnos de 2022 na região (84,75% → 83,42%, −1,33 p.p.) foi menor em módulo que a do resto de Pernambuco (−1,64 p.p.); o que o M5 erra é a previsão para um 1º turno muito alto (79% do comparecimento para o 13). O registro traz efeito e materialidade de 2026 (+0,41 p.p.; 301.439 votos), embora o achado seja de 2022; os valores corretos estão na errata. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2022: média ponderada do resíduo M5 −0,63 p.p. (t −4,58; limite p95 4,29); 2026: +0,41 p.p. (t 1,92; limite 4,79); 25 municípios (C8-01_m5_scan_grupos.csv)",
+  "refeito": "2022: −0,63414 p.p.; t −4,5844; n2 269.375; −1.708 votos; observado 82,86% e previsto 83,50%; M5 reestimado com previsão idêntica (diferença máxima 1e-14); limite p95 com 2.000 permutações 4,417 (p 0,034). 2026: +0,41221 p.p.; t 1,9159; n2 301.439; +1.243 votos.",
+  "bateu": true,
+  "como": "pandas/numpy + scikit-learn, sem importar o script C8 nem anomalias_2t.py. (1) Média ponderada por n2 de residuo_pp de relatorios/verificacoes/anomalias_2t/m5_municipios_<ano>.csv nos municípios da região (região intermediária de research/ibge/municipios.json ligada por ibge em relatorios/verificacoes/eleitorado_populacao/municipios.csv); t = soma(n2·resíduo padronizado na UF)/raiz(soma n2²), com código próprio; limite por permutação própria dos rótulos de município dentro da UF (2.000 permutações). (2) O próprio M5 refeito do zero: seções de research/padroes_2t/base_<ano>.parquet restritas ao universo de research/anomalias_2t/secoes_<ano>.parquet, somadas por município; HistGradientBoostingRegressor (300 iterações, taxa 0,06, folha mínima 20, semente 20261030) treinado nas outras UFs, alvo logit da fatia do 13 entre as duas candidaturas no 2º turno, pesos n2. (3) Modelos por seção com o 1º turno da MESMA seção (frações de cada opção do 1º turno sobre o comparecimento, abstenção, habilitação manual, logit da fatia do 13, log de n1): treino nas seções das outras UFs e treino dentro da UF deixando de fora, por vez, cada região intermediária; resíduo somado na região com peso n2 e erro-padrão por cluster de município."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o resíduo é do nível de agregação e da UF de treino",
+   "teste": "modelo por seção com o 1º turno da mesma seção, treino nas outras UFs e treino dentro de PE",
+   "resultado": "+0,019 p.p. (outras UFs) e +0,115 p.p. (dentro de PE; EP 0,073; +336 votos em 292.350; 19 de 25 municípios positivos): o resíduo negativo desaparece"
+  },
+  {
+   "hipotese": "universo parcial do M5",
+   "teste": "cobertura da região",
+   "resultado": "o M5 cobre 92,1% dos votos da região em 2022 (269.375 de 292.350); o resíduo por seção é +0,11 dentro do universo e +0,22 fora"
+  },
+  {
+   "hipotese": "um município grande carrega o grupo",
+   "teste": "contagem de sinais e exclusão do maior",
+   "resultado": "23 de 25 municípios negativos no M5; sem Serra Talhada (41.848 votos; −0,95 p.p.) a média é −0,577"
+  },
+  {
+   "hipotese": "efeito e materialidade do registro referem-se ao pleito do achado",
+   "teste": "comparação do registro com as colunas de 2022 e 2026 do CSV",
+   "resultado": "o registro usa a coluna de 2026 (+0,412 p.p.; 301.439 votos; 621 a 1.242) para um achado de 2022 (−0,634 p.p.; 269.375 votos; 854 a 1.708)"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "especificação do M5 (agregado municipal, treino em outras UFs) erra para municípios com 1º turno muito alto para o 13",
+   "previsao": "o resíduo some com o 1º turno da mesma seção e não se repete no outro pleito",
+   "o_que_os_dados_mostram": "por seção: +0,02 e +0,11 p.p.; 2026: +0,41 p.p. no M5 e +0,23 (EP 0,06) por seção dentro de PE. Composição do 1º turno de 2022: 13 com 78,8% do comparecimento na região contra 61,1% no resto de PE",
+   "sustenta": true
+  },
+  {
+   "hipotese": "característica local persistente",
+   "previsao": "mesmo sinal em 2026",
+   "o_que_os_dados_mostram": "sinal contrário em 2026 (+0,41 p.p.; 8 de 25 municípios negativos)",
+   "sustenta": false
+  },
+  {
+   "hipotese": "acaso de família (4 níveis × 2 anos)",
+   "previsao": "p do máximo próximo de 5% e ausência de repetição",
+   "o_que_os_dados_mostram": "p 0,034 com 2.000 permutações; não se repete em 2026; compatível, mas não é necessário recorrer ao acaso porque o modelo por seção já elimina o resíduo",
+   "sustenta": true
+  }
+ ],
+ "controles": "Mesma especificação em 2026: +0,41 p.p. (t 1,92). Regiões intermediárias de PE em 2022 pelo modelo por seção dentro da UF: Recife +0,005; Caruaru +0,04; Serra Talhada +0,11; Petrolina +0,09. Variação bruta entre turnos de 2022: −1,33 p.p. na região e −1,64 no resto de PE (em logit −0,099 e −0,074).",
+ "materialidade": "2022 (pleito de controle): 1.708 votos do 13 abaixo do previsto pelo M5 em 269.375; pelo modelo por seção, +336 votos em 292.350. Em 2026 o M5 dá +1.243 votos em 301.439, 0,03% da margem de 4.430.099 do 2º turno de 2026.",
+ "o_que_falta": "Nada essencial; perfil do eleitorado por seção ajudaria a descrever a composição.",
+ "nao_conferido": "O limite de permutação do script (200 permutações, semente 20261105) não foi refeito com a mesma semente; refiz com 2.000 permutações e semente própria. A geografia do IBGE foi usada como está em research/ibge/municipios.json. Os modelos por seção são meus (não fazem parte do estudo) e dependem de hiperparâmetros; rodei uma especificação e uma variante com a variação de comparecimento. Não investiguei candidaturas ou lideranças regionais nem a disputa estadual (não há dado local). Não abri logs nem BUs brutos; parti da base por seção já consolidada, cuja margem nacional do 2º turno de 2026 é 4.430.087 (12 votos abaixo dos 4.430.099 informados; diferença não investigada). Não reli zips nem recibos de hash. Não procurei o número em relatório divulgado.",
+ "altera_publicado": false,
+ "errata": "No registro (A-C8-013): efeito_num, escopo e materialidade estão com os valores de 2026. Para o achado de 2022 o correto é −0,634 p.p. (t −4,58), 25 municípios, 269.375 votos, materialidade de 854 a 1.708 votos; 2026 (+0,412 p.p.; 301.439 votos) é o controle."
+}

@@ -1,0 +1,61 @@
+{
+ "id_sugerido": "C3-A11",
+ "status_final": "ARTEFATO",
+ "status_anterior": "ARTEFATO",
+ "resumo": "Refiz a contagem a partir do campo bruto dos logs de contingência (research/contingencia, campo power_on) com a mesma regra dos 30 minutos: 1.206 de 2.381 logs em 2026-t1 e 0 em 2022-t1, 2022-t2, 2024-t1 e 2024-t2; bateu. A causa é mudança de formato do log entre versões do software: cada pleito tem uma única versão (8.26.0.0 em 2022, 9.30.0.0 em 2024, 10.23.0.0 em 2026) e a mensagem 'Urna ligada conectada na rede CA em [...] e na Bateria Interna com [...]' (aplicativo VOTA, monitoramento de energia) só existe no catálogo de mensagens de 2026; nos catálogos de 2022 e 2024 ela tem zero ocorrência. Ela não aparece em todas as urnas de 2026: só nos modelos UE2020 e UE2022 (758 de 811 e 448 de 474 logs de contingência com o padrão; 0 de 777 em UE2013 e 0 de 319 em UE2015), o que corresponde a 79,4% das seções do país em 2026-t1. A checagem enviesada é a contagem de ligamentos do C3-09, que usa o campo power_on gerado por scripts/extract_contingency_logs.py com o teste 'começa com Urna ligada': ele soma a mensagem periódica à mensagem de ligamento real ('Urna ligada em dd/mm/aaaa às hh:mm:ss', do LOGD). Com a mensagem do LOGD isolada, os ligamentos no dia da eleição por log são 1,45 em 2022-t1, 1,19 em 2024-t1 e 1,10 em 2026-t1: não há aumento em 2026. 'Código de reinício conferido' existe só na versão de 2022 (16,6% e 14,3% das seções do país) e tem zero ocorrência em 2024 e 2026. Nenhuma contagem de votos depende dessas mensagens.",
+ "reproducao": {
+  "numero_principal": "1.206 de 2.381 logs de contingência de 2026-t1 (50,6%) com 'Urna ligada' periódica a cada 30 min, contra 0 em 2022 e 2024; 'código de reinício conferido' em 17,7% / 25,3% das 300 urnas da amostra de 2022 e 0% em 2024 e 2026",
+  "refeito": "1.206 de 2.381 (50,65%) em 2026-t1; 0 de 8.064 (2022-t1), 0 de 12.782 (2022-t2), 0 de 4.659 (2024-t1), 0 de 891 (2024-t2). No país, pelo catálogo de mensagens: mensagem periódica em 396.255 logs de 2026-t1 (79,38% das seções) e 397.646 de 2026-t2 (79,66%), zero em 2022 e 2024; 'Código de reinício conferido' em 78.456 logs de 2022-t1 (16,63%) e 67.354 de 2022-t2 (14,27%), zero em 2024 e 2026. A amostra de 300 urnas (17,7 / 25,3 / 0 / 0 / 0 / 0) foi lida de relatorios/logs_exemplo/verificacao_frequencia_base.csv, não refeita.",
+  "bateu": true,
+  "como": "Python próprio sobre research/contingencia/<raiz>_<pleito>.parquet (campo power_on, horas separadas por ';'): padrão = 3 ou mais intervalos consecutivos múltiplos de 30 min (± 5 s) e pelo menos metade dos intervalos. Presença das mensagens por pleito: research/varredura_forense/logs/catalogo_mensagens_<pleito>.csv (colunas mensagem, n_linhas, n_logs, pct_secoes). Versão e modelo: research/varredura_forense/logs/logs_<pleito>.parquet (versao_aplicacao, modelo_urna, ligamentos, ligamentos_dia, reinicio_conferido, depth = 0), junto com relatorios/verificacoes/varredura_forense/C3/C3-09_ligamentos_por_log.parquet por UF, município, zona e seção. Nenhum pacote de log aberto; o texto da mensagem foi lido nos exemplos de relatorios/logs_exemplo (06_2026-t1_MG_...txt)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "A checagem de ligamentos conta uma mensagem que não é ligamento",
+   "teste": "Leitura do código que gera o campo e comparação com o leitor da varredura.",
+   "resultado": "Confirmado. scripts/extract_contingency_logs.py (linha 45) preenche power_on com toda linha cujo texto começa com 'Urna ligada'; em 2026 isso inclui 'Urna ligada conectada/desconectada da rede CA em [...] e na Bateria Interna/Externa com [...]' (VOTA). O C3-09 (classifica_ligamentos, scripts/varredura_forense_c3.py) conta esse campo: mediana de 7 por log em 2026-t1 contra 1 ou 2 nos outros pleitos, e 1.368 logs com 'ligamento durante a votação' em 2026-t1, dos quais 162 fora do padrão periódico. O leitor scripts/varredura_forense_logs.py usa o prefixo 'Urna ligada em ' (LOGD) e não é afetado."
+  },
+  {
+   "hipotese": "O padrão de 30 min é efeito da regra de detecção (falso positivo)",
+   "teste": "Mesma regra nos pleitos anteriores e por modelo de urna em 2026-t1.",
+   "resultado": "0 em 26.396 logs de 2022 e 2024. Em 2026-t1: UE2020 758 de 811, UE2022 448 de 474, UE2013 0 de 777, UE2015 0 de 319 (mediana de linhas 'Urna ligada' por log: 17 nos dois primeiros, 2 nos dois últimos). A regra não dispara onde a mensagem não existe."
+  },
+  {
+   "hipotese": "A diferença entre anos na mensagem de reinício vem da amostra de 300 urnas",
+   "teste": "Contagem no país pelo catálogo de mensagens e pelo campo reinicio_conferido.",
+   "resultado": "País: 16,63% (2022-t1) e 14,27% (2022-t2) das seções, 0 em 2024 e 2026 (reinicio_conferido > 0 em 78.423 e 67.337 logs principais de 2022 e em nenhum dos outros). A ausência desde 2024 é do país inteiro; os percentuais da amostra de 300 (17,7% e 25,3%) diferem dos nacionais, sobretudo no 2º turno."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Mudança de versão do software da urna (mensagem de monitoramento de energia nova em 2026)",
+   "previsao": "A mensagem existe em uma versão e não nas outras; dentro do pleito, não varia por UF ou seção, e sim por versão/modelo.",
+   "o_que_os_dados_mostram": "versao_aplicacao é única por pleito: '8.26.0.0 - Onça-pintada' (2022-t1 e t2), '9.30.0.0 - Tupiniquim' (2024-t1 e t2), '10.23.0.0 - Praia da Barra do Cahy' (2026-t1 e t2). A mensagem periódica tem 7.972.655 linhas em 396.255 logs em 2026-t1 e nenhuma em 2022 e 2024. Em 2026 ela acompanha o modelo: UE2020 e UE2022 são 79,98% dos logs principais de 2026-t1 (399.220 de 499.176) e a mensagem aparece em 79,38% das seções; UE2013 e UE2015 não a registram. Não é 'todas as urnas de 2026': é a versão 10.23 nos modelos UE2020 e UE2022.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "A mensagem de reinício foi retirada ou renomeada a partir de 2024",
+   "previsao": "Zero ocorrência das três mensagens de código de reinício em 2024 e 2026, em todo o país.",
+   "o_que_os_dados_mostram": "'Solicitado código de reinício', 'Código de reinício digitado' e 'Código de reinício conferido' aparecem em cerca de 78 mil logs de 2022-t1 e 67 mil de 2022-t2 e em nenhum de 2024 e 2026. Não encontrei no catálogo de 2024/2026 mensagem equivalente com outro nome ('Reiniciando a urna' e 'Urna reiniciada a pedido do aplicativo', do GAP, existem nos três anos e são outra coisa). Retirada confirmada; renomeação não confirmada.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "As urnas de 2026 ligaram ou reiniciaram mais vezes",
+   "previsao": "Mais mensagens de ligamento do LOGD por urna em 2026.",
+   "o_que_os_dados_mostram": "Ligamentos no dia da eleição por log principal (campo ligamentos_dia): 1,45 em 2022-t1, 1,32 em 2022-t2, 1,19 em 2024-t1, 1,06 em 2024-t2, 1,10 em 2026-t1 e 1,07 em 2026-t2. Por modelo em 2026-t1: UE2013 1,31, UE2015 1,11, UE2020 1,09, UE2022 1,08. Não há aumento.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "A mudança de formato afeta a contagem de votos tirada do log",
+   "previsao": "Diferença entre votos do log e comparecimento do BU maior em 2026.",
+   "o_que_os_dados_mostram": "A contagem de votos usa a linha 'O voto do eleitor foi computado', que não mudou. Log igual ao BU em 471.772 de 471.859 seções em 2022-t1, 471.933 de 471.983 em 2022-t2, 499.167 de 499.176 em 2026-t1 e 499.169 de 499.176 em 2026-t2 (research/varredura_forense/logs/resumo_<pleito>.json, campo log_x_bu).",
+   "sustenta": false
+  }
+ ],
+ "controles": "Padrão de 30 min pela mesma regra: 0 de 8.064 (2022-t1), 0 de 12.782 (2022-t2), 0 de 4.659 (2024-t1), 0 de 891 (2024-t2), 1.206 de 2.381 (2026-t1). Outra mensagem periódica muda de frequência entre versões sem relação com a urna: 'Quantidade de memória livre' tem 2,8 milhões de linhas em 2022-t1, 9,6 milhões em 2024-t1 e 10,3 milhões em 2026-t1. Em 2026 há também as variantes 'desconectada da rede CA ... Bateria Interna' (46.028 logs em 2026-t1), 'desconectada ... Bateria Externa' (1.686) e 'conectada ... Bateria Externa' (857).",
+ "materialidade": "Nenhum voto envolvido. As mensagens são de energia e de reinício; a contagem de votos do log não as usa e fecha com o BU na mesma proporção em 2022 e 2026.",
+ "o_que_falta": "Documentação oficial das mensagens do log por versão do software (para confirmar que a mensagem de energia é registrada a cada 30 min e por que só nos modelos UE2020 e UE2022, e o que substituiu o código de reinício).",
+ "nao_conferido": "Não abri pacotes de log para este achado. A divisão por modelo vem dos 2.381 logs de contingência de 2026-t1; no país só comparei a fatia de UE2020 + UE2022 (79,98%) com a fatia de seções com a mensagem (79,38%), sem cruzar log a log. Não medi o intervalo exato entre as mensagens no país (a regra de 30 min foi aplicada só aos logs de contingência). A amostra de 300 urnas não foi refeita. Não procurei o uso do campo power_on fora dos scripts do repositório; nele, além do C3-09, só scripts/make_followups_study.py o usa, e apenas para 2024-t2, onde a mensagem não existe. Busca por 'Urna ligada' e 'ligamentos' em site/ e docs/ não retornou nada.",
+ "altera_publicado": false,
+ "errata": "No registro: (1) a mensagem periódica não está em 50,6% nem em todas as urnas de 2026; 50,6% é a fatia dos logs de contingência em que a regra de 3 intervalos dispara, e a mensagem existe nos modelos UE2020 e UE2022 com a versão 10.23.0.0 (79,4% das seções do país em 2026-t1); (2) a mensagem de reinício aparece em 16,6% (2022-t1) e 14,3% (2022-t2) das seções do país, valores diferentes dos da amostra de 300 urnas (17,7% e 25,3%); (3) a contagem de ligamentos do C3-09 para 2026 deve usar só a mensagem do LOGD ('Urna ligada em ...'), como faz o leitor da varredura."
+}

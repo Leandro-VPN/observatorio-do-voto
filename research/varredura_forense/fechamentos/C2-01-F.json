@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C2-01-F",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Abri o pacote da seção e contei as linhas de 25/10/2026 nos dois logd.dat: urna original 02320374 com 16 'Eleitor foi habilitado', 16 'Voto confirmado para [Presidente]' e 15 'O voto do eleitor foi computado'; urna de contingência 02317450 com 75, 75 e 75. São 91 confirmados e 90 computados contra 92 no BU; o número e a leitura batem. A soma por tipo de habilitação localiza os dois votos: o BU tem 78 biométricas, 12 por liberação do mesário e 2 sem biometria (hab_1, hab_2, hab_0; soma 92 = comparecimento = 89 nominais + 2 brancos + 1 nulo), e os logs têm 78 habilitações biométricas (77 com 'computado' mais a de 09:42:25, cujo voto foi confirmado às 09:42:39, última linha do log), 11 manuais e 2 sem biometria. O voto confirmado sem 'computado' é o biométrico, como no C2-01-D; o 92º é uma habilitação manual que não tem linha em nenhum dos dois logs. As linhas não indicam falta de energia: antes de 09:02:34 a urna registra rede CA em 220 V de 30 em 30 minutos (falta a linha esperada de 09:26:15), não há linha de bateria, de chave nem de desligamento no dia, e no religamento (09:38:18) a urna informa rede elétrica e bateria com carga plena; o log simplesmente para no meio de uma identificação ('Solicita digital. Tentativa [1] de [4]'). No religamento aparece um erro que as três seções do C2-01-D não têm: 'Erro na verificação de assinatura do arquivo - uenux.vsu' seguido de sincronização dos arquivos dinâmicos com origem na ME (nas três do C2-01-D a origem é a MI). Esse erro, porém, não basta como explicação: as 18 seções com a mesma linha em 2022-t1, 2022-t2 e 2026-t1 fecham log = BU. A leitura 'a urna registrou um voto enquanto o log não gravava' é compatível com os dados, mas os dados públicos não dizem em qual das duas janelas sem linha ele ocorreu (09:02:34–09:38:18 ou depois de 09:42:39 até a troca às 09:58) nem a confirmam por previsão que as rivais não façam.",
+ "reproducao": {
+  "numero_principal": "BU 92 comparecimentos × 90 votos computados nos dois logs (91 votos confirmados; 1 voto sem linha nenhuma)",
+  "refeito": "original 02320374: 16 habilitados / 16 confirmados / 15 computados (primeiro voto 08:08:09, último computado 09:02:09, última linha 09:42:39); contingência 02317450: 75 / 75 / 75 (10:03:11 a 16:10:58); total 91 / 91 / 90; BU comparecimento_bu 92, e6258_c1_soma 92, hab_soma 92",
+  "bateu": true,
+  "como": "Leitura direta de research/segundo_turno_2026/logs/RS/o03221rs8906000170191-log.jez com auditabr.logs.read_log_members (2 membros: profundidade 1 = original, 3.904 linhas; profundidade 0 = contingência, 1.618 linhas; todas com 6 campos, nenhuma rejeitada); contagem própria, linha a linha, das mensagens do dia 25/10/2026 e do tipo de habilitação que antecede cada 'Eleitor foi habilitado' ('Tipo de habilitação do eleitor [biométrica]', 'Solicitação de dado pessoal do eleitor para habilitação manual', 'Ano de nascimento digitado é igual ao do cadastro'). BU: research/varredura_forense/bu/secoes_2026-t2.parquet (comparecimento_bu, hab_0, hab_1, hab_2, hab_soma, e6258_c1_nominal/branco/nulo/soma, trailer_cargas, tipo_urna_ds). Conferência cruzada com research/varredura_forense/logs/logs_2026-t2.parquet (votos_dia 15 e 75; cat_biometrica 14 e 63; cat_manual 1 e 10; cat_sem_biometria_total 0 e 2) e logs/secoes_2026-t2.parquet (dif_log_bu −2, dif_bio_bu −1, dif_manual_bu −1, dif_sem_bio_bu 0)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "o leitor perdeu linhas (codificação, linha quebrada, log de outra seção no pacote)",
+   "teste": "todas as linhas dos dois membros têm 6 campos separados por tabulação; série única por membro; 'Seção Eleitoral: 0191' nos dois; contagem das três mensagens por leitura direta",
+   "resultado": "nenhuma linha rejeitada; a última linha do log da original é 'Voto confirmado para [Presidente]' às 09:42:39, sem linha seguinte; a contingência tem 75/75/75 e termina em 'Gerando arquivo de resultado [log.jez]'"
+  },
+  {
+   "hipotese": "o BU conta como comparecimento algo que não é voto (justificativa, registro de mesário)",
+   "teste": "soma dos votos do cargo no BU e linhas de justificativa e de mesário no log",
+   "resultado": "comparecimento 92 = 89 nominais (34 + 55) + 2 brancos + 1 nulo; as 4 'Justificativa recebida' (10:17, 10:20, 12:10, 16:09) e o registro dos 4 mesários não geram 'Eleitor foi habilitado' e não entram na conta; não há evento de voto de mesário distinto do de eleitor comum"
+  },
+  {
+   "hipotese": "os códigos hab_0/hab_1/hab_2 do BU não correspondem a sem biometria / biométrica / liberação por mesário",
+   "teste": "mesma seção no 1º turno de 2026 (log = BU, 94 votos)",
+   "resultado": "bu/secoes_2026-t1.parquet hab_0/1/2 = 2/81/11 e logs/secoes_2026-t1.parquet cat_sem_biometria_total/cat_biometrica/cat_manual = 2/81/11: correspondência exata"
+  },
+  {
+   "hipotese": "o BU não soma as duas cargas da mesma forma (trailer_cargas com 2 cargas)",
+   "teste": "trailer_cargas contra o código de carga de cada log; invariantes do BU",
+   "resultado": "as 2 cargas do BU são as dos dois logs (084392910335244760111227 = original; 553039555167002599198538 = contingência); hab_soma = comparecimento = soma do cargo = 92 (inv_hab_soma_comp, inv_comp_bu_cargo e e6258_c1_dif_soma sem diferença); 92 − 75 da contingência = 17 votos vindos da mídia da original, contra 16 confirmados e 15 computados no log dela"
+  },
+  {
+   "hipotese": "falta de energia explica os 36 minutos sem linha",
+   "teste": "linhas de energia antes e depois da lacuna e linhas de desligamento em todo o log da original",
+   "resultado": "'Urna ligada conectada na rede CA' às 07:26:15, 07:56:15, 08:26:15 e 08:56:15 (218–220 V); a de 09:26:15 não existe; nenhuma linha 'operando na bateria interna', 'desconectada da rede CA', 'Urna desligada pela chave' ou 'Desligando a urna' em 25/10 (essas linhas existem nos outros 8 dias do mesmo log); no religamento 'Urna operando com rede elétrica' e 'Bateria interna com carga plena'. O log para sem registro de desligamento e sem sinal de falta de rede; o mesmo vale para a parada final às 09:42:39"
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "um dos dois votos segue o padrão do C2-01-D: voto gravado na mídia, urna para antes de escrever a linha 'computado'",
+   "previsao": "há um 'Voto confirmado' sem 'computado' como última linha antes da parada; o excesso do BU inclui o tipo de habilitação desse eleitor; depois a urna responde 'já votou' a esse eleitor",
+   "o_que_os_dados_mostram": "voto confirmado às 09:42:39 (habilitação biométrica às 09:42:25), última linha do log da original; BU hab_1 = 78 = 77 computados biométricos + este; a única linha 'O eleitor identificado já votou' do dia está na contingência às 16:14:13, depois do último voto, com identificador do tipo CPF (o eleitor das 09:42:08 também foi identificado por CPF), o que é compatível mas não específico, porque a urna foi trocada e não houve nova tentativa logo após o religamento como nas três seções do C2-01-D",
+   "sustenta": true
+  },
+  {
+   "hipotese": "o 92º voto foi registrado pela urna original num intervalo em que o log não gravou linhas",
+   "previsao": "o voto está na mídia transferida à contingência (BU = 75 + 17) e tem tipo de habilitação definido; deveria haver sinal de falha de gravação na original",
+   "o_que_os_dados_mostram": "o voto que falta é de habilitação manual (hab_2 = 12 contra 11 nos logs); o religamento das 09:38 registra 'Erro na verificação de assinatura do arquivo - uenux.vsu' e sincronização dos arquivos dinâmicos com origem na ME, única ocorrência dessa linha de erro em 2026-t2; a última linha antes da lacuna é a 1ª tentativa de biometria de um eleitor identificado às 09:02:32. Há duas janelas sem linha em que o voto caberia (09:02:34–09:38:18 e 09:42:39–cerca de 09:56) e nada nos dados públicos escolhe entre elas. Controle contrário: as 18 seções com a mesma linha de erro em 2022-t1 (7), 2022-t2 (9) e 2026-t1 (2) têm log = BU, logo o erro por si não prevê voto sem linha",
+   "sustenta": false
+  },
+  {
+   "hipotese": "o BU contou duas vezes um mesmo voto ao sincronizar a mídia ou ao fazer a contingência",
+   "previsao": "contadores do BU divergentes entre si (habilitações × votos do cargo) ou outras seções com contingência com excesso do BU",
+   "o_que_os_dados_mostram": "os três contadores do BU coincidem em 92; das 1.894 seções com troca de urna no dia em 2026-t2, 1.890 têm log = BU. Não há como excluir por completo com dados públicos (exigiria o caderno de votação)",
+   "sustenta": false
+  },
+  {
+   "hipotese": "falta de energia no local",
+   "previsao": "linhas de operação na bateria, bateria parcial ou crítica no religamento",
+   "o_que_os_dados_mostram": "rede CA presente antes e depois, bateria com carga plena no religamento, nenhuma linha de bateria no dia",
+   "sustenta": false
+  }
+ ],
+ "controles": "2026-t2, research/varredura_forense/logs/secoes_2026-t2.parquet (status_bu): 499.169 seções IGUAL, 7 DIFERENTE (BA 34711/21/178 −1, BA 35653/173/235 −13, ES 57932/9/85 −4, MA 8893/47/609 −36, PB 21750/2/254 −1, PI 11533/3/216 −1, RS 89060/17/191 −2), 2 sem pacote de log. 26.384 seções com 2 ou mais ligamentos no dia, 26.377 com log = BU; 1.894 com troca de urna no dia, 1.890 com log = BU. Comparação com o C2-01-D (reabri os três pacotes): nas três o 'Voto confirmado' é seguido de religamento com 'Origem da sincronização dos arquivos dinâmicos na MI' e, em seguida, 'O eleitor identificado já votou' (BA 09:07:35, PI 11:13:39); duas delas têm alerta de bateria crítica ou operação na bateria. Em RS a origem da sincronização é a ME, há erro de assinatura do uenux.vsu, não há sinal de bateria e são dois votos, não um. Linha 'Erro na verificação de assinatura do arquivo - uenux.vsu' (logs_<pleito>.parquet, erros_votacao_top): 1 log em 2026-t2 (esta seção), 2 em 2026-t1, 9 em 2022-t2, 7 em 2022-t1; as 18 seções dos outros pleitos fecham com o BU. Catálogo de mensagens de 2026-t2: 'Origem ... na MI' em 24 logs, 'Origem ... na ME' em 6.",
+ "materialidade": "2 votos numa seção de 98 aptos e 92 comparecimentos (55 × 34, margem da seção 21). Os dois estão no BU; o que falta é a linha de log. Margem do RS no 2º turno de 2026: 1.049.826 votos (3.874.378 × 2.824.552; soma de ref_v22 e ref_v13 em research/varredura_forense/bu/confere_2026-t2_RS.csv, 27.547 seções); margem nacional 4.430.099 (do fechamento C2-01-D, não refeita aqui).",
+ "o_que_falta": "Ata da seção e registro de ocorrências da mesa (TRE-RS) para saber o que ocorreu entre 09:02 e 09:58 e quantos eleitores assinaram o caderno (92 ou 91); RDV da seção; log interno (MI) da urna original 02320374, que pode conter as linhas que a cópia da ME não tem.",
+ "nao_conferido": "Não conferi hash nem assinatura do BU e do pacote contra o manifesto (o registro diz que foram conferidos; só calculei o SHA-512 do pacote, prefixo 2afbbb1cdc12d437, sem ter com o que comparar). Não li o RDV. Não sei em qual das duas janelas sem linha o voto de habilitação manual ocorreu, nem se o eleitor identificado às 09:02:32 é o mesmo do voto sem linha. Não abri as outras 5 seções com 'Origem da sincronização ... na ME' de 2026-t2 nem as 18 seções com erro do uenux.vsu de outros pleitos (usei só o status_bu delas). Margem nacional lida do C2-01-D.",
+ "altera_publicado": false,
+ "errata": "Precisão para o registro (A-C2-007), sem mudar número nem status: (1) pelos contadores de habilitação do BU, o voto confirmado sem 'computado' é biométrico e o voto sem linha nenhuma é de habilitação manual (hab_2 12 × 11 nos logs); (2) o voto sem linha pode ter ocorrido em qualquer das duas janelas sem registro (09:02:34–09:38:18 ou depois de 09:42:39), não necessariamente nos 36 minutos; (3) a lacuna não tem sinal de falta de energia; o religamento registra erro de assinatura do arquivo uenux.vsu e sincronização a partir da ME, o que não ocorre nas três seções do C2-01-D."
+}

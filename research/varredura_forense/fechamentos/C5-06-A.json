@@ -1,0 +1,62 @@
+{
+ "id_sugerido": "C5-06-A",
+ "status_final": "EXPLICADO",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz o último dígito do número de eleitores aptos por seção (seções com 100 ou mais aptos, país sem exterior) a partir de research/padroes_2t/base_<ano>.parquet e as contagens por dígito bateram exatamente com o CSV nos quatro pleitos (2026-t2: 48.655 terminadas em 0 de 495.122). Em vez da referência simulada do script usei uma referência própria, a média móvel centrada de 10 valores da própria distribuição de tamanhos, e o resultado coincide: qui-quadrado de 668,5; 567,7; 70,5; 43,2 em 2014; 2018; 2022; 2026 (script: 668,5; 569,7; 71,5; 43,7) e déficit de terminadas em 0 de 1.630; 988; 829; 891 seções. A causa está na forma da distribuição de tamanhos: as seções são lotadas até pouco abaixo de 400 eleitores e quase não existem logo acima (2014: 7.733 seções com 396 aptos, 3.993 com 399, 2.173 com 400, 528 com 401; o mesmo degrau, menor, em 450 e em 500). Como o degrau cai entre os finais 8 e 1, sobram seções com final 3 a 8 e faltam com final 0, 1 e 2 em relação a qualquer referência suave; aptos não é uma contagem aleatória. A previsão de regra administrativa de tamanho foi testada e confirmada: tirando as faixas de teto (380–409, 440–459, 490–509), o qui-quadrado cai para 13,1 (p=0,16) em 2014, 46,6 em 2018, 15,9 (p=0,07) em 2022 e 20,6 (p=0,014) em 2026, e tirando também 340–359 fica em 10,1; 18,4; 7,9; 11,3 (p de 0,35; 0,03; 0,55; 0,26); só a faixa 380–409 responde por 1.715; 1.558; 153; 85. O desvio tem o mesmo sinal nos quatro pleitos e nos dois turnos de cada ano, e encolhe na medida em que encolhe a fração de seções lotadas entre 390 e 400 aptos (15,5%; 12,8%; 10,1%; 5,5%). O achado não envolve votos. Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026-t2: mult10_z −4,04, desvio máximo de 0,176 p.p. contra a referência, p calibrado 1,3e-06 (mult10_obs 48.655 contra mult10_ref 49.525,9). mult10_z no 2º turno 2014; 2018; 2022; 2026: −8,19; −5,29; −4,28; −4,04; desvio máximo: 0,712; 0,613; 0,225; 0,176 p.p.",
+  "refeito": "Contagens por dígito de t2_aptos ≥ 100 iguais às do CSV (colunas obs_d0 a obs_d9): 2026: 48.655; 48.963; 49.139; 49.665; 49.841; 49.928; 49.975; 49.975; 49.725; 49.256 (n 495.122); 2014: 40.659; 39.247; 40.678; 41.418; 42.401; 43.682; 44.480; 44.210; 43.487; 41.959 (n 422.221). Contra a média móvel centrada (referência própria): terminadas em 0 observadas − esperadas de −1.629,9; −987,5; −829,3; −891,2 (z aproximado de −8,35; −4,91; −4,04; −4,22); desvio máximo de 0,717; 0,617; 0,225; 0,180 p.p.; qui-quadrado (9 g.l.) de 668,5; 567,7; 70,5; 43,2. 1ºs turnos: déficit de −1.596,9; −914,7; −617,4; −769,7.",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (uf, t1_aptos, t2_aptos; uf ≠ ZZ e t2_aptos ≥ 50, como no script). Histograma do valor de aptos, último dígito dos valores ≥ 100; esperado por dígito = soma, nos valores com aquele final, da média móvel centrada de 10 valores (meio peso nas pontas) do histograma, reescalada para o total. O z do registro (mult10_z) usa o desvio entre réplicas da referência normal do script, que não refiz; o meu z usa o erro binomial. Comparado com C5-06_ultimo_digito_nacional.csv (obs_d*, chi2_obs, mult10_obs, mult10_ref, desvio_max_pp_vs_ref)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "O desvio é da referência simulada do script (normal em torno do valor observado), não dos dados",
+   "teste": "Referência independente (média móvel da própria distribuição) e comparação com a uniforme.",
+   "resultado": "Mesmo qui-quadrado (668,5/668,5; 567,7/569,7; 70,5/71,5; 43,2/43,7) e mesmo déficit de finais 0. Contra a uniforme, terminadas em 0: 40.659 contra 42.222,1 (2014) e 48.655 contra 49.512,2 (2026). O desvio está nos dados, não na referência."
+  },
+  {
+   "hipotese": "Regra de tamanho de seção: o desvio vem das faixas próximas do teto",
+   "teste": "(a) Histograma em torno de 400, 450 e 500; (b) qui-quadrado contra a média móvel sem as faixas 380–409, 440–459 e 490–509, e também sem 340–359; (c) déficit de finais 0 por faixa de tamanho.",
+   "resultado": "(a) seções por valor de aptos, de 394 a 402 — 2014: 7.326; 7.584; 7.733; 6.906; 5.926; 3.993; 2.173; 528; 473. 2018: 6.498; 6.688; 6.834; 6.350; 5.034; 3.556; 1.870; 368; 310. 2022: 5.430; 5.128; 4.805; 4.078; 3.240; 2.535; 1.840; 1.296; 1.077. 2026: 3.124; 2.972; 2.575; 2.241; 1.745; 1.315; 1.026; 687; 557. Em 500 (2014): 496 seções com 496 aptos, 80 com 500, 12 com 501. (b) qui-quadrado todas/sem três faixas/sem quatro faixas: 2014: 668,5/13,1/10,1; 2018: 567,7/46,6/18,4; 2022: 70,5/15,9/7,9; 2026: 43,2/20,6/11,3; só a faixa 380–409: 1.715,4; 1.558,4; 152,7; 85,4. (c) déficit de finais 0 nas faixas 350–399 e 400–449 somadas sobre o total: 1.503,8 de 1.629,9 (2014); 1.032,7 de 987,5 (2018); 676,7 de 829,3 (2022); 680,8 de 891,2 (2026)."
+  },
+  {
+   "hipotese": "Efeito restrito aos múltiplos de 10",
+   "teste": "Desvio por dígito.",
+   "resultado": "Não: em 2014 e 2018 o final com maior déficit é o 1 (39.247 e 42.127 contra 42.222 e 44.843 pela uniforme; −3.027 e −2.766 contra a média móvel), seguido de 0 e 2, e os finais 5 a 8 sobram. É o perfil de um degrau entre 398 e 401, não de arredondamento."
+  },
+  {
+   "hipotese": "Diferença entre turnos ou entre pleitos",
+   "teste": "Mesma conta com t1_aptos e nos quatro anos.",
+   "resultado": "1º e 2º turno do mesmo ano iguais (qui-quadrado 670,8 e 668,5 em 2014; 40,6 e 43,2 em 2026). Sinal igual nos quatro pleitos; tamanho decrescente (0,717; 0,617; 0,225; 0,180 p.p.)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Regra administrativa de tamanho: seções lotadas até um teto (400; em menor número 450 e 500) e fechadas pouco abaixo dele",
+   "previsao": "Degrau na distribuição de tamanhos junto ao teto; desvio do dígito concentrado nas faixas do teto e ausente fora delas; mesmo sinal em todos os pleitos e turnos; desvio menor onde há menos seções lotadas.",
+   "o_que_os_dados_mostram": "Degrau de 7.733 (396) para 528 (401) em 2014 e de 2.575 para 687 em 2026. Sem as faixas de teto o qui-quadrado deixa de rejeitar em 2014 e 2022 (p de 0,16 e 0,07; 0,35 e 0,55 sem a faixa 340–359) e cai de 568 para 18 em 2018 e de 43 para 11 em 2026. Seções com 390 a 400 aptos: 65.313 (15,5%); 57.540 (12,8%); 47.293 (10,1%); 27.340 (5,5%), na mesma ordem do desvio máximo. Em 2026 a moda passou para 344 aptos (4.363 seções), com um segundo degrau em torno de 350. Por UF em 2026, PE tem a maior fração de seções entre 390 e 400 aptos (19,5%) e 9,18% de finais 0, e é uma das três UFs com q<0,05 no CSV.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Viés da referência suavizada do script para esta série",
+   "previsao": "Com outra referência o desvio some.",
+   "o_que_os_dados_mostram": "A média móvel e a uniforme dão o mesmo déficit.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "Algo próprio de 2026",
+   "previsao": "Desvio maior ou diferente em 2026.",
+   "o_que_os_dados_mostram": "2026 tem o menor desvio dos quatro pleitos (0,18 p.p. contra 0,72 em 2014) e o mesmo perfil por dígito.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra, mesma fonte, 2ºs turnos 2014; 2018; 2022; 2026: n 422.221; 448.433; 468.312; 495.122; finais 0 observados 40.659; 43.918; 46.038; 48.655 contra 42.288,9; 44.905,5; 46.867,3; 49.546,2 pela média móvel; qui-quadrado 668,5; 567,7; 70,5; 43,2; sem as faixas de teto 13,1; 46,6; 15,9; 20,6. Seções acima de 400 aptos: 33.851; 21.969; 37.052; 18.806; acima de 500: 206; 147; 753; 113.",
+ "materialidade": "Não envolve votos: é o número de eleitores inscritos por seção, fixado antes da votação. A diferença é de 891 seções com final 0 a menos que o esperado em 495.122 (0,18 p.p.) em 2026-t2. Contra a margem do 2º turno de 2026 (4.430.099) a materialidade é zero.",
+ "o_que_falta": "O texto das normas do TSE e dos TREs sobre o número máximo de eleitores por seção e sobre desdobramento, para dar nome ao teto de 400 (e aos de 350, 450 e 500) que os dados mostram.",
+ "nao_conferido": "Não consultei a norma que fixa o teto (sem rede): o teto de 400 é lido do degrau nos dados. Não refiz a referência normal do script nem o mult10_z calculado com ela (−4,04 em 2026); meu z contra a média móvel é −4,22. Não refiz as séries por UF (C5-06_ultimo_digito_por_uf.csv; 20; 22; 8; 6 UF×série de aptos com q<0,05); só calculei, em 2026, a fração de seções entre 390 e 400 aptos por UF. Em 2018 sobra um qui-quadrado de 46,6 fora das três faixas de teto (18,4, p=0,03, sem a faixa 340–359) e em 2026 um déficit de 417 finais 0 fora das quatro faixas (z de cerca de −2,3), que atribuo a degraus menores sem ter localizado um a um.",
+ "altera_publicado": false,
+ "errata": "O título ('faltam múltiplos de 10') descreve só parte do padrão: faltam os finais 0, 1 e 2 e sobram os finais 5 a 8, e em 2014 e 2018 o maior déficit é do final 1. A causa é o degrau da distribuição de tamanhos em 399–401, não arredondamento para dezenas.",
+ "titulo_corrigido": "Último dígito do número de eleitores aptos por seção difere da referência (faltam os finais 0, 1 e 2 e sobram os de 5 a 8) nos quatro pleitos",
+ "titulo_corrigido_origem": "redigido em 30/11/2026 a partir da errata deste fechamento"
+}

@@ -1,0 +1,71 @@
+{
+ "id_sugerido": "C5-07-B",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a contagem de seções com comparecimento igual ao número de aptos a partir de research/padroes_2t/base_<ano>.parquet e bateu nos oito pleitos: em 2026, 15 seções (1.031 aptos) no 1º turno e 12 (862 aptos) no 2º, as mesmas chaves do CSV; nenhuma seção com comparecimento maior que aptos em nenhum pleito. São 23 seções distintas em 2026 (4 nos dois turnos), todas pequenas: de 21 a 168 aptos, mediana de 53 e 57,5; nenhuma seção com 200 aptos ou mais chega a 100% em 2026. A contagem é a ponta de uma cauda contínua: entre as seções com 50 aptos ou mais, 10 e 9 têm todos os aptos, 29 e 24 têm um ausente, 51 e 57 têm dois, 108 e 97 têm três. As 23 seções têm perfil de seção criada há pouco: 21 não existiam com a mesma chave em 2022 (entre as seções com menos de 200 aptos, 65,5% existiam; no conjunto, 92,4%), 22 estão entre os 7% de numeração mais alta da zona e 20 são a única seção do local; no turno em que não chegaram a 100% tiveram de 88% a 99% de comparecimento (uma com 77%). Isso é o que se espera de seções especiais ou recém-instaladas com eleitorado inscrito a pedido, mas o tipo de cada seção não pôde ser conferido porque não há cadastro de locais e de seções no disco. Entre anos a mesma seção quase nunca repete (1 em 89 distintas); as de 2014, 2018 e 2022 que continuaram existindo tiveram comparecimento alto no pleito seguinte (mediana de 87% a 94%). 2026 fica dentro da faixa dos controles (27; 14; 9; 15 nos 1ºs turnos e 16; 10; 4; 12 nos 2ºs). Nada aqui indica irregularidade por si só.",
+ "reproducao": {
+  "numero_principal": "2026-t1: 15 seções (1.031 aptos); 2026-t2: 12 seções (862 aptos); sem explicação candidata (50 aptos ou mais) 9 e 8; sem outra seção no local 14 e 10; comp_maior_aptos 0. Controles 1ºs turnos 2014; 2018; 2022: 27; 14; 9; 2ºs: 16; 10; 4.",
+  "refeito": "2026-t1: 15 seções, 1.031 aptos, 10 com 50 aptos ou mais, 14 únicas no local; 2026-t2: 12 seções, 862 aptos, 9 com 50 ou mais, 10 únicas no local; comparecimento maior que aptos: 0 nos oito pleitos. Controles 1ºs turnos 2014; 2018; 2022: 27 (1.940 aptos); 14 (833); 9 (698); 2ºs turnos: 16 (1.306); 10 (620); 4 (310).",
+  "bateu": true,
+  "como": "Python/DuckDB sobre research/padroes_2t/base_<ano>.parquet (t*_aptos, t*_comp, voting_place e chave uf/municipality/zone/section): aptos > 0 e comparecimento = aptos. Chaves de 2026 cruzadas com relatorios/verificacoes/varredura_forense/C5/C5-07_extremos_secoes.csv (coluna comp_eq_aptos, cargo PRESIDENTE): 15 de 15 e 12 de 12 em comum. Os 9 e 8 'sem explicação candidata' do registro são as linhas com explicacao_candidata vazia no CSV; com 50 aptos ou mais são 10 e 9 (uma por turno está marcada como seção única no local)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de fonte ou de junção; comparecimento de outro turno",
+   "teste": "Recontagem em outra fonte e cruzamento de chaves com o CSV.",
+   "resultado": "Mesmas seções; aptos iguais nos dois turnos em 22 das 23 (RN 16454/36/69: 164 e 163)."
+  },
+  {
+   "hipotese": "Comparecimento maior que o número de aptos",
+   "teste": "Contagem de t*_comp > t*_aptos nos oito pleitos.",
+   "resultado": "Zero em todos."
+  },
+  {
+   "hipotese": "A contagem de 100% é um pico isolado e não o fim da distribuição",
+   "teste": "Seções com 50 aptos ou mais em que faltaram 0, 1, 2 e 3 eleitores, por pleito.",
+   "resultado": "2026-t1: 10; 29; 51; 108. 2026-t2: 9; 24; 57; 97. 2022-t1: 7; 8; 22; 37. 2018-t1: 9; 25; 68; 105. 2014-t1: 20; 61; 93; 153. A contagem cresce de forma regular com o número de ausentes; em 2022-t1 o zero (7) fica próximo do um (8)."
+  },
+  {
+   "hipotese": "Horário de funcionamento fora do padrão nas seções com 100%",
+   "teste": "Colunas t*_abre_min e t*_enc_min da base de 2026 (derivadas do log) nas 23 seções.",
+   "resultado": "Abertura entre 8h00 e 8h36 e encerramento entre 17h00 e 17h23 no horário de Brasília (MS e RR com uma hora a menos no relógio local); mediana da coluna no pleito: 17h04 e 17h02. Liberações manuais (t*_manual) de 0 a 28 por seção."
+  },
+  {
+   "hipotese": "Sobreposição com as seções unânimes (C5-07-A)",
+   "teste": "Cruzamento das duas marcas.",
+   "resultado": "Uma seção por turno em 2026 (RR 3107/7/124 no 1º turno, 51 votos para o 13; TO 96210/9/184 no 2º, 59 votos para o 13)."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Seções especiais ou recém-instaladas, pequenas, com eleitorado inscrito a pedido (transferência temporária, localidade atendida por seção nova)",
+   "previsao": "Seções pequenas, sem existência em 2022 com a mesma chave, com numeração alta na zona, únicas no local e com comparecimento alto também no outro turno.",
+   "o_que_os_dados_mostram": "23 seções distintas em 2026: aptos de 21 a 168 (8 com menos de 50; 5 com 100 ou mais); 21 sem a mesma chave em 2022 (taxa de existência anterior de 65,5% entre as seções com menos de 200 aptos e 92,4% no conjunto); percentil do número da seção na zona de 0,93 ou mais em 22 das 23 (10 são o maior número da zona); 20 únicas no local. No outro turno: 88,0% a 98,8% nas 11 que só fecharam 100% no 1º turno e 76,9% a 98,8% nas 8 que só fecharam no 2º. O tipo da seção (o que confirmaria a hipótese) não está em nenhum arquivo do disco.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Seções pequenas e isoladas em que comparecimento total acontece por acaso",
+   "previsao": "Taxa de 100% maior nas faixas menores de aptos e contagem contínua com as de 1, 2 e 3 ausentes.",
+   "o_que_os_dados_mostram": "2026-t1 por faixa de aptos: 5 em 246 (até 49), 7 em 2.521 (50–99), 3 em 19.018 (100–199), 0 em 477.391 (200 ou mais); 2026-t2: 3; 6; 3; 0. Comparecimento médio dessas faixas: 82%; 83%; 81%; 79% no 1º turno.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Diferença entre o número de aptos do BU e o do caderno de votação",
+   "previsao": "Seções com aptos alterados entre turnos ou comparecimento acima dos aptos.",
+   "o_que_os_dados_mostram": "Nenhum caso de comparecimento maior que aptos; aptos iguais entre turnos em 22 das 23. Não há caderno de votação no disco para comparar.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "2026 destoa dos pleitos de controle",
+   "previsao": "Contagem de 2026 fora da faixa de 2014 a 2022.",
+   "o_que_os_dados_mostram": "1ºs turnos: 27; 14; 9; 15. 2ºs turnos: 16; 10; 4; 12. 2026 fica acima de 2022 e abaixo de 2014 nos dois turnos.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra, mesma fonte. Seções com comparecimento = aptos, 1º e 2º turno: 2014: 27 e 16 (6 nos dois turnos); 2018: 14 e 10 (6); 2022: 9 e 4 (1); 2026: 15 e 12 (4). Com 50 aptos ou mais: 20 e 11; 9 e 5; 7 e 3; 10 e 9. Entre anos: 89 seções distintas nos oito pleitos, 1 em mais de um ano (RS 86207/153/27, 2014 e 2018). Das seções com 100% em 2014; 2018; 2022, 30 de 37; 11 de 18; 10 de 12 existiam no pleito seguinte, com comparecimento mediano de 87%; 94%; 92% no 2º turno seguinte. Com chave no pleito anterior: 4 de 18 (2018), 1 de 12 (2022), 2 de 23 (2026).",
+ "materialidade": "2026-t1: 1.031 comparecimentos nas 15 seções (986 válidos: 725 para o 13 e 231 para o 22); 2026-t2: 862 comparecimentos nas 12 seções (844 válidos: 706 para o 13 e 138 para o 22; saldo A−B de +568). Contra a margem do 2º turno (4.430.099), o total de votos dessas seções é 0,02%. Em relação ao comparecimento médio das seções do mesmo tamanho (cerca de 83%), a diferença é da ordem de 150 comparecimentos por turno.",
+ "o_que_falta": "Cadastro de seções e locais do TSE com o tipo da seção (comum, especial, de transferência temporária, estabelecimento prisional ou de internação) e a data de criação; caderno de votação e log das 23 seções.",
+ "nao_conferido": "Não conferi o tipo das seções nem dos locais (não há cadastro no disco); a leitura de 'seção recém-criada' vem só da ausência da chave em 2022 e da numeração alta na zona. Não abri log, RDV nem caderno de nenhuma seção; os horários citados são as colunas t*_abre_min e t*_enc_min já consolidadas na base. Não refiz as contagens de governador e prefeito do mesmo CSV. A coluna local_outras_pct_comp do CSV foi conferida só nas 3 seções de 2026 com vizinhas (79,3%; 88,3%; 87,4%).",
+ "altera_publicado": false,
+ "errata": "No registro, 'sem explicação candidata (50 aptos ou mais): 9 e 8' conta as linhas com explicacao_candidata vazia; as seções com 50 aptos ou mais são 10 e 9 (coluna comp_igual_aptos_aptos50 de C5-07_extremos_por_uf.csv), uma por turno marcada como seção única no local."
+}

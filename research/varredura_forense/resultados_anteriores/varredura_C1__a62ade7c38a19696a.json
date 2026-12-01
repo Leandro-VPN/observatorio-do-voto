@@ -1,0 +1,504 @@
+{
+ "camada": "C1",
+ "checagens": [
+  {
+   "id": "C1-01",
+   "status": "feita",
+   "resultado_resumo": "Tabela única família × UF × pleito montada: 335 linhas pleito×UF (BWEB 2012–2024, secoes_t1_t2 2026, inventário dos zips, bu_urna, bins, integridade, assinaturas por ls raso, CEFT, perfil 2022, hab_2026, ultimo_voto, cs.json), com 18.090 diferenças por seção nos dois sentidos e 232 combinações sem comparação (NOT_COMPARABLE com motivo). bu_hd = bu_zip em todas as UFs e pleitos. assinatura_hd = assinatura_zip em todas as UFs com pasta. download.log sem erros, com uma exceção: 2022-t1 RR só tem 'JA CONCLUIDO', sem contagem. Os universos de 2026-t2 fecham assim: bu_hd 499.178; bins 499.177 (falta SP 64777/395/298, sem log no HD); ultimo_voto 497.894 (= 499.178 − 1.281 ZZ fora do escopo − 3: RJ 58696/27/139, SP 64777/393/312 e SP 64777/395/298); secoes_t1_t2 T1 499.176 (= T2 − 2 seções SA de MG).",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_cobertura_familia_uf_pleito.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_cobertura_longa.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_diferencas_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_diferencas_resumo.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_nao_comparaveis.csv"
+   ],
+   "numeros_chave": "bu_hd: 2022-t1 471.908; 2022-t2 471.984; 2024-t1 478.025; 2024-t2 97.391; 2026-t1 499.176; 2026-t2 499.178. Seções BWEB sem BU no zip: 2022-t1 120 (ZZ 103), 2022-t2 44 (ZZ 34), 2024-t2 1. bins 2022-t2: 4 seções só nos bins (BA 37877/105/83, DF 97012/9/11, RS 89192/54/13, SC 83011/46/22, todas SA com .logjez) e 5 só no BU (PA 4650/6: seções 59, 60, 72, 109 e 111). Assinaturas no HD: 105.182 / 105.256 / 101.427 / 20.206 / 114.191 / 499.178. NOT_COMPARABLE: integridade 90, log_hd 59, assinatura_hd 54, secoes_ref 25, zip 404 4.",
+   "motivo": ""
+  },
+  {
+   "id": "C1-03",
+   "status": "feita",
+   "resultado_resumo": "Universo esperado por pleito. BWEB × bu_hd: 2022-t1 120 só no BWEB; 2022-t2 44; 2024-t2 1; 2026 0 nos dois sentidos. CEFT × BWEB: 0 diferenças em 2022, 1 em 2024-t1 (MA 7315/23/354, urna 'Anulada', presente no BU e no BWEB, ausente da CEFT) e 2 em 2026-t1 (as 2 SA de MG, presentes na CEFT e ausentes de secoes_t1_t2). cs.json 2026-t2: 517.179 seções, 17.931 agregadas; 70 não agregadas sem BU, todas de ZZ (29 com recebimento registrado, que são as 29 SA de ZZ; 41 sem recebimento). Perfil 2022: 16.335 seções só no perfil, das quais 16.303 aparecem como agregadas no BWEB e 32 não (BA 30, 28 delas em Salvador; RJ 1; SC 1). 243 seções do BWEB não aparecem no perfil (todas APURADA, aptos mediano 76). Série CEFT 2018–2026 com origem do voto e divergência.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_universo_por_pleito_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_secoes_so_de_um_lado.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_perfil2022_x_bweb_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_ceft_origem_divergencia_por_pleito.csv"
+   ],
+   "numeros_chave": "Classes das 238 seções só de um lado: sem stem no zip, APURADA com agregadas 80; APURADA 61; ZZ sem recebimento 41; ZZ com recebimento 29; membros SA 19; ANULADA 5; BWEB × CEFT 3. Divergência na CEFT (urna esperada ≠ efetivada), 11 UFs: 2018-t1 1,99%; 2020-t1 1,87%; 2022-t1 2,19% (8.029); 2024-t1 1,23% (4.614); 2026-t1 0,61% (2.365). Origem SA: 16 / 4 / 10 / 0 / 2.",
+   "motivo": "CEFT só nas 11 UFs (2018+, porque as colunas de 2012–2016 não têm nome); perfil só 2022 nas 11 UFs; cs.json só 2026-t2"
+  },
+  {
+   "id": "C1-06",
+   "status": "feita",
+   "resultado_resumo": "Matriz de layouts a partir de 320 recibos BWEB (303 ok, 1 no_zip, 16 no_such_office), 164 recibos CEFT e 11 parquets de perfil, com colunas, nº de colunas, fingerprint, cabeçalho, encoding, delimitador, formato (TXT em 2012–2016, CSV a partir de 2018), linhas e bytes. 5 layouts distintos no BWEB e 4 na CEFT; nenhum pleito tem mais de um fingerprint entre UFs. Diferenças entre anos: 2012 → 2014 perde DS_TIPO_ELEICAO; 2014 → 2018 ganha DT_ABERTURA, DT_ENCERRAMENTO, QT_ELEITORES_BIOMETRIA_NH, DS_AGREGADAS e outras 13 e perde DT_BU_RECEBIDO (que existe em 2014, ao contrário do que diz o mapa); 2018 → 2020 ganha DT_BU_RECEBIDO e DT_EMISSAO_BU; 2020 → 2024 renomeia para QT_ELEI_BIOM_SEM_HABILITACAO e DS_SECOES_AGREGADAS. CEFT 2024: renomeia para DT_RECBTO_*, TP_DIVERGENCIA e AA_ELEICAO e ganha 6 campos de máquina/SRI. Também saíram a tabela de formatos de urna e a revisão de 6 scripts que só usam o nome antigo de alguma coluna renomeada.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-06_layouts_por_arquivo.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-06_layouts_matriz.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-06_layouts_diferencas_entre_anos.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-06_colunas_bweb_por_pleito.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-06_sufixos_membros_zip.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-06_formatos_urna.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-06_scripts_colunas_renomeadas.csv"
+   ],
+   "numeros_chave": "Nº de colunas BWEB: 32 (2012), 31 (2014/2016), 42 (2018), 45 (2020–2026). Scripts que só usam o nome antigo: ceft_capture.py, export_pilot_baseline.py, make_closing_swaps_study.py, padroes_2t.py, report_pilot_operations.py, src/auditabr/pilot_ui.py.",
+   "motivo": "O encoding (latin-1) e o cabeçalho foram registrados conforme o código de captura, porque o CSV bruto não fica no disco"
+  },
+  {
+   "id": "C1-04",
+   "status": "parcial",
+   "resultado_resumo": "Invariantes por seção e cargo em todos os 303 BWEB em disco (2012–2026): aptos = comparecimento + abstenções; aptos, comparecimento e abstenções constantes entre as linhas da seção; soma de votos = comparecimento; chave e números não nulos; linhas exatamente duplicadas. Resultado: 0 violações em todos os pleitos e cargos, com uma exceção. Em 2012-t2 PREFEITO (9 UFs), as 69.736 seções têm todas as linhas duplicadas, e a soma de votos dá o dobro do comparecimento; depois da deduplicação, 0 violações. BU decodificado 2026: hab_0 + hab_1 + hab_2 = comparecimento em 499.176 e 499.178 seções, com 1.281 nulos (ZZ); secoes_t1_t2 e bu_todos_decodificados com 0 violações.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-04_invariante_por_pleito_cargo_uf_tipo_urna.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-04_casos.csv",
+    "relatorios/verificacoes/varredura_forense/C1/quarentena_C1-04.csv",
+    "research/varredura_forense/quarentena/rows-C1-04.json"
+   ],
+   "numeros_chave": "f_aptos = 0 em todos os 21 pleito×cargo. 2012-t2: f_dup 69.736; f_votos 69.736; f_votos_dedup 0; recibo rows 287.216 = parquet, com 143.608 linhas distintas (SP). Tipos de urna: APURADA, Apurada, ANULADA, Anulada, 'Anulada e apurada em separado'.",
+   "motivo": "A família 'detalhe de apuração por seção' fica fora por instrução e não está em research/; a distribuição por TRE equivale à distribuição por UF"
+  },
+  {
+   "id": "C1-02",
+   "status": "parcial",
+   "resultado_resumo": "Nos 55 remote-inventory.json (11 UFs × 5 pleitos), 30 stems não têm o conjunto padrão bu/log/rdv/assinatura. 21 trazem membros SA (sistema de apuração: busa, imgbusa, logsajez e vscsa, ou -busa.dat, -logsa.jez e -sa.vsc). Em todos os 21, a CEFT registra 'Sistema de apuração' e o BWEB tem a seção com comparecimento. Os outros 9 são urnas comuns com algum arquivo faltante. No país, o inventário dá stems sem BU de 116 / 43 / 1 / 1 / 31 / 29 e, com 4 membros SA por stem, o resíduo de 'outros' fica em 0 em todos os pleitos menos 2026-t2 (77). A documentação TSE (research/integridade/tse_doc/formato/README.md) descreve o SA como sistema usado quando há votação em cédulas ou quando a MR não está legível ou acessível. Os remote-inventory de 2026-t1 são anteriores à republicação de 22/10 e não listam imgbu (366.892 stems); por isso imgbu ficou fora do critério.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_stems_sa_ou_incompletos_11ufs.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_membros_por_pleito_uf_11ufs.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_membros_extras_11ufs.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_inventario_pais_decomposicao_outros.csv"
+   ],
+   "numeros_chave": "Stems SA nas 11 UFs: 2022-t1 11, 2022-t2 9, 2024-t2 1, 2026-t1 2. Comparecimento das seções SA: 1.977 + 1.570 + 142 + 559. Extras no remote-inventory de BA 2022-t2 (piloto): 38 arquivos consulta_cand_* e 2 pastas.",
+   "motivo": "Os nomes dos membros só estão no disco para as 11 UFs (remote-inventory.json). Nas outras 16 UFs, em ZZ e em todo 2026-t2 só há contagens; os nomes exigem reler o diretório central dos zips por rede"
+  },
+  {
+   "id": "C1-10",
+   "status": "parcial",
+   "resultado_resumo": "Decomposição de outros_arquivos em leiame + 4 membros SA por stem sem BU + resíduo: resíduo 0 em 2022-t1/t2, 2024-t1/t2 e 2026-t1; 2026-t2 tem 221 = 28 leiame + 116 SA de ZZ + 77 não identificados em 19 UFs, onde todo stem tem BU padrão. ZZ 2022-t1 com listas locais (logs de ZZ por scandir de uma pasta, assinaturas, BU, BWEB): BWEB 1.018 seções; BU 915; 103 seções do BWEB sem BU (99 APURADA, 4 ANULADA; comparecimento 20.215); 54 BUs sem log no HD (comparecimento 18.843); 0 BU sem assinatura; 0 log sem BU.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-10_outros_decomposicao_por_pleito_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-10_2026t2_outros_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-10_zz_2022t1_familias_por_secao.csv"
+   ],
+   "numeros_chave": "Resíduo 2026-t2 por UF: SP 15, RJ 10, BA 7, PA 5, CE 4, GO 4, MG 4, PE 4, RS 4, SC 4, AM 3, MA 3, PR 3, ES 2, AP 1, DF 1, PI 1, RO 1, TO 1.",
+   "motivo": "Os nomes dos 77 membros residuais de 2026-t2 (e dos SA fora das 11 UFs) não estão no disco; exigem reler o diretório central (rede)"
+  },
+  {
+   "id": "C1-13",
+   "status": "feita",
+   "resultado_resumo": "31 urnas com prova incompleta nas 11 UFs (21 de falhas.csv, 9 de casos_sem_prova_completa.csv e 1 completada pela lista do C1-02: PA o00407-0465000060059), cruzadas com BWEB, CEFT, membros do zip e varredura de contingência. 21 são SA, com CEFT 'Sistema de apuração'. 10 são urnas comuns com CEFT 'Urna Eletrônica': MG 2022-t1 e PA 2022-t2 (5 seções na zona 6 de 04650) sem log; BA e MA 2022-t1 e MA 2026-t1 sem RDV; PR 2022-t2 com log fora do manifesto. Só 1 delas (SC 2022-t2, SA) aparece na varredura de contingência.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-13_casos_prova_incompleta_x_familias.csv"
+   ],
+   "numeros_chave": "Comparecimento (BWEB) das não SA: 2022-t1 721 (3 urnas); 2022-t2 1.391 (6 urnas); 2026-t1 MA 219 (secoes_t1_t2). SA: 1.977 / 1.570 / 142 / 559.",
+   "motivo": "A nacionalização fora das 11 UFs depende dos nomes dos membros (rede)"
+  },
+  {
+   "id": "C1-14",
+   "status": "parcial",
+   "resultado_resumo": "As 11 linhas da quarentena regional estão todas ausentes do BWEB (ou não há BWEB do pleito no disco) e existem no detalhe regional com aptos > 0 e comparecimento = abstenções = 0. Nenhuma aparece em lista de agregadas. Sobre as 189 seções de MA 2022-t1, o governador de MA 2022 não está em disco, e por isso a comparação não pôde ser feita. Controle presidente × governador na mesma seção: 2014 sem nenhuma diferença (com 160 seções só de presidente em 2014-t1); de 2018 a 2026, milhares de seções com aptos de presidente maior que o de governador, nunca menor.",
+   "arquivos": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-14_quarentena_regional_x_bweb.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-14_presidente_x_governador_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-14_presidente_x_governador_exemplos.csv"
+   ],
+   "numeros_chave": "Seções com diferença (todas com aptos de presidente maior): 2018-t1 3.745/337.092; 2018-t2 3.164; 2022-t1 14.990/350.313 (dif_aptos 140.681; dif_comparecimento 128.257); 2022-t2 9.239; 2026-t1 13.920/366.892 (dif_aptos 126.366; dif_comparecimento 114.659); 2026-t2, sistema de resultados, 595/8.643 (RN 546). Quarentena: 273 aptos no total, 0 votos.",
+   "motivo": "As 189 seções MA 2022-t1 não são testáveis: o governador de MA 2022 não está em research/bu, em research/estados/MA nem na captura regional (detalhe projetado só para Presidente)"
+  },
+  {
+   "id": "C1-05",
+   "status": "nao_feita",
+   "resultado_resumo": "Não executada.",
+   "arquivos": [],
+   "motivo": "Depende da passada pesada: os.stat e CRC de cerca de 1,6 M arquivos no HDD (tamanho × bytes do remote-inventory; zlib.crc32 × CRC do diretório central, que exige rede) e consolidação das colunas de erro. A passada deve extrair, por arquivo, nome, bytes, mtime e crc32 e cruzar com o remote-inventory.",
+   "numeros_chave": ""
+  },
+  {
+   "id": "C1-07",
+   "status": "nao_feita",
+   "resultado_resumo": "Não executada.",
+   "arquivos": [],
+   "motivo": "Exige rede (cerca de 124 GB de zip de 2026-t2 lidos por blocos) e HDD: integridade_check.py zips nos 28 zips de 2026-t2",
+   "numeros_chave": "Hoje: 28.823 de 499.207 urnas (5,8%) verificadas, todas pelo canal do sistema de resultados"
+  },
+  {
+   "id": "C1-08",
+   "status": "nao_feita",
+   "resultado_resumo": "Não executada.",
+   "arquivos": [],
+   "motivo": "Depende da passada pesada: verificação offline log × manifesto × BU das 16 UFs + ZZ",
+   "numeros_chave": ""
+  },
+  {
+   "id": "C1-09",
+   "status": "nao_feita",
+   "resultado_resumo": "Não executada.",
+   "arquivos": [],
+   "motivo": "Exige rede: Last-Modified, tamanho e diretório central atual dos zips",
+   "numeros_chave": ""
+  },
+  {
+   "id": "C1-11",
+   "status": "nao_feita",
+   "resultado_resumo": "Não executada.",
+   "arquivos": [],
+   "motivo": "Exige rede (membros dos 28.823 stems no zip oficial) e a passada de BUs (bu_raw dos dois canais)",
+   "numeros_chave": ""
+  },
+  {
+   "id": "C1-12",
+   "status": "nao_feita",
+   "resultado_resumo": "Não executada.",
+   "arquivos": [],
+   "motivo": "Depende da passada pesada de logs: reler os 34.424 .logjez de BA 2022-t2 com o leitor aninhado",
+   "numeros_chave": ""
+  },
+  {
+   "id": "C1-15",
+   "status": "nao_feita",
+   "resultado_resumo": "Não executada.",
+   "arquivos": [],
+   "motivo": "Depende de HDD ocioso: índice local das pastas de logs",
+   "numeros_chave": ""
+  }
+ ],
+ "achados": [
+  {
+   "id_sugerido": "C1-A01",
+   "titulo": "Seções apuradas pelo sistema de apuração (SA) sem BU padrão de urna e fora de bu_urna, integridade, secoes_t1_t2 e RDV×BU",
+   "pleito": "2022-t1, 2022-t2, 2024-t1, 2024-t2, 2026-t1, 2026-t2",
+   "cargo": "presidente/prefeito/governador (seção inteira)",
+   "uf": "11 UFs nominalmente (BA CE MG PA PE PR RS SC SP); nacional por contagem (inclui AM MS MT RN GO DF ZZ)",
+   "escopo": "Stems sem BU padrão no inventário nacional: 116 (2022-t1), 43 (2022-t2), 1, 1, 31 (2026-t1: 29 ZZ + 2 MG), 29 (2026-t2, ZZ). 21 identificados por nome nas 11 UFs",
+   "tipo": "formato/cobertura (omissão de família)",
+   "efeito": "As seções existem no BWEB e na CEFT ('Sistema de apuração'), com comparecimento, mas não têm -bu/.bu nem assinatura padrão; todos os leitores ignoram os membros SA. Comparecimento das seções do BWEB sem BU: 2022-t1 23.457 (ZZ 20.215), 2022-t2 4.240 (ZZ 2.007); nas 21 SA identificadas: 1.977 + 1.570 + 142 + 559 votos. Os bins de 2022-t2 incluem 4 dessas seções, que têm .logjez além do SA.",
+   "efeito_num": 23457,
+   "materialidade_min": 4248,
+   "materialidade_max": 27839,
+   "margem_referencia": "2022-t1 presidente: cerca de 6,19 M votos (Lula × Bolsonaro); 2022-t2: cerca de 2,14 M",
+   "artefato_excluido": "Classificação por nome de membro conferida em 55 remote-inventory; decomposição do inventário nacional fecha com 4 membros SA por stem (resíduo 0 em 5 dos 6 pleitos); vínculo BWEB/CEFT por (UF, município, zona, seção)",
+   "controles": "Série CEFT, origem SA: 2018-t1 16, 2020-t1 4, 2022-t1 10, 2024-t1 0, 2026-t1 2 (11 UFs); 2026-t2 só em ZZ (29)",
+   "hipoteses": [
+    "Votação em cédula ou mídia da urna ilegível (definição TSE do SA)",
+    "Exterior (ZZ) com maior uso de apuração por SA"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "Atas das mesas e relatórios de ocorrência das seções SA; nomes dos membros dos zips das 16 UFs + ZZ (diretório central)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_stems_sa_ou_incompletos_11ufs.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_inventario_pais_decomposicao_outros.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_diferencas_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_secoes_so_de_um_lado.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C1-A02",
+   "titulo": "As 2 seções de MG 'só no 2º turno' de 2026 são seções SA no 1º turno (presentes no BWEB governador e na CEFT, sem BU de urna)",
+   "pleito": "2026-t1",
+   "cargo": "presidente",
+   "uf": "MG",
+   "escopo": "2 seções (Belo Horizonte 41238/39/168; Piedade dos Gerais 50075/47/41), 2 municípios",
+   "tipo": "descontinuidade de fonte (BU binário × BWEB)",
+   "efeito": "secoes_t1_t2 é montado só a partir do BU binário e por isso não tem essas seções no T1; daí 5.569 de 5.571 municípios batendo com o oficial. Comparecimento T1 (BWEB): 281 + 278 = 559.",
+   "efeito_num": 559,
+   "materialidade_min": 559,
+   "materialidade_max": 559,
+   "margem_referencia": "Totais municipais de BH e Piedade dos Gerais (mun_todos.parquet)",
+   "artefato_excluido": "Seções presentes no BWEB governador 2026-t1 e na CEFT 2026-t1 (origem 'Sistema de apuração', TP_DIVERGENCIA 'C'); zip com -busa.dat/-logsa.jez/-sa.vsc",
+   "controles": "2022 tem 10 seções SA nas 11 UFs com o mesmo padrão",
+   "hipoteses": [
+    "Apuração por SA no T1 (votação por cédula ou mídia ilegível)"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "Ata da mesa das duas seções",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_diferencas_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_secoes_so_de_um_lado.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_stems_sa_ou_incompletos_11ufs.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C1-A03",
+   "titulo": "BWEB prefeito 2012 2º turno com todas as linhas exatamente duplicadas",
+   "pleito": "2012-t2",
+   "cargo": "prefeito",
+   "uf": "BA CE MG PA PR RJ RS SC SP",
+   "escopo": "69.736 seções (todas as do arquivo), 9 UFs",
+   "tipo": "formato/artefato de dado",
+   "efeito": "A soma de votos dá 2 × comparecimento em 100% das seções (SP: 287.216 linhas, 143.608 distintas). Depois da deduplicação, 0 violações. Controles 2012-t1, 2016-t2 e 2020-t2: 0 duplicatas.",
+   "efeito_num": 69736,
+   "materialidade_min": 0,
+   "materialidade_max": 20635100,
+   "margem_referencia": "Não se aplica a resultado; risco de dobrar votos em qualquer estudo que some QT_VOTOS de 2012-t2 (as camadas C3 e C7 listam 2012-t2)",
+   "artefato_excluido": "rows do recibo = linhas do parquet (a duplicação já estava na leitura do membro); invariantes conferidos depois do distinct",
+   "controles": "2012-t1, 2014–2024 t1/t2: f_dup = 0",
+   "hipoteses": [
+    "O membro bweb_2t_*_30102012172126.txt do TSE já traz as linhas duplicadas",
+    "Leitura dupla na captura (bu_capture_all.py, COLS_2012)"
+   ],
+   "status_sugerido": "ARTEFATO",
+   "dados_externos": "O CSV bruto do zip de 2012-t2 (rever as linhas do membro)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-04_invariante_por_pleito_cargo_uf_tipo_urna.csv",
+    "relatorios/verificacoes/varredura_forense/C1/quarentena_C1-04.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C1-A04",
+   "titulo": "Aptos de presidente maior que o de governador na mesma seção desde 2018 (inclui o caso MA 2022-t1, não testável)",
+   "pleito": "2018-t1 a 2026-t2 (controle 2014)",
+   "cargo": "presidente × governador",
+   "uf": "BA CE MG PA PE PR RJ RS SC SP (+ RN 2026-t2)",
+   "escopo": "2022-t1 14.990 de 350.313 seções; 2026-t1 13.920 de 366.892; 2018-t1 3.745; 2014: 0",
+   "tipo": "denominador/semântica de família",
+   "efeito": "A diferença tem sempre o mesmo sinal (presidente maior). Total da diferença de aptos: 140.681 em 2022-t1 e 126.366 em 2026-t1; de comparecimento: 128.257 e 114.659. Em 2014 não há nenhuma seção com diferença, mas há 160 seções só de presidente. As 189 seções de MA 2022-t1 não puderam ser verificadas (governador MA 2022 ausente do disco).",
+   "efeito_num": 14990,
+   "materialidade_min": 0,
+   "materialidade_max": 128257,
+   "margem_referencia": "Não afeta totais por cargo; define o denominador por cargo",
+   "artefato_excluido": "Mesmas chaves e cast; família BWEB nos dois cargos (2026-t1: BU decodificado × BWEB; 2026-t2: sistema de resultados)",
+   "controles": "2014 (0 diferenças; trânsito em seções separadas), 2018, 2022, 2026 nos dois turnos",
+   "hipoteses": [
+    "Voto em trânsito com eleitores de outra UF habilitados só para presidente, a partir de 2018 nas mesmas seções",
+    "Eleitores com transferência temporária só presidencial"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Lista TSE de eleitores/seções com voto em trânsito por pleito; BWEB ou detalhe de governador MA 2022",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-14_presidente_x_governador_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-14_presidente_x_governador_exemplos.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C1-A05",
+   "titulo": "2026-t2: 77 membros fora do padrão em 19 UFs sem explicação por SA ou leiame",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "SP 15, RJ 10, BA 7, PA 5, CE/GO/MG/PE/RS/SC 4, AM/MA/PR 3, ES 2, AP/DF/PI/RO/TO 1",
+   "escopo": "77 membros de zip; 0 seções sem BU nessas UFs",
+   "tipo": "formato (membros não reconhecidos)",
+   "efeito": "Resíduo de 77 que só aparece em 2026-t2. Nos outros 5 pleitos, com a mesma regra (1 leiame + 4 membros SA por stem sem BU), o resíduo é 0.",
+   "efeito_num": 77,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Votos já contados pelo BU padrão (toda urna dessas UFs tem BU); materialidade em votos não estimável sem os nomes",
+   "artefato_excluido": "Regra de decomposição validada nos pleitos-controle; regex MEMBER conferida",
+   "controles": "2022-t1, 2022-t2, 2024-t1, 2024-t2 e 2026-t1: resíduo 0",
+   "hipoteses": [
+    "Membros SA de seções que também têm BU padrão",
+    "Retransmissões/duplicatas",
+    "Família nova de arquivo no 2º turno"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Nomes dos membros (diretório central dos 28 zips de 2026-t2, por HTTP Range)",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-10_2026t2_outros_por_uf.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-10_outros_decomposicao_por_pleito_uf.csv"
+   ],
+   "prioridade": 1
+  },
+  {
+   "id_sugerido": "C1-A06",
+   "titulo": "Urnas comuns publicadas sem log ou sem RDV, e log fora do manifesto, nas 11 UFs",
+   "pleito": "2022-t1, 2022-t2, 2026-t1",
+   "cargo": "presidente",
+   "uf": "MG, PA, BA, MA, PR",
+   "escopo": "10 urnas: MG 2022-t1 sem log; PA 2022-t2 5 sem log (município 04650, zona 6: seções 59, 60, 72, 109 e 111); BA e MA 2022-t1 e MA 2026-t1 sem RDV; PR 2022-t2 log fora do manifesto",
+   "tipo": "cobertura (arquivo ausente)",
+   "efeito": "BWEB e CEFT tratam as 10 como 'Urna Eletrônica' (1 com divergência '**'); nenhuma está na varredura de contingência. Comparecimento envolvido: 721 (2022-t1) + 1.391 (2022-t2) + 219 (2026-t1) = 2.331.",
+   "efeito_num": 2331,
+   "materialidade_min": 2331,
+   "materialidade_max": 2331,
+   "margem_referencia": "Margem nacional de 2022 (milhões); nas zonas, desprezível",
+   "artefato_excluido": "Lista integral pelo remote-inventory (C1-02); o BU existe e confere com o BWEB; não é SA",
+   "controles": "2024-t1/t2: 0 urnas comuns incompletas nas 11 UFs; 2026-t1: 1",
+   "hipoteses": [
+    "Falha de transmissão ou empacotamento do arquivo",
+    "Urna substituída em que o log ficou na mídia anterior"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Explicação do TSE/TRE-PA para a zona 6 de 04650; arquivos das mídias",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-13_casos_prova_incompleta_x_familias.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-02_stems_sa_ou_incompletos_11ufs.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C1-A07",
+   "titulo": "Exterior (ZZ) 2022-t1: 103 seções do BWEB sem BU e 54 BUs sem log",
+   "pleito": "2022-t1",
+   "cargo": "presidente",
+   "uf": "ZZ",
+   "escopo": "1.018 seções no BWEB; 915 com BU; 103 sem BU (99 APURADA, 4 ANULADA); 54 com BU e sem log",
+   "tipo": "cobertura",
+   "efeito": "Comparecimento das 103 sem BU: 20.215; das 54 sem log: 18.843. Os 99 stems sem BU batem com os membros SA (397 outros = 1 + 4 × 99).",
+   "efeito_num": 18843,
+   "materialidade_min": 18843,
+   "materialidade_max": 39058,
+   "margem_referencia": "2022-t1 nacional: cerca de 6,19 M",
+   "artefato_excluido": "Logs contados por scandir da pasta de ZZ (861 = inventário); assinaturas 915 = BU",
+   "controles": "ZZ 2022-t2: 984 BU = 984 log (0 sem log); ZZ 2026-t1/t2: 1.281 BU = 1.281 log",
+   "hipoteses": [
+    "SA no exterior",
+    "Pacotes do exterior sem log na publicação do 1º turno"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Nomes dos membros do zip ZZ 2022-t1; documentação TSE do exterior",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-10_zz_2022t1_familias_por_secao.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C1-A08",
+   "titulo": "Quarentena regional: 11 linhas do detalhe com aptos > 0 e comparecimento = abstenções = 0, sem BU no BWEB",
+   "pleito": "2014-t1/t2, 2016-t1, 2022-t1/t2",
+   "cargo": "presidente/prefeito",
+   "uf": "SE, PA, AM, MA, AL, AC",
+   "escopo": "8 seções distintas (11 linhas)",
+   "tipo": "semântica entre famílias",
+   "efeito": "Todas ausentes do BWEB ou sem BWEB do pleito no disco; nenhuma listada como agregada; aptos somados 273; 0 votos. BWEB 2014-t1 e 2022-t2: 0 seções com aptos ≠ comp + abst.",
+   "efeito_num": 273,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "0 votos",
+   "artefato_excluido": "Busca por chave no BWEB e na captura regional (detalhe/turnout); conferência das listas de agregadas",
+   "controles": "Invariante no BWEB em todos os pleitos: 0 casos",
+   "hipoteses": [
+    "Seção não instalada ou sem votação listada só no detalhe"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Configuração de seções/eleitorado por local de votação do pleito",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-14_quarentena_regional_x_bweb.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C1-A09",
+   "titulo": "Divergência urna esperada × efetivada na CEFT cai de 2,19% (2022-t1) para 0,61% (2026-t1), com mudança de codificação",
+   "pleito": "2018-t1 a 2026-t1",
+   "cargo": "todos",
+   "uf": "11 UFs",
+   "escopo": "8.029 de 366.736 seções (2022-t1) × 2.365 de 384.987 (2026-t1)",
+   "tipo": "comportamento entre anos / semântica de campo",
+   "efeito": "Série: 2018-t1 1,99%; 2020-t1 1,87%; 2022-t1 2,19%; 2024-t1 1,23%; 2026-t1 0,61%. Em 2024 o campo muda de DS_DIVERGENCIA ('**') para TP_DIVERGENCIA ('C').",
+   "efeito_num": 0.61,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Não é contagem de votos",
+   "artefato_excluido": "Marcas '**', '*', 'C', 'S' e 'SIM' contadas igualmente; colunas renomeadas tratadas",
+   "controles": "2018, 2020, 2022, 2024 (11 UFs)",
+   "hipoteses": [
+    "Mudança de semântica do campo em 2024",
+    "Menos substituições de urna em 2026"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Leiame da CEFT 2024/2026 (definição de TP_DIVERGENCIA); CEFT 2026-t2",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_ceft_origem_divergencia_por_pleito.csv"
+   ],
+   "prioridade": 2
+  },
+  {
+   "id_sugerido": "C1-A10",
+   "titulo": "Universos de seções de 2026-t2 reconciliados entre estudos",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "ZZ, SP, RJ, MG",
+   "escopo": "499.178 / 499.177 / 497.894 / 499.176 seções",
+   "tipo": "reconciliação de denominador",
+   "efeito": "bu_hd 499.178; bins 499.177 (−SP 64777/395/298 sem log no HD); ultimo_voto 497.894 (−1.281 ZZ, −RJ 58696/27/139, −SP 64777/393/312, −SP 64777/395/298); secoes_t1_t2 T1 499.176 (−2 SA de MG). cs.json: 70 seções de ZZ esperadas sem BU (29 SA com recebimento; 41 sem recebimento).",
+   "efeito_num": 1284,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Denominador",
+   "artefato_excluido": "Anti-joins por chave",
+   "controles": "2022-t2: bu_hd × bins com 9 diferenças (4 SA com log; 5 PA sem log)",
+   "hipoteses": [
+    "Escopo de cada estudo (ZZ fora)",
+    "Logs ilegíveis ou sem voto no dia"
+   ],
+   "status_sugerido": "EXPLICADO",
+   "dados_externos": "",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_diferencas_secoes.csv",
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_secoes_so_de_um_lado.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C1-A11",
+   "titulo": "Perfil do eleitorado 2022 × BWEB: 32 seções do perfil sem BU e fora das agregadas; 243 seções do BWEB sem perfil",
+   "pleito": "2022",
+   "cargo": "presidente",
+   "uf": "BA (30), RJ, SC; 243 em 10 UFs",
+   "escopo": "16.335 seções só no perfil (16.303 agregadas); 243 só no BWEB",
+   "tipo": "cobertura",
+   "efeito": "As 243 são todas APURADA, com aptos mediano 76 e comparecimento total de 32.462.",
+   "efeito_num": 243,
+   "materialidade_min": 0,
+   "materialidade_max": 32462,
+   "margem_referencia": "Só afeta estudos que usam o perfil",
+   "artefato_excluido": "Listas de agregadas do BWEB conferidas",
+   "controles": "Só 2022 em disco",
+   "hipoteses": [
+    "Seções criadas depois da data do perfil (trânsito, especiais)"
+   ],
+   "status_sugerido": "PLAUSIVEL-EXPLICAVEL",
+   "dados_externos": "Perfil por seção de 2018 e 2026",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-03_perfil2022_x_bweb_secoes.csv"
+   ],
+   "prioridade": 3
+  },
+  {
+   "id_sugerido": "C1-A12",
+   "titulo": "Integridade de 2026-t2 cobre 5,8% das urnas",
+   "pleito": "2026-t2",
+   "cargo": "presidente",
+   "uf": "28 raízes",
+   "escopo": "28.823 de 499.207 urnas",
+   "tipo": "cobertura de verificação",
+   "efeito": "Assinaturas no HD = 499.178 = zip, mas não verificadas; log_hd_igual_publicado e rdv_hash_ok = 0.",
+   "efeito_num": 28823,
+   "materialidade_min": 0,
+   "materialidade_max": 0,
+   "margem_referencia": "Todo o pleito",
+   "artefato_excluido": "Contagem por ls raso = inventário",
+   "controles": "2022/2024/2026-t1: 11 UFs verificadas, 0 falhas",
+   "hipoteses": [
+    "Pendente de execução (C1-07)"
+   ],
+   "status_sugerido": "NAO_TESTAVEL",
+   "dados_externos": "Execução de C1-07",
+   "fonte": [
+    "relatorios/verificacoes/varredura_forense/C1/C1-01_cobertura_familia_uf_pleito.csv"
+   ],
+   "prioridade": 1
+  }
+ ],
+ "scripts": [
+  "F:/votos/scripts/varredura_forense_c1.py"
+ ],
+ "testes": [
+  "F:/votos/tests_report/test_varredura_forense_c1.py"
+ ],
+ "testes_passaram": true,
+ "ruff_ok": true,
+ "pendencias_para_passadas": [
+  "C1-05: índice nome/bytes/mtime/crc32 dos arquivos no HD × remote-inventory",
+  "C1-07: integridade_check.py zips nos 28 zips de 2026-t2",
+  "C1-08: integridade offline das 16 UFs + ZZ",
+  "C1-09 e C1-10: reler o diretório central dos zips (nomes dos 77 membros de 2026-t2 e dos SA fora das 11 UFs)",
+  "C1-11: canal 1 × canal 2 em 2026-t2",
+  "C1-12: releitura aninhada dos logs de BA 2022-t2",
+  "C1-15: índice local das pastas de logs",
+  "C1-14: obter governador MA 2022 (BWEB/detalhe) para testar as 189 seções"
+ ],
+ "notas": "Resultados descritivos; sinalização não é acusação e nada aqui indica irregularidade por si só. Script e testes ficaram em F:/votos/scripts/varredura_forense_c1.py e F:/votos/tests_report/test_varredura_forense_c1.py; as saídas, em F:/votos/relatorios/verificacoes/varredura_forense/C1/ (C1_resumo.json e CSVs por checagem). 12 testes passaram e ruff passou. Nada foi commitado nem baixado."
+}

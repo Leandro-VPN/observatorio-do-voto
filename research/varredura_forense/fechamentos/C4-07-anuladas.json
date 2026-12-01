@@ -1,0 +1,66 @@
+{
+ "id_sugerido": "C4-07-anuladas",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "PLAUSIVEL-EXPLICAVEL",
+ "resumo": "Refiz a lista direto do BWEB bruto de todas as UFs: no escopo do script (presidente de 2014 a 2022 e prefeito de 2024) há 12 seções com tipo de urna diferente de apurada, com 2210 comparecimentos somados, igual ao registro. São duas situações distintas, que o próprio BWEB distingue. Nas seções Anulada (10, das quais 7 com comparecimento) todos os votos aparecem como nulos: nenhum voto nominal, nenhum branco e nulos iguais ao comparecimento (306, 276, 303, 259, 4, 1 e 315; total 1464). Nas duas seções Anulada e apurada em separado (Salvador, 2018-t1) todos os votos aparecem como válidos (363 e 383). Em todos os municípios com referência oficial a soma do BWEB com a seção incluída fecha com a referência em aptos, comparecimento e abstenções, ou seja, o comparecimento da seção anulada fica no total oficial. Na CEFT, as quatro seções cobertas (Salvador 18/202 e 18/328, Jenipapo dos Vieiras 97/157, Ladainha 270/185) têm origem Totalização e nenhuma urna efetivada. As seis seções anuladas de 2014 e 2018 constam como apuradas no outro turno do mesmo ano, com comparecimento semelhante. A mesma regra aplicada aos arquivos de 2016 e 2020 que estão no disco e não foram lidos pelo script acha mais 3 seções (todas no MA). O que os dados não trazem é o motivo de cada anulação nem os votos originais das seções anuladas; por isso o status continua PLAUSIVEL-EXPLICAVEL.",
+ "reproducao": {
+  "numero_principal": "12 seções Anulada ou Anulada e apurada em separado (2014-2024), comparecimento somado 2210; 8 com comparecimento incluído no total oficial, 3 com valor zero, 1 sem referência",
+  "refeito": "12 seções, comparecimento 2210 (1464 em seções com todos os votos nulos e 746 em seções apuradas em separado); 2014-t1: 1; 2018-t1: 4; 2018-t2: 1; 2022-t1: 4; 2022-t2: 1; 2024-t1: 1. Municípios com referência: diferença zero em aptos, comparecimento e abstenções nos 9 casos.",
+  "bateu": true,
+  "como": "DuckDB sobre research/bu/<pleito>/<UF>_<CARGO>.parquet, todos os arquivos de 2014-t1 a 2024-t2 (inclusive governador, e prefeito de 2016 e 2020): contagem de seções por upper(DS_TIPO_URNA) e CD_TIPO_URNA; para as não apuradas, max de QT_APTOS, QT_COMPARECIMENTO, QT_ABSTENCOES e soma de QT_VOTOS por NR_VOTAVEL (95 branco, 96 nulo). Referência: research/segundo_turno_2026/ref/munzona_<ano>_presidente_zonas.parquet somada por município e turno. CEFT: research/ceft/<pleito>/<UF>.parquet (NR_URNA_EFETIVADA, DS_ORIGEM_VOTO, DS_DIVERGENCIA)."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Código ou texto do tipo de urna lido de forma diferente entre layouts",
+   "teste": "Valores distintos de DS_TIPO_URNA e CD_TIPO_URNA em todos os arquivos.",
+   "resultado": "Só há três valores em todos os pleitos: apurada (código 1), anulada e apurada em separado (3) e anulada (4); o texto muda de caixa entre anos, o código não. Nenhum arquivo sem a coluna."
+  },
+  {
+   "hipotese": "Escopo anunciado (2014-2024) maior que o lido",
+   "teste": "Mesma regra nos arquivos de prefeito de 2016 e 2020 e de governador.",
+   "resultado": "O script não leu 2016 nem 2020. Neles há mais 3 seções anuladas: Barra do Corda/MA 23/269 em 2016-t1 (249 votos, todos nulos) e Presidente Vargas/MA 50/108 e 50/143 em 2020-t1 (263 e 195, todos nulos). Com elas são 15 seções nos arquivos em disco. Os arquivos de governador repetem as mesmas seções de 2018 (não são casos novos). Prefeito só existe em disco para 11 UFs."
+  },
+  {
+   "hipotese": "Classificação do script (total oficial inclui a seção) feita por diferença de município herdada de C4-04",
+   "teste": "Soma refeita por município no BWEB bruto e comparação com a referência por zona.",
+   "resultado": "Diferença zero nos três campos em Rio Preto da Eva/AM 2014-t1, Salvador/BA, Jenipapo dos Vieiras/MA e União/PI 2018-t1, Ladainha/MG 2018-t2, e nas localidades do exterior de 2022 (Caracas, Boston, Ciudad Guayana nos dois turnos). A referência só tem aptos, comparecimento e abstenções; não diz como os votos da seção entram no resultado."
+  },
+  {
+   "hipotese": "Seção anulada contada duas vezes (linha própria e agregada)",
+   "teste": "Chaves duplicadas e campo de agregadas.",
+   "resultado": "Uma linha por seção; cinco das 12 têm seções agregadas (Salvador 18/328, Caracas 78 e 79, Boston 38, Barra do Corda 354), e nos municípios com referência a soma fecha."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "Anulada: votos da seção computados como nulos, com o comparecimento mantido",
+   "previsao": "Zero voto nominal e zero branco; nulos iguais ao comparecimento; comparecimento do município na referência igual à soma com a seção; sem urna efetivada na CEFT.",
+   "o_que_os_dados_mostram": "Confirmado nas 7 seções anuladas com comparecimento (e nas 3 de 2016 e 2020): nominais 0, brancos 0, nulos = comparecimento. Referência fecha com a seção incluída. CEFT: origem Totalização e urna efetivada #NULO# em Jenipapo dos Vieiras e Ladainha; a seção de Barra do Corda de 2024 não tem linha na CEFT (232 linhas para 233 seções do município).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Anulada e apurada em separado: votos contados fora do boletim da urna e mantidos como válidos",
+   "previsao": "Votos nominais presentes; sem urna efetivada na CEFT.",
+   "o_que_os_dados_mostram": "Salvador 18/202 e 18/328 em 2018-t1: 363 e 383 votos, todos nominais para presidente; CEFT com origem Totalização e urna efetivada #NULO#. Não há branco nem nulo nessas duas seções, o que é incomum (as mesmas seções têm 37 e 33 nulos no 2º turno); os dados não dizem como a apuração em separado foi feita.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "Seções do exterior anuladas por não terem funcionado",
+   "previsao": "Comparecimento zero ou residual.",
+   "o_que_os_dados_mostram": "2022: Boston seção 38 (718 aptos, 0 comparecimento), Ciudad Guayana seção 91 (75 aptos, 0, nos dois turnos), Caracas seções 78 e 79 (564 e 678 aptos, 4 e 1 comparecimentos, todos nulos). Compatível; o motivo não está nos dados.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "A anulação é um evento do turno, não uma característica permanente da seção",
+   "previsao": "A mesma seção consta como apurada no outro turno do mesmo ano, com comparecimento parecido.",
+   "o_que_os_dados_mostram": "Rio Preto da Eva 52/5: 306 (anulada, t1) e 307 (apurada, t2). Jenipapo 97/157: 276 e 331. União 16/113: 303 e 310. Ladainha 270/185: 259 (anulada, t2) e 278 (t1). Salvador 18/202: 363 e 359; 18/328: 383 e 425.",
+   "sustenta": true
+  }
+ ],
+ "controles": "Seções não apuradas por pleito, todas as UFs e exterior (presidente): 2014-t1 1 em 428.854; 2014-t2 0 em 428.852; 2018-t1 4 em 454.450; 2018-t2 1 em 454.448; 2022-t1 4 em 472.028; 2022-t2 1 em 472.028. Prefeito, 11 UFs: 2016-t1 1 em 343.359; 2020-t1 2 em 316.706; 2020-t2 0; 2024-t1 1 em 376.598; 2024-t2 0. 2026 não tem campo equivalente no boletim binário. Barra do Corda/MA aparece em dois pleitos (2016 e 2024), em seções diferentes da zona 23.",
+ "materialidade": "Votos computados como nulos por anulação: 306 no AM em 2014-t1 (margem no estado 553.667 e nacional 8.370.457); 276 no MA e 303 no PI em 2018-t1 (margens estaduais 1.245.081 e 825.203; nacional 17.934.985); 259 em MG em 2018-t2 (estadual 1.717.155; nacional 10.756.941); 5 em Caracas em 2022-t1. Em eleição municipal: 315 em Barra do Corda em 2024-t1 (margem para prefeito 12.611: 30.510 x 17.899), 249 em Barra do Corda em 2016-t1 (margem 1.700: 22.338 x 20.638) e 458 em Presidente Vargas em 2020-t1 (margem 1.463: 4.227 x 2.764). Em nenhum caso o número de votos anulados alcança a margem do cargo majoritário. Para os cargos proporcionais das mesmas seções não há base em disco.",
+ "o_que_falta": "Decisões das juntas eleitorais ou dos TREs que anularam cada seção (motivo e data); a ata da apuração em separado das duas seções de Salvador; resultado oficial por seção (votação por seção) para ver como os votos dessas seções constam na totalização.",
+ "nao_conferido": "O motivo de cada anulação; os votos originais das seções anuladas (o BWEB só mostra nulos); como foram apuradas as duas seções de Salvador; o efeito nos cargos proporcionais; prefeito fora das 11 UFs com arquivo em disco; a existência de arquivo de urna para a seção de Barra do Corda de 2024 (o CSV do script diz que há .bu no pacote; não reabri o pacote).",
+ "altera_publicado": false,
+ "errata": ""
+}

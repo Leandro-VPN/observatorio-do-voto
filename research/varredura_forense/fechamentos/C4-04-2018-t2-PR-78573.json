@@ -1,0 +1,93 @@
+{
+ "id_sugerido": "C4-04-2018-t2-PR-78573",
+ "status_final": "PLAUSIVEL-EXPLICAVEL",
+ "status_anterior": "INEXPLICADO",
+ "resumo": "Refiz a soma de Santo Antônio do Sudoeste (PR) em 2018-t2 direto do BWEB bruto (50 seções): aptos 13630, comparecimento 11813, abstenções 1817; referência 13965, 11813, 2152. Bateu com o script: aptos -335, comparecimento 0, abstenções -335. A diferença é exatamente uma seção: zona 83, seção 15, que no 1º turno está no BWEB com 335 aptos, 301 comparecimentos e 34 abstenções (local de votação 1031) e não tem nenhuma linha no BWEB do 2º turno; no 1º turno o município fecha com a referência (51 seções, 13965/12188/1777) e nenhuma das outras 50 seções muda de aptos entre os turnos. A referência conta os 335 eleitores como aptos e como abstenções no 2º turno, e o comparecimento oficial da zona é a soma das outras 50 seções: nas duas publicações a seção 15 não tem voto totalizado no 2º turno, portanto não há diferença de votos entre BWEB e referência. A leitura 'seção sem comparecimento' não se sustenta aqui: as outras 5 seções do mesmo local têm comparecimento normal no 2º turno (275, 291, 68, 190 e 287, contra 280, 291, 67, 189 e 296 no 1º), e o perfil de comparecimento de 2018 (derivado do cadastro, gerado em 30/04/2025) registra no município, zona 83, 2º turno, 339 comparecimentos a mais e 334 abstenções a menos que a referência, quando no 1º turno a diferença entre as mesmas fontes é +5 e 0. Ou seja, os cerca de 335 eleitores da seção constam como comparecimento no cadastro e não têm voto na totalização. O conjunto é compatível com seção que teve votação e cujo resultado não entrou na totalização (ou com registro administrativo de comparecimento em bloco), mas o motivo não está nos dados. A localização da diferença está confirmada; o motivo de a seção não ter resultado totalizado fica em aberto, por isso PLAUSIVEL-EXPLICAVEL. No máximo 335 eleitores (301 compareceram no 1º turno) estão envolvidos, num turno com margem nacional de 10.756.941 votos. O mesmo desenho aparece em Vila Valério/ES (zona 37, seção 87, 334 aptos), fora deste grupo.",
+ "reproducao": {
+  "numero_principal": "BWEB - referência: aptos -335, comparecimento 0, abstenções -335",
+  "refeito": "BWEB 13630/11813/1817 x referência 13965/11813/2152 = -335/0/-335; seção 83/15 com 335 aptos no 1º turno e ausente no 2º",
+  "bateu": true,
+  "como": "DuckDB sobre research/bu/2018-t2/PR_PRESIDENTE.parquet e research/bu/2018-t1/PR_PRESIDENTE.parquet, filtro cast(CD_MUNICIPIO as int) = 78573, group by NR_ZONA, NR_SECAO (max de QT_APTOS, QT_COMPARECIMENTO, QT_ABSTENCOES; sum de QT_VOTOS; max de NR_LOCAL_VOTACAO, DS_AGREGADAS, DS_TIPO_URNA); soma por zona comparada com research/segundo_turno_2026/ref/munzona_2018_presidente_zonas.parquet (turnos 1 e 2); junção externa das seções do 1º com as do 2º turno. Terceira fonte: research/eleitorado/perfil_comparecimento/perfil_comparecimento_abstencao_2018.zip, membro perfil_comparecimento_abstencao_2018_PR.csv, soma de QT_APTOS, QT_COMPARECIMENTO, QT_ABSTENCAO por NR_TURNO, CD_MUNICIPIO, NR_ZONA."
+ },
+ "artefatos_testados": [
+  {
+   "hipotese": "Erro de junção ou de tipo no script (código de município, zona com zero à esquerda, duplicata de seção)",
+   "teste": "Soma refeita direto de research/bu/<pleito>/<UF>_PRESIDENTE.parquet (CD_MUNICIPIO, NR_ZONA, NR_SECAO convertidos para inteiro; uma linha por seção com max de QT_APTOS/QT_COMPARECIMENTO/QT_ABSTENCOES) e comparada com munzona_<ano>_presidente_zonas.parquet por zona; contagem de conversões nulas, de chaves duplicadas e de seções com QT_* não constantes entre linhas.",
+   "resultado": "Não é artefato de junção: as somas refeitas são idênticas às do CSV do script; 0 conversões nulas, 0 chaves duplicadas, 0 seções com QT_* variando entre linhas, 0 seções com aptos != comparecimento + abstenções e 0 com soma de votos != comparecimento no município."
+  },
+  {
+   "hipotese": "Seção gravada sob outro código de município ou outra zona no arquivo do turno",
+   "teste": "Busca, no BWEB bruto da UF e do turno, de qualquer linha com a mesma zona e o mesmo número de seção em qualquer município (casos com seção identificada).",
+   "resultado": "Nenhuma linha encontrada: a seção não está no arquivo do turno sob nenhum código de município."
+  },
+  {
+   "hipotese": "Referência de outro turno ou de outro cargo",
+   "teste": "Comparação por zona usando NR_TURNO do próprio pleito; scripts/captura_munzona.py filtra CD_CARGO = 1 (presidente).",
+   "resultado": "O comparecimento da referência coincide com o do BWEB do mesmo turno em todas as zonas do município (e difere do outro turno), o que só ocorre com o turno certo."
+  },
+  {
+   "hipotese": "Campo 'agregadas = 0' usado pelo script como evidência",
+   "teste": "Leitura do esquema do BWEB de 2014 e de 2018.",
+   "resultado": "O layout de 2014 não tem a coluna DS_AGREGADAS; 'agregadas = 0' em 2014 é vazio por construção, não medição, e o status sugerido INEXPLICADO dependia desse campo. No BWEB de 2018 a coluna existe (PR: '#NULO#' em todas as seções do município e da zona 83 no 2º turno)."
+  },
+  {
+   "hipotese": "BWEB do 2º turno gerado antes de a seção ser totalizada",
+   "teste": "Data de geração do arquivo (30/10/2018 17:53, dois dias depois do pleito) e comparação do comparecimento com a referência republicada em 2025.",
+   "resultado": "Uma totalização tardia apareceria como comparecimento a mais na referência; o comparecimento é idêntico (11813) nas duas fontes."
+  },
+  {
+   "hipotese": "Seção listada no BWEB como anulada ou agregada a outra",
+   "teste": "DS_TIPO_URNA e DS_AGREGADAS no município e na zona 83 no 2º turno; contagem nacional de tipos de urna no cache do script.",
+   "resultado": "As 50 seções são 'Apurada' e DS_AGREGADAS = '#NULO#' em todo o município e em toda a zona 83. O BWEB de 2018-t2 lista seção anulada quando há boletim (1 seção 'Anulada' no país); a 83/15 não está listada em nenhuma condição."
+  },
+  {
+   "hipotese": "Diferença entre perfil de comparecimento e referência ser ruído habitual (transferência temporária de eleitor)",
+   "teste": "Mesma comparação em todas as 420 combinações município×zona do PR, nos dois turnos, e no próprio município no 1º turno.",
+   "resultado": "No 2º turno esta zona tem a maior diferença positiva de comparecimento do estado (+339; percentil 99 = +109) e a mais negativa de abstenções (-334; a seguinte é Curitiba zona 177, -193, com 141 mil aptos). No 1º turno, no mesmo município, as diferenças são +5 e 0."
+  }
+ ],
+ "hipoteses": [
+  {
+   "hipotese": "(1a) Seção presente na referência e sem boletim no BWEB do 2º turno (localização da diferença)",
+   "previsao": "Diferença de aptos igual aos aptos de uma seção inteira presente no 1º turno e ausente no 2º; comparecimento igual; nenhuma outra seção muda de aptos.",
+   "o_que_os_dados_mostram": "Confirmado: seção 83/15, 335 aptos no 1º turno, ausente no 2º; diferença = 335; as outras 50 seções têm aptos idênticos nos dois turnos; em todo o país só duas seções do 1º turno de 2018 faltam no 2º (esta e a 37/87 de Vila Valério/ES).",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(1b) A seção não foi instalada ou ninguém compareceu no 2º turno",
+   "previsao": "Cadastro sem comparecimento para os eleitores da seção (perfil de comparecimento igual à referência, como no 1º turno); seção de comparecimento habitual muito baixo.",
+   "o_que_os_dados_mostram": "Não confirmado: a seção teve 301 comparecimentos em 335 aptos no 1º turno; no 2º turno o perfil de comparecimento registra +339 comparecimentos e -334 abstenções em relação à referência (linha de base no 1º turno: +5 e 0); as outras 5 seções do mesmo local votaram normalmente.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(1c) A seção funcionou no 2º turno e o resultado não foi totalizado (por exemplo, dados da urna não recuperados), com comparecimento registrado no cadastro",
+   "previsao": "Seção ausente do BWEB e sem comparecimento na referência, mas com comparecimento no cadastro; vizinhas do mesmo local com votação normal.",
+   "o_que_os_dados_mostram": "Compatível com tudo o que há no disco. O cadastro registra comparecimento para praticamente todos os 335 eleitores (no 1º turno foram 301), o que sugere registro em bloco e não lista de presença; a causa não está documentada nos dados. Em Vila Valério/ES, mesmo padrão, o perfil registra 268 comparecimentos e 71 abstenções a mais que o BWEB (linha de base do 1º turno: +4 e +1), ou seja, cerca de 264 + 70 = 334 = aptos da seção 37/87.",
+   "sustenta": true
+  },
+  {
+   "hipotese": "(2) Seção agregada contada uma vez num lado e duas no outro",
+   "previsao": "Diferença também no 1º turno; alguma seção do 2º turno com DS_AGREGADAS preenchido ou com aptos e comparecimento acrescidos.",
+   "o_que_os_dados_mostram": "1º turno fecha em zero; DS_AGREGADAS vazio em todo o município; razão de comparecimento 2º/1º turno das outras 50 seções = 0,994 (11813/11887; UF 0,996), sem os cerca de 300 eleitores a mais que uma agregação traria.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(3) Eleitores aptos só para presidente (trânsito/exterior) contados de forma diferente",
+   "previsao": "Diferença nos dois turnos e sem correspondência com uma seção inteira.",
+   "o_que_os_dados_mostram": "Diferença só no 2º turno, igual a uma seção inteira.",
+   "sustenta": false
+  },
+  {
+   "hipotese": "(4) Erro de junção ou de tipo no script",
+   "previsao": "Soma refeita fecharia; a seção estaria no arquivo sob outra chave.",
+   "o_que_os_dados_mostram": "Soma refeita reproduz a diferença; nenhuma linha com zona 83 e seção 15 no arquivo do 2º turno, sob nenhum dos 4 municípios da zona.",
+   "sustenta": false
+  }
+ ],
+ "controles": "Mesma regra nos seis pleitos presidenciais (CSVs C4-04_<pleito>_municipios.csv): 11 linhas município×pleito com diferença (2014-t1: 2; 2014-t2: 4; 2018-t1: 1; 2018-t2: 2; 2022-t1: 1; 2022-t2: 1), em 7 municípios distintos; o resumo antigo falava em 12, eu conto 11. Elas se dividem em dois padrões. Padrão A (aptos -N, abstenções 0): Aracaju e N. S. do Socorro 2014 (N=2, nos dois turnos) e Manaus 2022 (N=84, nos dois turnos). Padrão B (aptos -N, abstenções -N, só no 2º turno): Itaitinga/CE 2014 (40), Franco da Rocha/SP 2014 (20), Vila Valério/ES 2018 (334), Santo Antônio do Sudoeste/PR 2018 (335). Fora dos dois padrões: Pastos Bons/MA 2018-t1 (comparecimento -94, abstenções +94). Controle do padrão A: em munzona_<ano>_presidente_zonas.parquet o resíduo QT_APTOS - QT_COMPARECIMENTO - QT_ABSTENCOES é diferente de zero, no Brasil, somente nas zonas 27 (Aracaju) e 34 (N. S. do Socorro) de SE em 2014 (resíduo 2 cada, nos dois turnos) e na zona 68 de Manaus em 2022 (84, nos dois turnos); em 2018 em nenhuma zona do Brasil. No exterior o resíduo aparece em 37 localidades em 2014 (684 aptos), 33 em 2018 (470) e 41 em 2022 (573), todas com comparecimento 0, abstenções 0, resíduo igual aos aptos e nenhuma seção no BWEB. Nenhum resíduo negativo. Controle do padrão B: antijunção nacional das seções do BWEB entre 1º e 2º turno (cache research/varredura_forense/C4/secoes_bweb_<pleito>_PRESIDENTE.parquet): em 2014 só duas seções existem no 1º turno e faltam no 2º (CE 13480 zona 57 seção 281; SP 64297 zona 192 seção 503); em 2018 só duas (ES 56227 zona 37 seção 87; PR 78573 zona 83 seção 15); em 2022 nenhuma; nenhuma seção existe só no 2º turno. Cada uma dessas quatro seções corresponde a um município do padrão B, com aptos do 1º turno igual à diferença (40, 20, 334, 335). No BWEB de 2014 e de 2018 não há nenhuma seção com comparecimento 0 (mínimo 1 em 428.854 e 428.852 seções em 2014; 1 e 3 em 454.450 e 454.448 em 2018).",
+ "materialidade": "Nenhum voto difere entre BWEB e referência (comparecimento 11813 nos dois; soma de votos do BWEB = comparecimento em todas as seções). O que o padrão envolve é a ausência de resultado da seção 83/15 no 2º turno nas duas publicações: no máximo 335 eleitores aptos; 301 compareceram no 1º turno (131 votos para o 13 e 113 para o 17, entre outros). No 2º turno o município teve 6045 votos para o 13 e 5256 para o 17 nas 50 seções presentes. Margem nacional de 2018-t2 no BWEB: 10.756.941 votos (57.797.847 x 47.040.906).",
+ "o_que_falta": "Ata da junta eleitoral da 83ª zona do PR e registro do TRE-PR sobre a seção 15 no 2º turno de 2018 (seção não apurada, urna com dados não recuperados ou outra ocorrência); detalhe de votação por seção de 2018 (2º turno), para ver como a seção consta oficialmente; colunas de seções não instaladas do munzona bruto de 2018; critério do cadastro para lançar comparecimento em seção sem resultado.",
+ "nao_conferido": "O motivo de a seção 83/15 não ter boletim nem comparecimento oficial no 2º turno; se houve votação efetiva na seção; por que o cadastro registra comparecimento para os cerca de 335 eleitores (a leitura de registro em bloco é inferência). Não há logs nem arquivos de urna de 2018 no disco. O perfil de comparecimento não tem seção, só município e zona; a atribuição à seção 15 vem da coincidência do valor (335) e da linha de base do 1º turno.",
+ "altera_publicado": false,
+ "errata": ""
+}
