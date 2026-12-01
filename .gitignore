@@ -5,7 +5,12 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 *.egg-info/
-build/
+# build/: saidas e logs ficam fora; o codigo de apoio (cadeias de execucao, comparacoes, backup) fica versionado
+build/**
+!build/**/
+!build/**/*.py
+!build/**/*.sh
+!build/**/*.ps1
 dist/
 .venv-report/
 # segredos locais (tokens)
