@@ -1,4 +1,7 @@
-"""Consulta ou abre o PR pela API do GitHub. O token vem do gerenciador de credenciais do git e nunca é impresso."""
+"""Consulta, abre ou mescla um PR pela API do GitHub (para máquina sem o gh instalado). O token vem do gerenciador de
+credenciais do git e nunca é impresso.
+
+Uso: github_pr.py lista | cria <arquivo_do_corpo.md> <título> | estado <nº> | merge <nº> <sha> | espera <sha> | log <sha> <saída>"""
 import json
 import subprocess
 import sys
@@ -7,7 +10,6 @@ import urllib.request
 
 REPO = 'Leandro-VPN/observatorio-do-voto'
 HEAD, BASE = 'varredura-forense-wip', 'main'
-TITULO = 'Varredura forense C1–C8: passadas, registro de achados, fechamentos dos 119 dossiês e relatório'
 
 
 def token():
@@ -36,7 +38,7 @@ if acao == 'lista':
     print([(p['number'], p['state'], p['draft'], p['html_url']) for p in prs])
 elif acao == 'cria':
     corpo = open(sys.argv[2], encoding='utf-8').read()
-    p = api('POST', '/pulls', {'title': TITULO, 'head': HEAD, 'base': BASE, 'body': corpo, 'draft': False})
+    p = api('POST', '/pulls', {'title': sys.argv[3], 'head': HEAD, 'base': BASE, 'body': corpo, 'draft': False})
     print(p['number'], p['state'], p['draft'], p['html_url'])
 elif acao == 'estado':
     p = api('GET', f'/pulls/{sys.argv[2]}')
