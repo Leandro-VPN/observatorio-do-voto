@@ -1,7 +1,13 @@
 """Testes de scripts/boca_de_urna_x_encerramento.py com dados sintéticos."""
-import boca_de_urna_x_encerramento as B
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'scripts')]
+import boca_de_urna_x_encerramento as B  # noqa: E402
 
 
 def _base(n=4000, efeito_tardio=0.0, seed=1):
