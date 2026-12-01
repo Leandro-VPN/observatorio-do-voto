@@ -16,6 +16,7 @@ $comum = @('/E', '/XJ', '/R:1', '/W:2', '/MT:4', '/NP', '/NFL', '/NDL', '/XF', '
 function Copia($rel) {
     Add-Content $log "== $(Get-Date -Format 'dd/MM HH:mm') inicio $rel"
     $p = Start-Process robocopy -ArgumentList (@("`"$origem\$rel`"", "`"$destino\$rel`"") + $comum) -PassThru -NoNewWindow
+    $null = $p.Handle                      # sem isto o ExitCode volta vazio depois do WaitForExit
     $p.PriorityClass = 'BelowNormal'
     $p.WaitForExit()
     Add-Content $log "== $(Get-Date -Format 'dd/MM HH:mm') fim $rel codigo $($p.ExitCode) (menor que 8 = sem falha)"
